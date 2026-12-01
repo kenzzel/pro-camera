@@ -85,7 +85,7 @@
 
     .api-grid {
       display: grid;
-      grid-template-columns: 1fr 1.4fr 1fr;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
@@ -130,8 +130,8 @@
     }
 
     .api-log {
-      font-size: 0.75rem;
-      color: #34d399;
+      font-size: 0.74rem;
+      color: #fbbf24;
       word-break: break-word;
       flex: 1;
     }
@@ -477,28 +477,32 @@
     <h1>KAMERA AI ULTRA-HD</h1>
     <div class="header-actions">
       <span class="badge" id="cameraStatus">MEMUAT...</span>
-      <button class="icon-btn" id="toggleApiBtn">⚙️ API</button>
+      <button class="icon-btn active" id="toggleApiBtn">⚙️ API</button>
     </div>
   </header>
 
   <!-- Panel Pengaturan & Tes API -->
-  <section class="api-panel hidden" id="apiPanel">
+  <section class="api-panel" id="apiPanel">
     <div class="api-grid">
       <div class="input-group">
         <label>API Key Hemat Token</label>
         <input type="text" id="apiKeyInput" value="Ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno" />
       </div>
       <div class="input-group">
-        <label>URL Cloudflare Worker</label>
-        <input type="text" id="baseUrlInput" value="https://procamera.kenzzeln57.workers.dev" />
-      </div>
-      <div class="input-group">
         <label>Model AI</label>
         <input type="text" id="modelInput" value="blenger/deepseek-v4-pro" />
       </div>
+      <div class="input-group">
+        <label>Endpoint Hemat Token (Cek di Dashboard)</label>
+        <input type="text" id="baseUrlInput" value="https://api.hemattoken.id/v1/chat/completions" />
+      </div>
+      <div class="input-group">
+        <label>URL Cloudflare Worker (Proxy CORS)</label>
+        <input type="text" id="workerUrlInput" value="https://procamera.kenzzeln57.workers.dev" />
+      </div>
     </div>
     <div class="api-footer">
-      <span class="api-log" id="apiSaveStatus">✅ Worker procamera.kenzzeln57.workers.dev siap.</span>
+      <span class="api-log" id="apiSaveStatus">Klik "Tes & Simpan" untuk menguji koneksi AI.</span>
       <div style="display: flex; gap: 8px;">
         <button class="icon-btn active" id="testApiBtn">🔌 Tes & Simpan</button>
       </div>
@@ -556,7 +560,8 @@
 
   <script>
     const DEFAULT_API_KEY = 'Ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno';
-    const DEFAULT_BASE_URL = 'https://procamera.kenzzeln57.workers.dev';
+    const DEFAULT_TARGET_URL = 'https://api.hemattoken.id/v1/chat/completions';
+    const DEFAULT_WORKER_URL = 'https://procamera.kenzzeln57.workers.dev';
     const DEFAULT_MODEL = 'blenger/deepseek-v4-pro';
 
     const video = document.getElementById('video');
@@ -573,6 +578,7 @@
     const apiPanel = document.getElementById('apiPanel');
     const apiKeyInput = document.getElementById('apiKeyInput');
     const baseUrlInput = document.getElementById('baseUrlInput');
+    const workerUrlInput = document.getElementById('workerUrlInput');
     const modelInput = document.getElementById('modelInput');
     const testApiBtn = document.getElementById('testApiBtn');
     const apiSaveStatus = document.getElementById('apiSaveStatus');
@@ -595,17 +601,12 @@
     let isProcessing = false;
     let sharpMultiplier = 1.9;
 
-    // Bersihkan URL apabila terpaste dengan format Markdown [text](url)
-    function sanitizeUrl(rawUrl) {
-      let clean = (rawUrl || DEFAULT_BASE_URL).trim();
+    function sanitizeUrl(rawUrl, fallback) {
+      let clean = (rawUrl || fallback).trim();
       const mdMatch = clean.match(/\[([^\]]+)\]/);
-      if (mdMatch) {
-        clean = mdMatch[1];
-      }
+      if (mdMatch) clean = mdMatch[1];
       clean = clean.replace(/\/+$/, '');
-      if (clean.endsWith('/v1')) {
-        return clean + '/chat/completions';
-      }
+      if (clean.endsWith('/v1')) return clean + '/chat/completions';
       return clean;
     }
 
@@ -615,14 +616,10 @@
     }
 
     function loadSavedConfig() {
-      apiKeyInput.value = localStorage.getItem('ht_api_key_v4') || DEFAULT_API_KEY;
-      let savedUrl = localStorage.getItem('ht_base_url_v4') || DEFAULT_BASE_URL;
-      if (savedUrl.includes('[')) {
-        savedUrl = DEFAULT_BASE_URL;
-        localStorage.setItem('ht_base_url_v4', savedUrl);
-      }
-      baseUrlInput.value = savedUrl;
-      modelInput.value = localStorage.getItem('ht_model_v4') || DEFAULT_MODEL;
+      apiKeyInput.value = localStorage.getItem('ht_api_key_v5') || DEFAULT_API_KEY;
+      baseUrlInput.value = localStorage.getItem('ht_target_url_v5') || DEFAULT_TARGET_URL;
+      workerUrlInput.value = localStorage.getItem('ht_worker_url_v5') || DEFAULT_WORKER_URL;
+      modelInput.value = localStorage.getItem('ht_model_v5') || DEFAULT_MODEL;
       updateModelLabel();
     }
 
@@ -630,45 +627,80 @@
       apiPanel.classList.toggle('hidden');
     });
 
-    async function callAI(baseUrl, apiKey, payload) {
-      const endpoint = sanitizeUrl(baseUrl);
-      return await fetch(endpoint, {
+    async function sendThroughWorker(workerUrl, targetUrl, apiKey, payload) {
+      return await fetch(workerUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`
+          'Authorization': `Bearer ${apiKey}`,
+          'X-Target-Url': targetUrl
         },
         body: JSON.stringify(payload)
       });
     }
 
+    async function callAI(payload) {
+      const apiKey = apiKeyInput.value.trim() || DEFAULT_API_KEY;
+      const workerUrl = sanitizeUrl(workerUrlInput.value, DEFAULT_WORKER_URL);
+      const primaryTarget = sanitizeUrl(baseUrlInput.value, DEFAULT_TARGET_URL);
+
+      let res = await sendThroughWorker(workerUrl, primaryTarget, apiKey, payload);
+
+      // Jika terkena keyless_legacy_url, otomatis coba format URL dengan key tertanam
+      if (res.status === 403) {
+        const cloneText = await res.clone().text();
+        if (cloneText.includes('keyless_legacy_url')) {
+          const candidates = [
+            `https://api.hemattoken.id/v1/${apiKey}/chat/completions`,
+            `https://api.hemattoken.id/${apiKey}/v1/chat/completions`,
+            `https://api.hemattoken.id/v1/chat/completions?api_key=${encodeURIComponent(apiKey)}`
+          ];
+
+          for (const altUrl of candidates) {
+            const altRes = await sendThroughWorker(workerUrl, altUrl, apiKey, payload);
+            if (altRes.ok) {
+              baseUrlInput.value = altUrl;
+              localStorage.setItem('ht_target_url_v5', altUrl);
+              return altRes;
+            }
+          }
+        }
+      }
+
+      return res;
+    }
+
     testApiBtn.addEventListener('click', async () => {
       const apiKey = apiKeyInput.value.trim();
-      const cleanUrl = sanitizeUrl(baseUrlInput.value);
+      const targetUrl = sanitizeUrl(baseUrlInput.value, DEFAULT_TARGET_URL);
+      const workerUrl = sanitizeUrl(workerUrlInput.value, DEFAULT_WORKER_URL);
       const model = modelInput.value.trim();
 
-      baseUrlInput.value = cleanUrl;
-      localStorage.setItem('ht_api_key_v4', apiKey);
-      localStorage.setItem('ht_base_url_v4', cleanUrl);
-      localStorage.setItem('ht_model_v4', model);
+      baseUrlInput.value = targetUrl;
+      workerUrlInput.value = workerUrl;
+
+      localStorage.setItem('ht_api_key_v5', apiKey);
+      localStorage.setItem('ht_target_url_v5', targetUrl);
+      localStorage.setItem('ht_worker_url_v5', workerUrl);
+      localStorage.setItem('ht_model_v5', model);
       updateModelLabel();
 
       apiSaveStatus.style.color = '#38bdf8';
-      apiSaveStatus.textContent = '⏳ Menghubungi server AI...';
+      apiSaveStatus.textContent = '⏳ Menguji koneksi ke Hemat Token...';
 
       try {
-        const res = await callAI(cleanUrl, apiKey, {
+        const res = await callAI({
           model: model,
           messages: [{ role: 'user', content: 'Balas dengan satu kata: TERHUBUNG' }],
           max_tokens: 15
         });
 
+        const rawText = await res.text();
         if (!res.ok) {
-          const errText = await res.text();
-          throw new Error(`HTTP ${res.status}: ${errText.slice(0, 90)}`);
+          throw new Error(`HTTP ${res.status}: ${rawText}`);
         }
 
-        const data = await res.json();
+        const data = JSON.parse(rawText);
         const reply = data.choices?.[0]?.message?.content || 'OK';
         apiSaveStatus.style.color = '#34d399';
         apiSaveStatus.textContent = `✅ TERHUBUNG! Balasan AI: "${reply.trim()}"`;
@@ -750,25 +782,23 @@
     }
 
     async function analyzeWithDeepSeek() {
-      const apiKey = apiKeyInput.value.trim() || DEFAULT_API_KEY;
-      const baseUrl = baseUrlInput.value.trim() || DEFAULT_BASE_URL;
       const model = modelInput.value.trim() || DEFAULT_MODEL;
       const stats = getImageStats(canvas);
 
       const promptText = `Kamu adalah AI Image Enhancer. Data sensor foto: kecerahan=${stats.avgBrightness}/255, Red=${stats.avgRed}, Green=${stats.avgGreen}, Blue=${stats.avgBlue}. Berikan parameter agar foto terlihat jernih, tajam, dan HD. Balas HANYA JSON valid tanpa markdown: {"brightness": angka 102-128, "contrast": angka 115-138, "saturate": angka 115-140, "sharpness": angka 1.4-2.4, "note": "keterangan 1 kalimat bahasa Indonesia tentang perbaikan foto"}.`;
 
-      const response = await callAI(baseUrl, apiKey, {
+      const response = await callAI({
         model: model,
         messages: [{ role: 'user', content: promptText }],
         max_tokens: 180
       });
 
+      const rawText = await response.text();
       if (!response.ok) {
-        const errText = await response.text();
-        throw new Error(`HTTP ${response.status}: ${errText.slice(0, 60)}`);
+        throw new Error(`HTTP ${response.status}: ${rawText.slice(0, 110)}`);
       }
 
-      const data = await response.json();
+      const data = JSON.parse(rawText);
       const rawContent = data.choices?.[0]?.message?.content || '';
       const jsonMatch = rawContent.match(/\{[\s\S]*\}/);
       if (!jsonMatch) {
