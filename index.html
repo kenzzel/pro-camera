@@ -7,8 +7,8 @@
   <style>
     :root {
       --bg-obsidian: #040609;
-      --glass-panel: rgba(14, 18, 27, 0.78);
-      --glass-card: rgba(19, 24, 36, 0.85);
+      --glass-panel: rgba(14, 18, 27, 0.82);
+      --glass-card: rgba(19, 24, 36, 0.88);
       --cyan: #00f0ff;
       --indigo: #6366f1;
       --platinum: #f8fafc;
@@ -36,10 +36,10 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 16px 14px 36px;
+      padding: 14px 14px 32px;
     }
 
-    /* Header Minimalis Mewah */
+    /* Header Utama */
     header {
       width: 100%;
       max-width: 820px;
@@ -47,7 +47,7 @@
       justify-content: space-between;
       align-items: center;
       padding: 10px 14px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       background: var(--glass-panel);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
@@ -75,7 +75,7 @@
     }
 
     .brand-title {
-      font-size: 1.02rem;
+      font-size: 1rem;
       font-weight: 800;
       letter-spacing: 0.08em;
       background: linear-gradient(90deg, #ffffff 10%, #00f0ff 65%, #818cf8 100%);
@@ -96,9 +96,9 @@
       background: rgba(0, 240, 255, 0.08);
       color: var(--cyan);
       border: 1px solid rgba(0, 240, 255, 0.28);
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
       letter-spacing: 0.05em;
     }
@@ -117,6 +117,61 @@
       50% { opacity: 0.45; transform: scale(0.8); }
     }
 
+    /* Navigasi 2 Halaman (Potret & HD Foto) */
+    .page-switcher {
+      width: 100%;
+      max-width: 820px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 6px;
+      margin-bottom: 14px;
+      background: var(--glass-panel);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .page-tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .page-tab-btn.active {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.16), rgba(99, 102, 241, 0.2));
+      border-color: var(--border-glow);
+      color: #ffffff;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.16);
+    }
+
+    .tab-count-badge {
+      background: var(--cyan);
+      color: #020617;
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .tab-count-badge.show {
+      display: inline-block;
+    }
+
     /* Panel API */
     .api-panel {
       width: 100%;
@@ -132,16 +187,10 @@
       flex-direction: column;
       gap: 12px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-      animation: fadeSlideDown 0.25s ease;
     }
 
     .api-panel.hidden {
       display: none;
-    }
-
-    @keyframes fadeSlideDown {
-      from { opacity: 0; transform: translateY(-8px); }
-      to { opacity: 1; transform: translateY(0); }
     }
 
     .api-grid {
@@ -166,7 +215,6 @@
       font-size: 0.72rem;
       color: var(--muted);
       font-weight: 600;
-      letter-spacing: 0.03em;
     }
 
     .input-group input {
@@ -177,12 +225,10 @@
       border-radius: 10px;
       font-size: 0.82rem;
       outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .input-group input:focus {
       border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.12);
     }
 
     .api-footer {
@@ -201,19 +247,35 @@
       line-height: 1.4;
     }
 
-    /* Area Kamera Pro-HUD */
+    /* Container Halaman */
+    .page-view {
+      width: 100%;
+      max-width: 820px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      animation: pageFadeIn 0.22s ease;
+    }
+
+    .page-view.active {
+      display: flex;
+    }
+
+    @keyframes pageFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= HALAMAN 1: POTRET ================= */
     .camera-wrapper {
       position: relative;
       width: 100%;
-      max-width: 820px;
       aspect-ratio: 16 / 10;
       background: #020305;
       border-radius: 22px;
       overflow: hidden;
       border: 1.5px solid var(--border-subtle);
-      box-shadow:
-        0 20px 50px rgba(0, 0, 0, 0.65),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
 
     @media (max-width: 600px) {
@@ -233,7 +295,6 @@
       transform: scaleX(-1);
     }
 
-    /* Garis Sudut Viewfinder Pro */
     .hud-corners {
       position: absolute;
       inset: 14px;
@@ -269,29 +330,67 @@
       transition: none;
     }
 
-    /* Panel Kontrol Kaca Mewah */
-    .controls-panel {
+    /* Toast Pintas ke Halaman HD Foto setelah Jepret */
+    .capture-toast {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 15;
+      background: rgba(9, 13, 22, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid var(--border-glow);
+      border-radius: 999px;
+      padding: 7px 14px 7px 9px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7), 0 0 20px rgba(0, 240, 255, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .capture-toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .capture-toast img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--cyan);
+    }
+
+    .capture-toast span {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .capture-toast strong {
+      color: var(--cyan);
+    }
+
+    .potret-dock {
       width: 100%;
-      max-width: 820px;
       background: var(--glass-panel);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border: 1.5px solid var(--border-subtle);
       border-radius: 22px;
-      padding: 18px 16px;
+      padding: 18px 20px;
       margin-top: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
-    }
-
-    .actions-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      padding: 0 6px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
     }
 
     .glass-btn {
@@ -311,7 +410,6 @@
 
     .glass-btn:hover {
       background: rgba(255, 255, 255, 0.09);
-      border-color: rgba(255, 255, 255, 0.22);
     }
 
     .glass-btn.active {
@@ -321,10 +419,9 @@
       box-shadow: 0 0 16px rgba(0, 240, 255, 0.18);
     }
 
-    /* Tombol Shutter Flagship */
     .shutter-ring {
-      width: 78px;
-      height: 78px;
+      width: 80px;
+      height: 80px;
       border-radius: 50%;
       padding: 5px;
       background: linear-gradient(135deg, rgba(0, 240, 255, 0.55), rgba(99, 102, 241, 0.55));
@@ -342,262 +439,118 @@
       background: radial-gradient(circle at 30% 30%, #ffffff, #cbd5e1);
       border: 3px solid #090d16;
       cursor: pointer;
-      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+      transition: transform 0.12s ease;
     }
 
     .shutter-btn:active {
       transform: scale(0.89);
-      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.4);
     }
 
-    /* Tombol Pilih Galeri HP Premium */
-    .gallery-upload-btn {
+    /* ================= HALAMAN 2: HD FOTO STUDIO ================= */
+    .hd-top-bar {
       width: 100%;
-      background: linear-gradient(135deg, rgba(0, 240, 255, 0.1), rgba(99, 102, 241, 0.12));
-      border: 1.5px solid rgba(0, 240, 255, 0.32);
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .gallery-upload-btn {
+      flex: 1;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.12), rgba(99, 102, 241, 0.15));
+      border: 1.5px solid rgba(0, 240, 255, 0.38);
       color: var(--platinum);
       padding: 13px 16px;
       border-radius: 14px;
       font-size: 0.85rem;
       font-weight: 700;
-      letter-spacing: 0.02em;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 9px;
-      box-shadow: 0 4px 20px rgba(0, 240, 255, 0.08);
+      gap: 8px;
+      box-shadow: 0 6px 22px rgba(0, 240, 255, 0.1);
       transition: all 0.2s ease;
-    }
-
-    .gallery-upload-btn:hover {
-      border-color: var(--cyan);
-      background: linear-gradient(135deg, rgba(0, 240, 255, 0.16), rgba(99, 102, 241, 0.18));
     }
 
     .gallery-upload-btn:active {
       transform: scale(0.985);
     }
 
-    /* Galeri Hasil */
-    .gallery-section {
+    /* Empty State Halaman HD Foto */
+    .hd-empty-state {
       width: 100%;
-      max-width: 820px;
-      margin-top: 22px;
-      animation: fadeSlideUp 0.3s ease;
-    }
-
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .gallery-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      gap: 8px;
-    }
-
-    .gallery-header h2 {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--platinum);
-    }
-
-    .gallery-header-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .add-more-btn {
-      background: rgba(0, 240, 255, 0.12);
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      color: var(--cyan);
-      padding: 5px 11px;
-      border-radius: 8px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .gallery-hint {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-
-    .gallery-hint strong {
-      color: var(--cyan);
-    }
-
-    .clear-btn {
-      background: rgba(248, 113, 113, 0.1);
-      border: 1px solid rgba(248, 113, 113, 0.25);
-      color: #fca5a5;
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(154px, 1fr));
-      gap: 14px;
-    }
-
-    .photo-card {
-      position: relative;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1.5px solid var(--border-subtle);
-      background: var(--glass-card);
-      cursor: pointer;
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-    }
-
-    .photo-card:hover {
-      transform: translateY(-2px);
-      border-color: rgba(0, 240, 255, 0.5);
-    }
-
-    .photo-card.selected {
-      border-color: var(--cyan);
-      box-shadow: 0 0 22px rgba(0, 240, 255, 0.25);
-    }
-
-    .photo-img-box {
-      position: relative;
-      aspect-ratio: 3 / 4;
-      width: 100%;
-      background: #020305;
-    }
-
-    .photo-img-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .photo-badge {
-      position: absolute;
-      top: 9px;
-      left: 9px;
-      background: rgba(9, 13, 22, 0.82);
-      backdrop-filter: blur(6px);
-      color: #e2e8f0;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      font-size: 0.62rem;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      padding: 4px 8px;
-      border-radius: 6px;
-    }
-
-    .photo-badge.hd {
-      background: linear-gradient(135deg, #00f0ff, #38bdf8);
-      color: #020617;
-      border: none;
-      box-shadow: 0 0 12px rgba(0, 240, 255, 0.45);
-    }
-
-    .tap-hint-overlay {
-      position: absolute;
-      inset: auto 0 0 0;
-      padding: 16px 8px 9px;
-      background: linear-gradient(to top, rgba(2, 4, 8, 0.94), transparent);
-      color: #f1f5f9;
-      font-size: 0.72rem;
-      font-weight: 600;
+      background: var(--glass-panel);
+      backdrop-filter: blur(18px);
+      border: 1.5px dashed rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      padding: 46px 22px;
       text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
     }
 
-    /* Modal Studio & Wink Before/After Slider */
-    .editor-modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 4, 8, 0.88);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      display: none;
-      flex-direction: column;
+    .empty-icon-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid var(--border-glow);
+      display: flex;
       align-items: center;
       justify-content: center;
-      padding: 14px;
-      z-index: 50;
+      font-size: 1.5rem;
+      margin-bottom: 4px;
     }
 
-    .editor-modal.show {
-      display: flex;
-      animation: modalFadeIn 0.22s ease;
+    .hd-empty-state h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffffff;
     }
 
-    @keyframes modalFadeIn {
-      from { opacity: 0; transform: scale(0.97); }
-      to { opacity: 1; transform: scale(1); }
+    .hd-empty-state p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      max-width: 320px;
+      line-height: 1.45;
     }
 
-    .editor-box {
+    /* Panggung Studio HD (Wink Before/After + Loading 1-100%) */
+    .studio-stage-card {
       width: 100%;
-      max-width: 500px;
-      background: rgba(13, 17, 26, 0.94);
-      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      background: var(--glass-panel);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1.5px solid var(--border-subtle);
       border-radius: 22px;
       overflow: hidden;
-      display: flex;
+      display: none;
       flex-direction: column;
-      max-height: 94vh;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 40px rgba(0, 240, 255, 0.08);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
 
-    .editor-header {
+    .studio-stage-card.show {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border-subtle);
-      background: rgba(255, 255, 255, 0.02);
     }
 
-    .editor-header h3 {
-      font-size: 0.94rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-    }
-
-    .close-modal-btn {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border-subtle);
-      color: #e2e8f0;
-      padding: 6px 12px;
-      border-radius: 9px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .editor-preview {
+    .stage-preview {
       position: relative;
       width: 100%;
       aspect-ratio: 3 / 4;
-      max-height: 53vh;
+      max-height: 56vh;
       background: #020305;
       overflow: hidden;
       user-select: none;
     }
 
-    .editor-preview.compare-active {
+    .stage-preview.compare-active {
       cursor: ew-resize;
       touch-action: none;
     }
 
-    .editor-preview img {
+    .stage-preview img {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -646,7 +599,7 @@
       display: none;
     }
 
-    .editor-preview.compare-active .wink-label {
+    .stage-preview.compare-active .wink-label {
       display: block;
     }
 
@@ -680,7 +633,7 @@
       display: none;
     }
 
-    .editor-preview.compare-active .wink-divider {
+    .stage-preview.compare-active .wink-divider {
       display: block;
     }
 
@@ -704,12 +657,12 @@
       letter-spacing: 1px;
     }
 
-    /* EFEK LOADING 1% - 100% PREMIUM */
+    /* Overlay Loading 1% - 100% */
     .hd-loading-overlay {
       position: absolute;
       inset: 0;
       z-index: 20;
-      background: rgba(4, 7, 13, 0.84);
+      background: rgba(4, 7, 13, 0.85);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       display: none;
@@ -722,12 +675,6 @@
 
     .hd-loading-overlay.show {
       display: flex;
-      animation: fadeInOverlay 0.2s ease;
-    }
-
-    @keyframes fadeInOverlay {
-      from { opacity: 0; }
-      to { opacity: 1; }
     }
 
     .laser-beam {
@@ -754,7 +701,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .progress-ring-svg {
@@ -785,23 +732,21 @@
       font-size: 1.55rem;
       font-weight: 900;
       font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
       background: linear-gradient(180deg, #ffffff 20%, #00f0ff 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
     .loading-headline {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 800;
       letter-spacing: 0.06em;
       color: var(--cyan);
-      margin-bottom: 5px;
-      text-transform: uppercase;
+      margin-bottom: 4px;
     }
 
     .loading-stage-text {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: #cbd5e1;
       margin-bottom: 14px;
       min-height: 18px;
@@ -814,7 +759,6 @@
       background: rgba(255, 255, 255, 0.1);
       border-radius: 999px;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .linear-bar-fill {
@@ -826,15 +770,15 @@
       transition: width 0.08s linear;
     }
 
-    /* Kontrol Modal */
-    .editor-controls {
-      padding: 15px 18px 18px;
+    /* Kontrol Panggung Studio HD */
+    .stage-controls {
+      padding: 15px 16px 18px;
       display: flex;
       flex-direction: column;
       gap: 11px;
     }
 
-    .editor-note {
+    .stage-note {
       font-size: 0.76rem;
       color: var(--muted);
       line-height: 1.45;
@@ -863,7 +807,6 @@
       border-color: var(--cyan);
       color: var(--cyan);
       background: rgba(0, 240, 255, 0.1);
-      box-shadow: 0 0 14px rgba(0, 240, 255, 0.15);
     }
 
     .hd-action-btn {
@@ -908,17 +851,89 @@
       text-align: center;
       text-decoration: none;
       user-select: none;
-      transition: background 0.15s ease;
-    }
-
-    .sec-btn:hover {
-      background: rgba(255, 255, 255, 0.1);
     }
 
     .sec-btn.danger {
       color: #fca5a5;
       border-color: rgba(248, 113, 113, 0.28);
       background: rgba(248, 113, 113, 0.07);
+    }
+
+    /* Strip Daftar Foto Terpilih di Halaman HD */
+    .filmstrip-section {
+      width: 100%;
+      margin-top: 16px;
+    }
+
+    .filmstrip-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .filmstrip-header h3 {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .clear-btn {
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.25);
+      color: #fca5a5;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filmstrip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      gap: 10px;
+    }
+
+    .thumb-card {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--border-subtle);
+      background: #020305;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .thumb-card.selected {
+      border-color: var(--cyan);
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .thumb-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-badge {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      background: rgba(9, 13, 22, 0.85);
+      color: #e2e8f0;
+      font-size: 0.56rem;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .thumb-badge.hd {
+      background: var(--cyan);
+      color: #020617;
     }
 
     canvas {
@@ -928,6 +943,7 @@
 </head>
 <body>
 
+  <!-- Header -->
   <header>
     <div class="brand-group">
       <div class="brand-icon" aria-hidden="true">
@@ -946,7 +962,17 @@
     </div>
   </header>
 
-  <!-- Panel API Vercel -> Blenger Token -->
+  <!-- Navigasi 2 Halaman -->
+  <nav class="page-switcher" aria-label="Pilih Halaman">
+    <button class="page-tab-btn active" id="navPotretBtn" type="button">
+      📸 Potret
+    </button>
+    <button class="page-tab-btn" id="navHdBtn" type="button">
+      ✨ HD Foto <span class="tab-count-badge" id="hdTabBadge">0</span>
+    </button>
+  </nav>
+
+  <!-- Panel Pengaturan API (Tersembunyi secara default) -->
   <section class="api-panel hidden" id="apiPanel">
     <div class="api-grid">
       <div class="input-group">
@@ -971,58 +997,55 @@
     </div>
   </section>
 
-  <!-- Viewfinder Kamera -->
-  <main class="camera-wrapper">
-    <video id="video" autoplay playsinline></video>
-    <div class="hud-corners">
-      <span class="hud-corner tl"></span>
-      <span class="hud-corner tr"></span>
-      <span class="hud-corner bl"></span>
-      <span class="hud-corner br"></span>
+  <!-- ==================== HALAMAN 1: POTRET ==================== -->
+  <main class="page-view active" id="pagePotret">
+    <div class="camera-wrapper">
+      <video id="video" autoplay playsinline></video>
+      <div class="hud-corners">
+        <span class="hud-corner tl"></span>
+        <span class="hud-corner tr"></span>
+        <span class="hud-corner bl"></span>
+        <span class="hud-corner br"></span>
+      </div>
+      <div class="flash-overlay" id="flashOverlay"></div>
+
+      <!-- Pintasan setelah memotret -->
+      <div class="capture-toast" id="captureToast">
+        <img id="toastThumb" src="" alt="Hasil Jepretan" />
+        <span>Tersimpan! <strong>Buka HD Foto →</strong></span>
+      </div>
     </div>
-    <div class="flash-overlay" id="flashOverlay"></div>
-  </main>
 
-  <!-- Input File Galeri HP -->
-  <input type="file" id="galleryFileInput" accept="image/*" multiple style="display: none;" />
-
-  <!-- Kontrol Utama -->
-  <section class="controls-panel">
-    <div class="actions-row">
+    <div class="potret-dock">
       <button class="glass-btn" id="mirrorBtn" type="button">🪞 Cermin</button>
       <div class="shutter-ring">
         <button class="shutter-btn" id="shutterBtn" type="button" aria-label="Ambil Foto"></button>
       </div>
       <button class="glass-btn" id="switchCamBtn" type="button">🔄 Ganti</button>
     </div>
+  </main>
 
-    <button class="gallery-upload-btn" id="uploadGalleryBtn" type="button">
-      🖼️ Pilih Foto dari Galeri HP
-    </button>
-  </section>
+  <!-- ==================== HALAMAN 2: HD FOTO ==================== -->
+  <section class="page-view" id="pageHd">
+    <input type="file" id="galleryFileInput" accept="image/*" multiple style="display: none;" />
 
-  <!-- Daftar Foto -->
-  <section class="gallery-section" id="gallerySection" style="display: none;">
-    <div class="gallery-header">
-      <h2>Daftar Foto (<span id="photoCount">0</span>)</h2>
-      <div class="gallery-header-actions">
-        <button class="add-more-btn" id="addMoreGalleryBtn" type="button">+ Galeri HP</button>
-        <button class="clear-btn" id="clearAllBtn" type="button">Hapus Semua</button>
-      </div>
+    <div class="hd-top-bar">
+      <button class="gallery-upload-btn" id="uploadGalleryBtn" type="button">
+        🖼️ Pilih Foto dari Galeri HP
+      </button>
     </div>
-    <p class="gallery-hint">Ketuk foto di bawah untuk memilih, lalu tekan <strong>HD-kan Foto</strong></p>
-    <div class="gallery-grid" id="galleryGrid"></div>
-  </section>
 
-  <!-- Modal Studio Pratinjau, Loading 1-100%, & Wink Slider -->
-  <div class="editor-modal" id="editorModal">
-    <div class="editor-box">
-      <div class="editor-header">
-        <h3>Studio Ultra-HD</h3>
-        <button class="close-modal-btn" id="closeModalBtn" type="button">✕ Tutup</button>
-      </div>
+    <!-- Tampilan Kosong Sebelum Ada Foto -->
+    <div class="hd-empty-state" id="hdEmptyState">
+      <div class="empty-icon-circle">✨</div>
+      <h3>Belum Ada Foto Dipilih</h3>
+      <p>Pilih foto dari <strong>Galeri HP</strong> di atas atau ambil gambar baru di halaman <strong>📸 Potret</strong> untuk mulai meng-HD-kan foto.</p>
+      <button class="glass-btn active" id="goPotretShortcutBtn" type="button">📸 Buka Kamera Potret</button>
+    </div>
 
-      <div class="editor-preview" id="previewBox">
+    <!-- Panggung Utama Studio HD (Wink Before/After + Loading 1-100%) -->
+    <div class="studio-stage-card" id="studioStageCard">
+      <div class="stage-preview" id="previewBox">
         <img id="afterImg" class="after-img-layer" src="" alt="After HD" />
         <img id="beforeImg" class="before-img-layer" src="" alt="Before Asli" />
 
@@ -1034,7 +1057,7 @@
           <div class="wink-handle">◀▶</div>
         </div>
 
-        <!-- Overlay Animasi Loading 1% - 100% -->
+        <!-- Animasi Loading 1% - 100% -->
         <div class="hd-loading-overlay" id="hdLoadingOverlay">
           <div class="laser-beam"></div>
           <div class="progress-ring-wrap">
@@ -1058,8 +1081,8 @@
         </div>
       </div>
 
-      <div class="editor-controls">
-        <p class="editor-note" id="modalNote">Pilih mode ketajaman lalu tekan tombol di bawah untuk memulai peningkatan Ultra-HD.</p>
+      <div class="stage-controls">
+        <p class="stage-note" id="stageNote">Pilih mode ketajaman lalu tekan tombol di bawah untuk memulai peningkatan Ultra-HD.</p>
 
         <div class="level-selector">
           <button class="level-pill active" id="levelSuperBtn" type="button">⚡ HD Natural</button>
@@ -1069,26 +1092,50 @@
         <button class="hd-action-btn" id="runHdBtn" type="button">✨ HD-kan Foto</button>
 
         <div class="secondary-actions">
-          <a class="sec-btn" id="modalDownloadBtn" href="#" download="UltraHD-Studio.jpg">⬇️ Unduh Hasil</a>
-          <button class="sec-btn danger" id="modalDeleteBtn" type="button">🗑️ Hapus</button>
+          <a class="sec-btn" id="stageDownloadBtn" href="#" download="UltraHD-Studio.jpg">⬇️ Unduh Hasil</a>
+          <button class="sec-btn danger" id="stageDeleteBtn" type="button">🗑️ Hapus Foto</button>
         </div>
       </div>
     </div>
-  </div>
+
+    <!-- Daftar Thumbnail Foto -->
+    <div class="filmstrip-section" id="filmstripSection" style="display: none;">
+      <div class="filmstrip-header">
+        <h3>Koleksi Foto (<span id="photoCount">0</span>) — Ketuk untuk pilih</h3>
+        <button class="clear-btn" id="clearAllBtn" type="button">Hapus Semua</button>
+      </div>
+      <div class="filmstrip-grid" id="filmstripGrid"></div>
+    </div>
+  </section>
 
   <canvas id="canvas"></canvas>
 
   <script>
     const DEFAULT_API_KEY = 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno';
     const DEFAULT_MODEL = 'blenger/deepseek-v4.1-flash';
-    const RING_CIRCUMFERENCE = 2 * Math.PI * 48; // 301.59
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 48;
 
+    // Navigasi 2 Halaman
+    const navPotretBtn = document.getElementById('navPotretBtn');
+    const navHdBtn = document.getElementById('navHdBtn');
+    const hdTabBadge = document.getElementById('hdTabBadge');
+    const pagePotret = document.getElementById('pagePotret');
+    const pageHd = document.getElementById('pageHd');
+    const goPotretShortcutBtn = document.getElementById('goPotretShortcutBtn');
+
+    // Kamera & Toast
     const video = document.getElementById('video');
     const canvas = document.getElementById('canvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     const statusBadge = document.getElementById('cameraStatus');
     const flashOverlay = document.getElementById('flashOverlay');
+    const captureToast = document.getElementById('captureToast');
+    const toastThumb = document.getElementById('toastThumb');
+    const shutterBtn = document.getElementById('shutterBtn');
+    const switchCamBtn = document.getElementById('switchCamBtn');
+    const mirrorBtn = document.getElementById('mirrorBtn');
 
+    // API Panel
     const toggleApiBtn = document.getElementById('toggleApiBtn');
     const apiPanel = document.getElementById('apiPanel');
     const apiKeyInput = document.getElementById('apiKeyInput');
@@ -1096,49 +1143,71 @@
     const testApiBtn = document.getElementById('testApiBtn');
     const apiSaveStatus = document.getElementById('apiSaveStatus');
 
-    const shutterBtn = document.getElementById('shutterBtn');
-    const switchCamBtn = document.getElementById('switchCamBtn');
-    const mirrorBtn = document.getElementById('mirrorBtn');
-
+    // Studio HD Foto
     const galleryFileInput = document.getElementById('galleryFileInput');
     const uploadGalleryBtn = document.getElementById('uploadGalleryBtn');
-    const addMoreGalleryBtn = document.getElementById('addMoreGalleryBtn');
-
-    const gallerySection = document.getElementById('gallerySection');
-    const galleryGrid = document.getElementById('galleryGrid');
-    const photoCount = document.getElementById('photoCount');
-    const clearAllBtn = document.getElementById('clearAllBtn');
-
-    // Elemen Modal, Loading 1-100%, & Wink Slider
-    const editorModal = document.getElementById('editorModal');
-    const closeModalBtn = document.getElementById('closeModalBtn');
+    const hdEmptyState = document.getElementById('hdEmptyState');
+    const studioStageCard = document.getElementById('studioStageCard');
     const previewBox = document.getElementById('previewBox');
     const beforeImg = document.getElementById('beforeImg');
     const afterImg = document.getElementById('afterImg');
     const singleBadge = document.getElementById('singleBadge');
     const winkDivider = document.getElementById('winkDivider');
-    const modalNote = document.getElementById('modalNote');
+    const stageNote = document.getElementById('stageNote');
     const levelSuperBtn = document.getElementById('levelSuperBtn');
     const levelMaxBtn = document.getElementById('levelMaxBtn');
     const runHdBtn = document.getElementById('runHdBtn');
-    const modalDownloadBtn = document.getElementById('modalDownloadBtn');
-    const modalDeleteBtn = document.getElementById('modalDeleteBtn');
+    const stageDownloadBtn = document.getElementById('stageDownloadBtn');
+    const stageDeleteBtn = document.getElementById('stageDeleteBtn');
 
+    // Loading 1-100%
     const hdLoadingOverlay = document.getElementById('hdLoadingOverlay');
     const progressRingFill = document.getElementById('progressRingFill');
     const progressPercentText = document.getElementById('progressPercentText');
     const loadingStageText = document.getElementById('loadingStageText');
     const linearBarFill = document.getElementById('linearBarFill');
 
+    // Filmstrip
+    const filmstripSection = document.getElementById('filmstripSection');
+    const filmstripGrid = document.getElementById('filmstripGrid');
+    const photoCount = document.getElementById('photoCount');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+
     let currentStream = null;
     let facingMode = 'environment';
     let isMirrored = false;
     let isProcessing = false;
     let sharpStrength = 0.82;
+    let toastTimer = null;
 
     let photos = [];
     let selectedPhotoId = null;
     let isDraggingSlider = false;
+
+    // Pindah Halaman (Potret <-> HD Foto)
+    function switchPage(pageName) {
+      if (isProcessing) return;
+      if (pageName === 'potret') {
+        navPotretBtn.classList.add('active');
+        navHdBtn.classList.remove('active');
+        pagePotret.classList.add('active');
+        pageHd.classList.remove('active');
+      } else {
+        navHdBtn.classList.add('active');
+        navPotretBtn.classList.remove('active');
+        pageHd.classList.add('active');
+        pagePotret.classList.remove('active');
+        renderHdPage();
+      }
+    }
+
+    navPotretBtn.addEventListener('click', () => switchPage('potret'));
+    navHdBtn.addEventListener('click', () => switchPage('hd'));
+    goPotretShortcutBtn.addEventListener('click', () => switchPage('potret'));
+    captureToast.addEventListener('click', () => {
+      captureToast.classList.remove('show');
+      switchPage('hd');
+    });
 
     function normalizeApiKey(rawKey) {
       let k = (rawKey || DEFAULT_API_KEY).trim();
@@ -1221,10 +1290,21 @@
           isMirrored = true;
           return startCamera();
         }
-        statusBadge.textContent = 'GALERI';
+        statusBadge.textContent = 'SIAP';
       }
     }
 
+    function updateBadgeCount() {
+      photoCount.textContent = photos.length;
+      if (photos.length > 0) {
+        hdTabBadge.textContent = photos.length;
+        hdTabBadge.classList.add('show');
+      } else {
+        hdTabBadge.classList.remove('show');
+      }
+    }
+
+    // Jepret Foto di Halaman 1 (Potret)
     function capturePhoto() {
       if (!currentStream) return;
 
@@ -1256,18 +1336,26 @@
         originalUrl: originalDataUrl,
         currentUrl: originalDataUrl,
         isHD: false,
-        badge: 'KAMERA',
-        note: 'Foto siap diproses. Tekan tombol "HD-kan Foto" di bawah.',
+        badge: 'POTRET',
+        note: 'Foto dari kamera siap ditingkatkan. Tekan tombol "HD-kan Foto" di bawah.',
         timestamp
       };
 
       photos.unshift(newPhoto);
       selectedPhotoId = newPhoto.id;
-      renderGallery();
+      updateBadgeCount();
+
+      // Tampilkan pintasan ke Halaman HD Foto
+      toastThumb.src = originalDataUrl;
+      captureToast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => captureToast.classList.remove('show'), 4200);
     }
 
-    uploadGalleryBtn.addEventListener('click', () => galleryFileInput.click());
-    addMoreGalleryBtn.addEventListener('click', () => galleryFileInput.click());
+    // Pilih Foto dari Galeri HP di Halaman 2 (HD Foto)
+    uploadGalleryBtn.addEventListener('click', () => {
+      if (!isProcessing) galleryFileInput.click();
+    });
 
     function loadGalleryFile(file) {
       return new Promise((resolve, reject) => {
@@ -1300,7 +1388,7 @@
             currentUrl: dataUrl,
             isHD: false,
             badge: 'GALERI',
-            note: 'Foto galeri siap diproses. Tekan tombol "HD-kan Foto" di bawah.',
+            note: 'Foto dari galeri HP siap ditingkatkan. Tekan tombol "HD-kan Foto" di bawah.',
             timestamp
           });
         };
@@ -1317,7 +1405,7 @@
       if (files.length === 0) return;
 
       const originalBtnText = uploadGalleryBtn.innerHTML;
-      uploadGalleryBtn.textContent = '⏳ Memuat foto galeri...';
+      uploadGalleryBtn.textContent = '⏳ Memuat foto dari galeri...';
 
       const imported = [];
       for (const file of files) {
@@ -1334,45 +1422,10 @@
       if (imported.length > 0) {
         photos = [...imported.reverse(), ...photos];
         selectedPhotoId = photos[0].id;
-        renderGallery();
-
-        if (imported.length === 1) {
-          openPhotoModal(photos[0].id);
-        }
+        updateBadgeCount();
+        renderHdPage();
       }
     });
-
-    function renderGallery() {
-      photoCount.textContent = photos.length;
-      if (photos.length === 0) {
-        gallerySection.style.display = 'none';
-        return;
-      }
-
-      gallerySection.style.display = 'block';
-      galleryGrid.innerHTML = '';
-
-      photos.forEach(photo => {
-        const card = document.createElement('div');
-        card.className = 'photo-card' + (photo.id === selectedPhotoId ? ' selected' : '');
-
-        card.innerHTML = `
-          <div class="photo-img-box">
-            <img src="${photo.currentUrl}" alt="Foto" />
-            <span class="photo-badge ${photo.isHD ? 'hd' : ''}">${photo.badge}</span>
-            <div class="tap-hint-overlay">${photo.isHD ? '✨ Ultra-HD • Buka Studio' : 'Ketuk untuk HD-kan'}</div>
-          </div>
-        `;
-
-        card.addEventListener('click', () => {
-          selectedPhotoId = photo.id;
-          renderGallery();
-          openPhotoModal(photo.id);
-        });
-
-        galleryGrid.appendChild(card);
-      });
-    }
 
     // Garis tengah Wink Slider (0% - 100%)
     function setSliderPosition(percent) {
@@ -1411,42 +1464,65 @@
     previewBox.addEventListener('pointerup', stopSliderDrag);
     previewBox.addEventListener('pointercancel', stopSliderDrag);
 
-    function openPhotoModal(photoId) {
-      const photo = photos.find(p => p.id === photoId);
-      if (!photo) return;
+    // Render Halaman 2 (HD Foto)
+    function renderHdPage() {
+      updateBadgeCount();
 
-      selectedPhotoId = photo.id;
-      beforeImg.src = photo.originalUrl;
-      afterImg.src = photo.currentUrl;
-      modalNote.textContent = photo.note;
+      if (photos.length === 0) {
+        hdEmptyState.style.display = 'flex';
+        studioStageCard.classList.remove('show');
+        filmstripSection.style.display = 'none';
+        return;
+      }
+
+      hdEmptyState.style.display = 'none';
+      studioStageCard.classList.add('show');
+      filmstripSection.style.display = 'block';
+
+      let activePhoto = photos.find(p => p.id === selectedPhotoId);
+      if (!activePhoto) {
+        activePhoto = photos[0];
+        selectedPhotoId = activePhoto.id;
+      }
+
+      beforeImg.src = activePhoto.originalUrl;
+      afterImg.src = activePhoto.currentUrl;
+      stageNote.textContent = activePhoto.note;
       hdLoadingOverlay.classList.remove('show');
 
-      if (photo.isHD) {
+      if (activePhoto.isHD) {
         previewBox.classList.add('compare-active');
         singleBadge.style.display = 'none';
         setSliderPosition(50);
       } else {
         previewBox.classList.remove('compare-active');
         singleBadge.style.display = 'block';
-        singleBadge.textContent = photo.badge;
+        singleBadge.textContent = activePhoto.badge;
         beforeImg.style.clipPath = 'inset(0 0% 0 0)';
       }
 
-      runHdBtn.textContent = photo.isHD ? '✨ HD-kan Ulang' : '✨ HD-kan Foto';
+      runHdBtn.textContent = activePhoto.isHD ? '✨ HD-kan Ulang' : '✨ HD-kan Foto';
       runHdBtn.disabled = false;
-      modalDownloadBtn.href = photo.currentUrl;
-      modalDownloadBtn.download = `${photo.isHD ? 'UltraHD-Studio' : 'Asli'}-${photo.timestamp}.jpg`;
+      stageDownloadBtn.href = activePhoto.currentUrl;
+      stageDownloadBtn.download = `${activePhoto.isHD ? 'UltraHD-Studio' : 'Asli'}-${activePhoto.timestamp}.jpg`;
 
-      editorModal.classList.add('show');
+      // Render Daftar Thumbnail
+      filmstripGrid.innerHTML = '';
+      photos.forEach(photo => {
+        const card = document.createElement('div');
+        card.className = 'thumb-card' + (photo.id === selectedPhotoId ? ' selected' : '');
+        card.innerHTML = `
+          <img src="${photo.currentUrl}" alt="Thumbnail" />
+          <span class="thumb-badge ${photo.isHD ? 'hd' : ''}">${photo.isHD ? 'HD' : photo.badge}</span>
+        `;
+        card.addEventListener('click', () => {
+          if (isProcessing) return;
+          selectedPhotoId = photo.id;
+          renderHdPage();
+        });
+        filmstripGrid.appendChild(card);
+      });
     }
-
-    closeModalBtn.addEventListener('click', () => {
-      if (!isProcessing) editorModal.classList.remove('show');
-    });
-
-    editorModal.addEventListener('click', (e) => {
-      if (e.target === editorModal && !isProcessing) editorModal.classList.remove('show');
-    });
 
     levelSuperBtn.addEventListener('click', () => {
       if (isProcessing) return;
@@ -1462,15 +1538,14 @@
       levelSuperBtn.classList.remove('active');
     });
 
-    modalDeleteBtn.addEventListener('click', () => {
+    stageDeleteBtn.addEventListener('click', () => {
       if (isProcessing) return;
       photos = photos.filter(p => p.id !== selectedPhotoId);
       selectedPhotoId = photos.length > 0 ? photos[0].id : null;
-      editorModal.classList.remove('show');
-      renderGallery();
+      renderHdPage();
     });
 
-    // Helper Update UI Progres 1% - 100%
+    // Helper Progres 1% - 100%
     function setHdProgress(pct) {
       const val = Math.max(1, Math.min(100, Math.round(pct)));
       progressPercentText.textContent = val + '%';
@@ -1497,7 +1572,6 @@
         function tick(now) {
           const elapsed = now - start;
           const t = Math.min(1, elapsed / durationMs);
-          // Ease out cubic
           const eased = 1 - Math.pow(1 - t, 3);
           const current = fromPct + (toPct - fromPct) * eased;
           setHdProgress(current);
@@ -1615,7 +1689,7 @@
             badge = '⚡ AI ULTRA-HD';
           }
         } catch (err) {
-          // Lanjut dengan kalibrasi anti-gelap lokal
+          // Fallback otomatis ke parameter lokal anti-gelap
         }
 
         clearInterval(driftTimer);
@@ -1631,8 +1705,7 @@
 
         hdLoadingOverlay.classList.remove('show');
         isProcessing = false;
-        renderGallery();
-        openPhotoModal(photo.id);
+        renderHdPage();
       };
       img.src = photo.originalUrl;
     });
@@ -1652,14 +1725,16 @@
     });
 
     clearAllBtn.addEventListener('click', () => {
+      if (isProcessing) return;
       photos = [];
       selectedPhotoId = null;
-      renderGallery();
+      renderHdPage();
     });
 
     window.addEventListener('DOMContentLoaded', () => {
       loadSavedConfig();
       startCamera();
+      updateBadgeCount();
     });
   </script>
 </body>
