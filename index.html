@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Potret — Ultra-HD Studio</title>
+  <title>Potret — Ultra-HD Studio by kenzz</title>
   <style>
     :root {
       --bg-obsidian: #040609;
@@ -50,7 +50,6 @@
       stroke-linejoin: round;
     }
 
-    /* Header Utama */
     header {
       width: 100%;
       max-width: 820px;
@@ -70,7 +69,8 @@
     .brand-group {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
+      min-width: 0;
     }
 
     .brand-icon {
@@ -83,15 +83,31 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 0 16px rgba(0, 240, 255, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-text-wrap {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 5px;
     }
 
     .brand-title {
-      font-size: 1rem;
+      font-size: 0.96rem;
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       background: linear-gradient(90deg, #ffffff 10%, #00f0ff 65%, #818cf8 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+    }
+
+    .brand-by {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: 0.03em;
+      opacity: 0.92;
     }
 
     .status-pill {
@@ -106,6 +122,7 @@
       font-size: 0.68rem;
       font-weight: 700;
       letter-spacing: 0.05em;
+      flex-shrink: 0;
     }
 
     .status-dot {
@@ -122,7 +139,6 @@
       50% { opacity: 0.45; transform: scale(0.8); }
     }
 
-    /* Navigasi Antar File (index.html <-> hd.html) */
     .page-switcher {
       width: 100%;
       max-width: 820px;
@@ -172,7 +188,6 @@
       stroke: var(--cyan);
     }
 
-    /* Area Kamera Pro-HUD */
     .potret-container {
       width: 100%;
       max-width: 820px;
@@ -244,7 +259,6 @@
       transition: none;
     }
 
-    /* Dock Kontrol Kamera */
     .potret-dock {
       width: 100%;
       background: var(--glass-panel);
@@ -315,7 +329,6 @@
       transform: scale(0.89);
     }
 
-    /* Galeri Khusus Hasil Potret */
     .captures-section {
       width: 100%;
       margin-top: 20px;
@@ -439,7 +452,10 @@
           <line x1="12" y1="18.5" x2="12" y2="21"></line>
         </svg>
       </div>
-      <span class="brand-title">ULTRA-HD STUDIO</span>
+      <div class="brand-text-wrap">
+        <span class="brand-title">ULTRA-HD STUDIO</span>
+        <span class="brand-by">by kenzz</span>
+      </div>
     </div>
     <span class="status-pill"><span class="status-dot"></span><span id="cameraStatus">MEMUAT</span></span>
   </header>
@@ -499,7 +515,6 @@
       </button>
     </div>
 
-    <!-- Hasil Potret (Hanya tampil di halaman Potret ini) -->
     <section class="captures-section" id="capturesSection" style="display: none;">
       <div class="captures-header">
         <h2>Hasil Potret (<span id="captureCount">0</span>)</h2>
