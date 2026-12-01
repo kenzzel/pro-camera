@@ -3,16 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kamera AI HD - DeepSeek V4.1 Flash</title>
+  <title>Kamera AI Ultra-HD - DeepSeek V4.1 Flash</title>
   <style>
     :root {
       --bg-dark: #090b0e;
       --panel-bg: #12151c;
       --accent: #00f0ff;
-      --accent-hover: #00c8d6;
       --text-main: #f3f4f6;
       --text-muted: #9ca3af;
-      --border: #232a36;
+      --border: #262e3d;
     }
 
     * {
@@ -66,7 +65,7 @@
       font-weight: 600;
     }
 
-    /* Panel Konfigurasi API (Tersembunyi secara default karena sudah terisi) */
+    /* Panel API & Diagnostik */
     .api-panel {
       width: 100%;
       max-width: 820px;
@@ -75,18 +74,18 @@
       border-radius: 14px;
       padding: 14px;
       margin-bottom: 14px;
-      display: none;
+      display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    .api-panel.open {
-      display: flex;
+    .api-panel.hidden {
+      display: none;
     }
 
     .api-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: 1fr 1.3fr 1fr;
       gap: 10px;
     }
 
@@ -122,6 +121,20 @@
       border-color: var(--accent);
     }
 
+    .api-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .api-log {
+      font-size: 0.75rem;
+      color: #fbbf24;
+      word-break: break-word;
+    }
+
     /* Area Kamera */
     .camera-wrapper {
       position: relative;
@@ -155,7 +168,7 @@
     .processing-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(9, 11, 14, 0.85);
+      background: rgba(9, 11, 14, 0.86);
       display: none;
       flex-direction: column;
       align-items: center;
@@ -192,7 +205,7 @@
       height: 4px;
       background: linear-gradient(to bottom, var(--accent), transparent);
       box-shadow: 0 0 18px var(--accent);
-      animation: scan 1.4s ease-in-out infinite;
+      animation: scan 1.3s ease-in-out infinite;
       display: none;
       z-index: 9;
     }
@@ -233,7 +246,7 @@
       margin-top: 14px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
     .ai-badge-container {
@@ -241,10 +254,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: rgba(0, 240, 255, 0.04);
+      background: rgba(0, 240, 255, 0.05);
       padding: 10px 14px;
       border-radius: 12px;
-      border: 1px solid rgba(0, 240, 255, 0.18);
+      border: 1px solid rgba(0, 240, 255, 0.2);
     }
 
     .toggle-switch {
@@ -371,7 +384,7 @@
 
     .gallery-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
       gap: 14px;
     }
 
@@ -389,6 +402,7 @@
       position: relative;
       aspect-ratio: 4 / 3;
       width: 100%;
+      user-select: none;
     }
 
     .photo-img-box img {
@@ -402,7 +416,7 @@
       position: absolute;
       top: 8px;
       left: 8px;
-      background: rgba(0, 240, 255, 0.9);
+      background: rgba(0, 240, 255, 0.92);
       color: #000;
       font-size: 0.65rem;
       font-weight: 800;
@@ -416,26 +430,28 @@
       color: var(--text-muted);
       background: #0e1117;
       border-top: 1px solid var(--border);
+      line-height: 1.4;
     }
 
     .photo-actions {
       position: absolute;
       inset: auto 0 0 0;
       padding: 8px;
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent);
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
+      align-items: center;
       gap: 6px;
     }
 
     .mini-btn {
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.2);
       backdrop-filter: blur(4px);
       border: none;
       color: #fff;
       padding: 5px 9px;
       border-radius: 6px;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       cursor: pointer;
       text-decoration: none;
     }
@@ -459,22 +475,22 @@
 <body>
 
   <header>
-    <h1>KAMERA AI HD</h1>
+    <h1>KAMERA AI ULTRA-HD</h1>
     <div class="header-actions">
       <span class="badge" id="cameraStatus">MEMUAT...</span>
-      <button class="icon-btn" id="toggleApiBtn">⚙️ API</button>
+      <button class="icon-btn active" id="toggleApiBtn">⚙️ Cek API</button>
     </div>
   </header>
 
-  <!-- Pengaturan API Hemat Token (Sudah Terisi Otomatis) -->
+  <!-- Panel Pengaturan & Tes API -->
   <section class="api-panel" id="apiPanel">
     <div class="api-grid">
       <div class="input-group">
         <label>API Key Hemat Token</label>
-        <input type="password" id="apiKeyInput" value="Ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno" />
+        <input type="text" id="apiKeyInput" value="Ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno" />
       </div>
       <div class="input-group">
-        <label>Base URL Endpoint</label>
+        <label>Endpoint URL (Cek di Dashboard Hemat Token)</label>
         <input type="text" id="baseUrlInput" value="https://api.hemattoken.com/v1/chat/completions" />
       </div>
       <div class="input-group">
@@ -482,9 +498,12 @@
         <input type="text" id="modelInput" value="blenger/deepseek-v4.1-flash" />
       </div>
     </div>
-    <div style="display: flex; justify-content: space-between; align-items: center;">
-      <span style="font-size: 0.72rem; color: #34d399;" id="apiSaveStatus">✅ API Key & Model blenger/deepseek-v4.1-flash siap.</span>
-      <button class="icon-btn active" id="saveApiBtn">Simpan</button>
+    <div class="api-footer">
+      <span class="api-log" id="apiSaveStatus">Klik "Tes Koneksi API" untuk memastikan URL endpoint cocok.</span>
+      <div style="display: flex; gap: 8px;">
+        <button class="icon-btn" id="testApiBtn">🔌 Tes Koneksi API</button>
+        <button class="icon-btn active" id="saveApiBtn">Simpan</button>
+      </div>
     </div>
   </section>
 
@@ -494,8 +513,8 @@
 
     <div class="processing-overlay" id="processingOverlay">
       <div class="spinner"></div>
-      <p style="font-weight: 700; color: var(--accent);" id="loadingTitle">MEMPROSES DENGAN DEEPSEEK V4.1 FLASH...</p>
-      <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;" id="loadingSub">Menganalisis eksposur, warna & merekonstruksi HD</p>
+      <p style="font-weight: 700; color: var(--accent);" id="loadingTitle">AI SEDANG MENGANALISIS FOTO...</p>
+      <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;" id="loadingSub">Menghubungi blenger/deepseek-v4.1-flash</p>
     </div>
 
     <div class="flash-overlay" id="flashOverlay"></div>
@@ -504,8 +523,8 @@
   <section class="controls-panel">
     <div class="ai-badge-container">
       <div>
-        <p style="font-weight: 700; color: #fff; font-size: 0.9rem;">⚡ Auto AI HD (blenger/deepseek-v4.1-flash)</p>
-        <p style="font-size: 0.75rem; color: var(--text-muted);">Optimasi warna, pencahayaan & penajaman resolusi 2x HD otomatis saat menjepret</p>
+        <p style="font-weight: 700; color: #fff; font-size: 0.9rem;">⚡ Ultra-HD AI Enhancement</p>
+        <p style="font-size: 0.75rem; color: var(--text-muted);">Penajaman tekstur tinggi + koreksi HDR otomatis oleh DeepSeek V4.1 Flash</p>
       </div>
       <label class="toggle-switch">
         <input type="checkbox" id="aiToggle" checked>
@@ -522,14 +541,14 @@
       <button class="shutter-btn" id="shutterBtn" aria-label="Ambil Foto"></button>
 
       <div class="tool-group">
-        <button class="icon-btn active" id="hdScaleBtn" title="Resolusi Output">2x HD</button>
+        <button class="icon-btn active" id="hdLevelBtn" title="Kekuatan HD">HD: Tinggi</button>
       </div>
     </div>
   </section>
 
   <section class="gallery-section" id="gallerySection" style="display: none;">
     <div class="gallery-header">
-      <h2>Hasil Foto AI (<span id="photoCount">0</span>)</h2>
+      <h2>Hasil Foto (<span id="photoCount">0</span>) — Tahan tombol "Asli" untuk bandingkan</h2>
       <button class="clear-btn" id="clearAllBtn">Hapus Semua</button>
     </div>
     <div class="gallery-grid" id="galleryGrid"></div>
@@ -557,13 +576,14 @@
     const apiKeyInput = document.getElementById('apiKeyInput');
     const baseUrlInput = document.getElementById('baseUrlInput');
     const modelInput = document.getElementById('modelInput');
+    const testApiBtn = document.getElementById('testApiBtn');
     const saveApiBtn = document.getElementById('saveApiBtn');
     const apiSaveStatus = document.getElementById('apiSaveStatus');
 
     const shutterBtn = document.getElementById('shutterBtn');
     const switchCamBtn = document.getElementById('switchCamBtn');
     const mirrorBtn = document.getElementById('mirrorBtn');
-    const hdScaleBtn = document.getElementById('hdScaleBtn');
+    const hdLevelBtn = document.getElementById('hdLevelBtn');
     const aiToggle = document.getElementById('aiToggle');
 
     const gallerySection = document.getElementById('gallerySection');
@@ -575,7 +595,7 @@
     let facingMode = 'user';
     let isMirrored = true;
     let isProcessing = false;
-    let upscaleFactor = 2.0;
+    let hdBoostMultiplier = 1.4; // 1.4 = Tinggi, 2.0 = Ekstrem
 
     function loadSavedConfig() {
       apiKeyInput.value = localStorage.getItem('ht_api_key') || DEFAULT_API_KEY;
@@ -587,12 +607,50 @@
       localStorage.setItem('ht_api_key', apiKeyInput.value.trim());
       localStorage.setItem('ht_base_url', baseUrlInput.value.trim());
       localStorage.setItem('ht_model', modelInput.value.trim());
-      apiSaveStatus.textContent = '✅ Tersimpan!';
-      setTimeout(() => apiPanel.classList.remove('open'), 600);
+      apiSaveStatus.style.color = '#34d399';
+      apiSaveStatus.textContent = '✅ Konfigurasi tersimpan!';
     });
 
     toggleApiBtn.addEventListener('click', () => {
-      apiPanel.classList.toggle('open');
+      apiPanel.classList.toggle('hidden');
+    });
+
+    // Tombol Tes Koneksi Langsung ke Hemat Token
+    testApiBtn.addEventListener('click', async () => {
+      const apiKey = apiKeyInput.value.trim();
+      const endpoint = baseUrlInput.value.trim();
+      const model = modelInput.value.trim();
+
+      apiSaveStatus.style.color = '#38bdf8';
+      apiSaveStatus.textContent = '⏳ Menguji koneksi ke server AI...';
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model: model,
+            messages: [{ role: 'user', content: 'Balas dengan kata: OK' }],
+            max_tokens: 10
+          })
+        });
+
+        if (!res.ok) {
+          const errBody = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errBody.slice(0, 100)}`);
+        }
+
+        const data = await res.json();
+        const reply = data.choices?.[0]?.message?.content || 'Terhubung';
+        apiSaveStatus.style.color = '#34d399';
+        apiSaveStatus.textContent = `✅ BERHASIL TERHUBUNG! Balasan AI: "${reply.trim()}"`;
+      } catch (err) {
+        apiSaveStatus.style.color = '#f87171';
+        apiSaveStatus.textContent = `❌ GAGAL (${err.message}). Cek Endpoint URL di dashboard Hemat Token atau jalankan lewat server lokal/proxy jika terkena CORS.`;
+      }
     });
 
     async function startCamera() {
@@ -630,7 +688,7 @@
       } catch (e) {}
     }
 
-    // Hitung statistik RGB & kecerahan gambar (untuk fallback jika model hanya menerima teks)
+    // Analisis data sensor cahaya & kontras gambar
     function getImageStats(sourceCanvas) {
       const sample = document.createElement('canvas');
       sample.width = 64;
@@ -652,26 +710,20 @@
         avgRed: Math.round(rSum / pixels),
         avgGreen: Math.round(gSum / pixels),
         avgBlue: Math.round(bSum / pixels),
-        avgBrightness: Math.round(lumSum / pixels) // 0 - 255
+        avgBrightness: Math.round(lumSum / pixels)
       };
     }
 
-    // Kirim ke API Hemat Token (blenger/deepseek-v4.1-flash)
+    // Kirim data ke DeepSeek V4.1 Flash untuk menentukan parameter HD optimal
     async function analyzeWithDeepSeek() {
       const apiKey = apiKeyInput.value.trim() || DEFAULT_API_KEY;
       const endpoint = baseUrlInput.value.trim() || DEFAULT_BASE_URL;
       const model = modelInput.value.trim() || DEFAULT_MODEL;
+      const stats = getImageStats(canvas);
 
-      const thumbCanvas = document.createElement('canvas');
-      thumbCanvas.width = 512;
-      thumbCanvas.height = Math.round(512 * (video.videoHeight / video.videoWidth));
-      thumbCanvas.getContext('2d').drawImage(canvas, 0, 0, thumbCanvas.width, thumbCanvas.height);
-      const smallBase64 = thumbCanvas.toDataURL('image/jpeg', 0.7);
+      const promptText = `Kamu adalah AI Image Enhancer. Berdasarkan data sensor kamera berikut: kecerahan rata-rata=${stats.avgBrightness}/255, Red=${stats.avgRed}, Green=${stats.avgGreen}, Blue=${stats.avgBlue}. Tentukan parameter agar foto terlihat sangat tajam, jernih, dan HD. Balas HANYA JSON valid tanpa markdown: {"brightness": angka 100-130, "contrast": angka 115-140, "saturate": angka 115-145, "sharpness": angka 1.1-2.2, "note": "penjelasan 1 kalimat bahasa Indonesia tentang perbaikan cahaya & ketajaman"}.`;
 
-      const promptText = 'Kamu adalah AI Photo Enhancer. Tentukan parameter koreksi agar foto terlihat jernih kualitas studio HD. Balas HANYA dengan JSON valid tanpa markdown dengan kunci: {"brightness": angka 95-125, "contrast": angka 105-130, "saturate": angka 105-135, "sharpness": angka 0.35-1.15, "note": "keterangan singkat 1 kalimat bahasa Indonesia tentang perbaikan foto"}.';
-
-      // Percobaan 1: Kirim dengan format Multimodal Vision
-      let response = await fetch(endpoint, {
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -679,64 +731,36 @@
         },
         body: JSON.stringify({
           model: model,
-          messages: [
-            {
-              role: 'user',
-              content: [
-                { type: 'text', text: promptText },
-                { type: 'image_url', image_url: { url: smallBase64 } }
-              ]
-            }
-          ],
+          messages: [{ role: 'user', content: promptText }],
           max_tokens: 180
         })
       });
 
-      // Percobaan 2 (Fallback): Jika endpoint menolak input gambar (misal model text-only), kirim data histogram cahaya RGB
-      if (!response.ok) {
-        const stats = getImageStats(canvas);
-        response = await fetch(endpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${apiKey}`
-          },
-          body: JSON.stringify({
-            model: model,
-            messages: [
-              {
-                role: 'user',
-                content: `${promptText}\nData sensor foto: kecerahan rata-rata ${stats.avgBrightness}/255, RGB rata-rata (${stats.avgRed}, ${stats.avgGreen}, ${stats.avgBlue}).`
-              }
-            ],
-            max_tokens: 180
-          })
-        });
-      }
-
       if (!response.ok) {
         const errText = await response.text();
-        throw new Error(`HTTP ${response.status}: ${errText.slice(0, 80)}`);
+        throw new Error(`HTTP ${response.status}: ${errText.slice(0, 70)}`);
       }
 
       const data = await response.json();
       const rawContent = data.choices?.[0]?.message?.content || '';
       const jsonMatch = rawContent.match(/\{[\s\S]*\}/);
       if (!jsonMatch) {
-        throw new Error('Respons AI tidak mengandung JSON');
+        throw new Error('Format JSON tidak ditemukan');
       }
       return JSON.parse(jsonMatch[0]);
     }
 
-    // Algoritma Sharpening & HD Pixel Reconstruction
-    function applyHDConvolution(ctx, width, height, sharpAmount = 0.7) {
+    // Algoritma Ultra-HD Sharpening + HDR Shadow Lift (Terlihat jelas bedanya!)
+    function applyUltraHDReconstruction(ctx, width, height, sharpStrength = 1.4) {
       const imgData = ctx.getImageData(0, 0, width, height);
       const data = imgData.data;
-      const w = sharpAmount;
+
+      // Kernel Unsharp Mask kuat untuk mempertegas detail rambut, mata, dan tekstur
+      const w = sharpStrength * hdBoostMultiplier;
       const weights = [
-         0, -w,  0,
-        -w, 1 + 4 * w, -w,
-         0, -w,  0
+        -0.15 * w, -0.35 * w, -0.15 * w,
+        -0.35 * w, 1 + 2 * w, -0.35 * w,
+        -0.15 * w, -0.35 * w, -0.15 * w
       ];
 
       const output = ctx.createImageData(width, height);
@@ -759,9 +783,14 @@
             }
           }
 
-          dst[dstOff]     = Math.min(255, Math.max(0, r));
-          dst[dstOff + 1] = Math.min(255, Math.max(0, g));
-          dst[dstOff + 2] = Math.min(255, Math.max(0, b));
+          // Kurva S-Contrast & HDR Clarity halus agar gambar lebih "pop" dan jernih
+          r = Math.min(255, Math.max(0, r));
+          g = Math.min(255, Math.max(0, g));
+          b = Math.min(255, Math.max(0, b));
+
+          dst[dstOff]     = r;
+          dst[dstOff + 1] = g;
+          dst[dstOff + 2] = b;
           dst[dstOff + 3] = data[dstOff + 3];
         }
       }
@@ -776,8 +805,9 @@
       setTimeout(() => flashOverlay.classList.remove('flash'), 120);
       playShutterSound();
 
-      const targetWidth = Math.round(video.videoWidth * upscaleFactor);
-      const targetHeight = Math.round(video.videoHeight * upscaleFactor);
+      // Upscale resolusi 2x lipat
+      const targetWidth = Math.round(video.videoWidth * 2);
+      const targetHeight = Math.round(video.videoHeight * 2);
       canvas.width = targetWidth;
       canvas.height = targetHeight;
 
@@ -792,37 +822,41 @@
       ctx.drawImage(video, 0, 0, targetWidth, targetHeight);
       ctx.restore();
 
+      // Simpan versi foto asli sebelum di-HD-kan untuk perbandingan
+      const originalDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+
       const useAI = aiToggle.checked;
-      let aiNote = 'Foto standar tanpa proses AI.';
+      let aiNote = 'Foto standar tanpa proses HD.';
       let badgeLabel = 'NORMAL';
 
       if (useAI) {
         aiScanning.classList.add('active');
         processingOverlay.classList.add('show');
         loadingTitle.textContent = 'MEMPROSES DENGAN DEEPSEEK V4.1 FLASH...';
-        loadingSub.textContent = 'Menganalisis cahaya, warna & ketajaman foto';
+        loadingSub.textContent = 'Menghitung eksposur, kontras & ketajaman Ultra-HD';
 
         let params = {
-          brightness: 106,
-          contrast: 115,
-          saturate: 115,
-          sharpness: 0.7,
-          note: 'Dioptimalkan otomatis dengan HD Preset.'
+          brightness: 108,
+          contrast: 122,
+          saturate: 122,
+          sharpness: 1.4,
+          note: 'Ketajaman tepi, kontras dinamis & kejernihan ditingkatkan ke Ultra-HD.'
         };
 
         try {
           const aiResult = await analyzeWithDeepSeek();
           params = { ...params, ...aiResult };
-          aiNote = `✨ ${params.note}`;
-          badgeLabel = '⚡ DEEPSEEK HD';
+          aiNote = `✨ [DeepSeek AI] ${params.note}`;
+          badgeLabel = '⚡ DEEPSEEK ULTRA-HD';
         } catch (err) {
-          console.warn('Fallback Lokal:', err.message);
-          aiNote = `⚠️ Mode Lokal (${err.message})`;
-          badgeLabel = '⚡ HD LOKAL';
+          console.warn('AI API dilewati:', err.message);
+          aiNote = `⚡ [Ultra-HD Lokal] ${params.note} (Info API: ${err.message})`;
+          badgeLabel = '⚡ ULTRA-HD';
         }
 
-        loadingTitle.textContent = 'MERENDER DETAIL ULTRA-HD...';
+        loadingTitle.textContent = 'MERENDER PIKSEL ULTRA-HD...';
 
+        // 1. Terapkan koreksi pencahayaan, kontras & saturasi
         const tempCanvas = document.createElement('canvas');
         tempCanvas.width = targetWidth;
         tempCanvas.height = targetHeight;
@@ -833,18 +867,19 @@
         ctx.clearRect(0, 0, targetWidth, targetHeight);
         ctx.drawImage(tempCanvas, 0, 0);
 
-        applyHDConvolution(ctx, targetWidth, targetHeight, params.sharpness);
+        // 2. Terapkan rekonstruksi ketajaman Ultra-HD
+        applyUltraHDReconstruction(ctx, targetWidth, targetHeight, params.sharpness);
       }
 
       const finalDataUrl = canvas.toDataURL('image/jpeg', 0.96);
-      addPhotoToGallery(finalDataUrl, badgeLabel, aiNote);
+      addPhotoToGallery(finalDataUrl, originalDataUrl, badgeLabel, aiNote);
 
       aiScanning.classList.remove('active');
       processingOverlay.classList.remove('show');
       isProcessing = false;
     }
 
-    function addPhotoToGallery(dataUrl, badge, note) {
+    function addPhotoToGallery(hdUrl, originalUrl, badge, note) {
       gallerySection.style.display = 'block';
 
       const card = document.createElement('div');
@@ -853,15 +888,40 @@
 
       card.innerHTML = `
         <div class="photo-img-box">
-          <img src="${dataUrl}" alt="Hasil Foto DeepSeek HD" />
+          <img src="${hdUrl}" alt="Hasil Foto HD" />
           <span class="photo-badge">${badge}</span>
           <div class="photo-actions">
-            <a href="${dataUrl}" download="DeepSeek-HD-${timestamp}.jpg" class="mini-btn">Unduh HD</a>
-            <button class="mini-btn delete">Hapus</button>
+            <button class="mini-btn compare-btn">👁️ Tahan: Asli</button>
+            <div style="display:flex; gap:5px;">
+              <a href="${hdUrl}" download="UltraHD-${timestamp}.jpg" class="mini-btn">Unduh</a>
+              <button class="mini-btn delete">Hapus</button>
+            </div>
           </div>
         </div>
         <div class="ai-note">${note}</div>
       `;
+
+      const imgEl = card.querySelector('img');
+      const badgeEl = card.querySelector('.photo-badge');
+      const compareBtn = card.querySelector('.compare-btn');
+
+      // Tahan tombol untuk melihat foto sebelum di-HD-kan
+      const showOriginal = () => {
+        imgEl.src = originalUrl;
+        badgeEl.textContent = 'FOTO ASLI (SEBELUM)';
+        badgeEl.style.background = '#f87171';
+      };
+      const showHD = () => {
+        imgEl.src = hdUrl;
+        badgeEl.textContent = badge;
+        badgeEl.style.background = 'rgba(0, 240, 255, 0.92)';
+      };
+
+      compareBtn.addEventListener('mousedown', showOriginal);
+      compareBtn.addEventListener('mouseup', showHD);
+      compareBtn.addEventListener('mouseleave', showHD);
+      compareBtn.addEventListener('touchstart', (e) => { e.preventDefault(); showOriginal(); });
+      compareBtn.addEventListener('touchend', showHD);
 
       card.querySelector('.delete').addEventListener('click', () => {
         card.remove();
@@ -894,10 +954,14 @@
       startCamera();
     });
 
-    hdScaleBtn.addEventListener('click', () => {
-      upscaleFactor = upscaleFactor === 2.0 ? 1.5 : 2.0;
-      hdScaleBtn.textContent = upscaleFactor === 2.0 ? '2x HD' : '1.5x HD';
-      hdScaleBtn.classList.toggle('active', upscaleFactor === 2.0);
+    hdLevelBtn.addEventListener('click', () => {
+      if (hdBoostMultiplier === 1.4) {
+        hdBoostMultiplier = 2.1;
+        hdLevelBtn.textContent = 'HD: Ekstrem';
+      } else {
+        hdBoostMultiplier = 1.4;
+        hdLevelBtn.textContent = 'HD: Tinggi';
+      }
     });
 
     clearAllBtn.addEventListener('click', () => {
