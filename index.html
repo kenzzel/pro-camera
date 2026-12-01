@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kamera AI Ultra-HD</title>
+  <title>Kamera AI Ultra-HD - Blenger Token</title>
   <style>
     :root {
       --bg-dark: #090b0e;
@@ -85,7 +85,7 @@
 
     .api-grid {
       display: grid;
-      grid-template-columns: 1.3fr 1fr 1fr;
+      grid-template-columns: 1.1fr 1.2fr 1.2fr;
       gap: 10px;
     }
 
@@ -482,24 +482,24 @@
     </div>
   </header>
 
-  <!-- Panel Pengaturan API Langsung (Tanpa Cloudflare) -->
+  <!-- Panel Pengaturan API Hemat Token (Blenger Token) -->
   <section class="api-panel" id="apiPanel">
     <div class="api-grid">
       <div class="input-group">
-        <label>Endpoint URL Hemat Token (Dari Dashboard)</label>
-        <input type="text" id="baseUrlInput" value="https://api.hemattoken.id/v1/Ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno/chat/completions" />
+        <label>Base URL Endpoint</label>
+        <input type="text" id="baseUrlInput" value="https://api.hemattoken.id/v1" />
       </div>
       <div class="input-group">
-        <label>API Key Hemat Token</label>
-        <input type="text" id="apiKeyInput" value="Ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno" />
+        <label>API Key (huruf kecil ht-...)</label>
+        <input type="text" id="apiKeyInput" value="ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno" />
       </div>
       <div class="input-group">
-        <label>Model AI</label>
-        <input type="text" id="modelInput" value="blenger/deepseek-v4-pro" />
+        <label>Model AI (Blenger Token)</label>
+        <input type="text" id="modelInput" value="blenger/deepseek-v4.1-flash" />
       </div>
     </div>
     <div class="api-footer">
-      <span class="api-log" id="apiSaveStatus">Tempel Base URL / Endpoint dari dashboard Hemat Token lalu klik Tes & Simpan.</span>
+      <span class="api-log" id="apiSaveStatus">Siap terhubung ke Blenger Token. Klik Tes & Simpan.</span>
       <div style="display: flex; gap: 8px;">
         <button class="icon-btn active" id="testApiBtn">🔌 Tes & Simpan</button>
       </div>
@@ -522,7 +522,7 @@
   <section class="controls-panel">
     <div class="ai-badge-container">
       <div>
-        <p style="font-weight: 700; color: #fff; font-size: 0.88rem;" id="activeModelLabel">⚡ Auto AI Ultra-HD (blenger/deepseek-v4-pro)</p>
+        <p style="font-weight: 700; color: #fff; font-size: 0.88rem;" id="activeModelLabel">⚡ Auto AI Ultra-HD (blenger/deepseek-v4.1-flash)</p>
         <p style="font-size: 0.74rem; color: var(--text-muted);">Denoise bintik kamera + penajaman tekstur HD + koreksi HDR otomatis</p>
       </div>
       <label class="toggle-switch">
@@ -556,9 +556,9 @@
   <canvas id="canvas"></canvas>
 
   <script>
-    const DEFAULT_API_KEY = 'Ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno';
-    const DEFAULT_TARGET_URL = 'https://api.hemattoken.id/v1/Ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno/chat/completions';
-    const DEFAULT_MODEL = 'blenger/deepseek-v4-pro';
+    const DEFAULT_BASE_URL = 'https://api.hemattoken.id/v1';
+    const DEFAULT_API_KEY = 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno';
+    const DEFAULT_MODEL = 'blenger/deepseek-v4.1-flash';
 
     const video = document.getElementById('video');
     const canvas = document.getElementById('canvas');
@@ -572,8 +572,8 @@
 
     const toggleApiBtn = document.getElementById('toggleApiBtn');
     const apiPanel = document.getElementById('apiPanel');
-    const apiKeyInput = document.getElementById('apiKeyInput');
     const baseUrlInput = document.getElementById('baseUrlInput');
+    const apiKeyInput = document.getElementById('apiKeyInput');
     const modelInput = document.getElementById('modelInput');
     const testApiBtn = document.getElementById('testApiBtn');
     const apiSaveStatus = document.getElementById('apiSaveStatus');
@@ -596,8 +596,8 @@
     let isProcessing = false;
     let sharpMultiplier = 1.9;
 
-    function normalizeEndpoint(rawUrl) {
-      let clean = (rawUrl || DEFAULT_TARGET_URL).trim();
+    function buildChatEndpoint(rawUrl) {
+      let clean = (rawUrl || DEFAULT_BASE_URL).trim();
       const mdMatch = clean.match(/\[([^\]]+)\]/);
       if (mdMatch) clean = mdMatch[1];
       clean = clean.replace(/\/+$/, '');
@@ -607,15 +607,23 @@
       return clean;
     }
 
+    function normalizeApiKey(rawKey) {
+      let k = (rawKey || DEFAULT_API_KEY).trim();
+      if (k.startsWith('Ht-')) {
+        k = 'ht-' + k.slice(3);
+      }
+      return k;
+    }
+
     function updateModelLabel() {
       const m = modelInput.value.trim() || DEFAULT_MODEL;
       activeModelLabel.textContent = `⚡ Auto AI Ultra-HD (${m})`;
     }
 
     function loadSavedConfig() {
-      apiKeyInput.value = localStorage.getItem('ht_api_key_v7') || DEFAULT_API_KEY;
-      baseUrlInput.value = localStorage.getItem('ht_target_url_v7') || DEFAULT_TARGET_URL;
-      modelInput.value = localStorage.getItem('ht_model_v7') || DEFAULT_MODEL;
+      baseUrlInput.value = localStorage.getItem('ht_base_url_v9') || DEFAULT_BASE_URL;
+      apiKeyInput.value = normalizeApiKey(localStorage.getItem('ht_api_key_v9') || DEFAULT_API_KEY);
+      modelInput.value = localStorage.getItem('ht_model_v9') || DEFAULT_MODEL;
       updateModelLabel();
     }
 
@@ -623,71 +631,36 @@
       apiPanel.classList.toggle('hidden');
     });
 
-    async function tryFetchEndpoint(url, apiKey, payload) {
-      // 1. Coba koneksi langsung ke Hemat Token
-      try {
-        const directRes = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${apiKey}`
-          },
-          body: JSON.stringify(payload)
-        });
-        return directRes;
-      } catch (directErr) {
-        // 2. Jika diblokir CORS browser, otomatis lewat relay publik tanpa header tambahan
-        const proxyUrl = `https://corsproxy.io/?url=${encodeURIComponent(url)}`;
-        return await fetch(proxyUrl, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(payload)
-        });
-      }
-    }
-
     async function callAI(payload) {
-      const apiKey = apiKeyInput.value.trim() || DEFAULT_API_KEY;
-      const primaryUrl = normalizeEndpoint(baseUrlInput.value);
+      const endpoint = buildChatEndpoint(baseUrlInput.value);
+      const apiKey = normalizeApiKey(apiKeyInput.value);
 
-      const candidateUrls = [primaryUrl];
-      if (apiKey && !primaryUrl.includes(apiKey)) {
-        candidateUrls.push(
-          `https://api.hemattoken.id/v1/${apiKey}/chat/completions`,
-          `https://api.hemattoken.id/${apiKey}/v1/chat/completions`
-        );
-      }
-
-      let lastResponse = null;
-      for (const url of candidateUrls) {
-        const res = await tryFetchEndpoint(url, apiKey, payload);
-        lastResponse = res;
-        if (res.ok) {
-          if (url !== primaryUrl) {
-            baseUrlInput.value = url;
-            localStorage.setItem('ht_target_url_v7', url);
-          }
-          return res;
-        }
-      }
-      return lastResponse;
+      return await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`
+        },
+        body: JSON.stringify(payload)
+      });
     }
 
     testApiBtn.addEventListener('click', async () => {
-      const apiKey = apiKeyInput.value.trim();
-      const targetUrl = normalizeEndpoint(baseUrlInput.value);
-      const model = modelInput.value.trim();
+      const baseUrl = baseUrlInput.value.trim().replace(/\/+$/, '') || DEFAULT_BASE_URL;
+      const apiKey = normalizeApiKey(apiKeyInput.value);
+      const model = modelInput.value.trim() || DEFAULT_MODEL;
 
-      baseUrlInput.value = targetUrl;
-      localStorage.setItem('ht_api_key_v7', apiKey);
-      localStorage.setItem('ht_target_url_v7', targetUrl);
-      localStorage.setItem('ht_model_v7', model);
+      baseUrlInput.value = baseUrl;
+      apiKeyInput.value = apiKey;
+      modelInput.value = model;
+
+      localStorage.setItem('ht_base_url_v9', baseUrl);
+      localStorage.setItem('ht_api_key_v9', apiKey);
+      localStorage.setItem('ht_model_v9', model);
       updateModelLabel();
 
       apiSaveStatus.style.color = '#38bdf8';
-      apiSaveStatus.textContent = '⏳ Menghubungi Hemat Token...';
+      apiSaveStatus.textContent = '⏳ Menghubungi Blenger Token...';
 
       try {
         const res = await callAI({
@@ -698,10 +671,7 @@
 
         const rawText = await res.text();
         if (!res.ok) {
-          if (rawText.includes('keyless_legacy_url') || res.status === 403 || res.status === 404) {
-            throw new Error(`Endpoint belum cocok (HTTP ${res.status}). Salin Base URL / Endpoint dari dashboard Hemat Token lalu tempel di kolom atas.`);
-          }
-          throw new Error(`HTTP ${res.status}: ${rawText.slice(0, 120)}`);
+          throw new Error(`HTTP ${res.status}: ${rawText.slice(0, 140)}`);
         }
 
         const data = JSON.parse(rawText);
@@ -785,7 +755,7 @@
       };
     }
 
-    async function analyzeWithDeepSeek() {
+    async function analyzeWithAI() {
       const model = modelInput.value.trim() || DEFAULT_MODEL;
       const stats = getImageStats(canvas);
 
@@ -799,7 +769,7 @@
 
       const rawText = await response.text();
       if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
+        throw new Error(`HTTP ${response.status}: ${rawText.slice(0, 100)}`);
       }
 
       const data = JSON.parse(rawText);
@@ -904,7 +874,7 @@
         const activeModel = modelInput.value.trim() || DEFAULT_MODEL;
         aiScanning.classList.add('active');
         processingOverlay.classList.add('show');
-        loadingTitle.textContent = 'MENGHUBUNGI AI ULTRA-HD...';
+        loadingTitle.textContent = 'MENGHUBUNGI BLENGER TOKEN...';
         loadingSub.textContent = `Menganalisis cahaya & tekstur (${activeModel})`;
 
         let params = {
@@ -916,12 +886,12 @@
         };
 
         try {
-          const aiResult = await analyzeWithDeepSeek();
+          const aiResult = await analyzeWithAI();
           params = { ...params, ...aiResult };
           aiNote = `✨ [AI HD] ${params.note}`;
           badgeLabel = '⚡ AI ULTRA-HD';
         } catch (err) {
-          aiNote = `⚡ [Super HD] ${params.note}`;
+          aiNote = `⚡ [Super HD] ${params.note} (${err.message})`;
           badgeLabel = '⚡ SUPER HD';
         }
 
