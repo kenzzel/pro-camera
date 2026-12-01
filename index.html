@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kamera AI Ultra-HD</title>
+  <title>Kamera & Galeri AI Ultra-HD</title>
   <style>
     :root {
       --bg-dark: #090b0e;
@@ -42,7 +42,7 @@
     }
 
     header h1 {
-      font-size: 1.2rem;
+      font-size: 1.18rem;
       font-weight: 800;
       letter-spacing: 0.04em;
       background: linear-gradient(90deg, #00f0ff, #3b82f6);
@@ -182,7 +182,7 @@
       transition: none;
     }
 
-    /* Kontrol Kamera */
+    /* Kontrol Kamera & Upload Galeri */
     .controls-panel {
       width: 100%;
       max-width: 820px;
@@ -193,7 +193,7 @@
       margin-top: 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
 
     .actions-row {
@@ -235,7 +235,28 @@
       transform: scale(0.92);
     }
 
-    /* Galeri */
+    .gallery-upload-btn {
+      width: 100%;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1.5px dashed rgba(0, 240, 255, 0.45);
+      color: var(--accent);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease;
+    }
+
+    .gallery-upload-btn:active {
+      background: rgba(0, 240, 255, 0.18);
+    }
+
+    /* Galeri Hasil */
     .gallery-section {
       width: 100%;
       max-width: 820px;
@@ -247,11 +268,29 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 8px;
+      gap: 8px;
     }
 
     .gallery-header h2 {
       font-size: 0.94rem;
       color: var(--text-main);
+    }
+
+    .gallery-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .add-more-btn {
+      background: rgba(0, 240, 255, 0.12);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .gallery-hint {
@@ -541,24 +580,34 @@
     <div class="flash-overlay" id="flashOverlay"></div>
   </main>
 
+  <!-- Input File Tersembunyi untuk Galeri HP -->
+  <input type="file" id="galleryFileInput" accept="image/*" multiple style="display: none;" />
+
   <section class="controls-panel">
     <div class="actions-row">
       <button class="icon-btn" id="mirrorBtn">Cermin</button>
       <button class="shutter-btn" id="shutterBtn" aria-label="Ambil Foto"></button>
       <button class="icon-btn" id="switchCamBtn">Ganti Kamera</button>
     </div>
+
+    <button class="gallery-upload-btn" id="uploadGalleryBtn" type="button">
+      🖼️ Pilih Foto dari Galeri HP
+    </button>
   </section>
 
   <section class="gallery-section" id="gallerySection" style="display: none;">
     <div class="gallery-header">
-      <h2>Galeri Foto (<span id="photoCount">0</span>)</h2>
-      <button class="clear-btn" id="clearAllBtn">Hapus Semua</button>
+      <h2>Daftar Foto (<span id="photoCount">0</span>)</h2>
+      <div class="gallery-header-actions">
+        <button class="add-more-btn" id="addMoreGalleryBtn" type="button">+ Galeri HP</button>
+        <button class="clear-btn" id="clearAllBtn" type="button">Hapus Semua</button>
+      </div>
     </div>
     <p class="gallery-hint">👆 Klik gambar untuk memilih lalu tekan <strong>HD-kan Foto</strong></p>
     <div class="gallery-grid" id="galleryGrid"></div>
   </section>
 
-  <!-- Modal Pilih & HD-kan Foto -->
+  <!-- Modal Pratinjau & HD -->
   <div class="editor-modal" id="editorModal">
     <div class="editor-box">
       <div class="editor-header">
@@ -612,6 +661,10 @@
     const shutterBtn = document.getElementById('shutterBtn');
     const switchCamBtn = document.getElementById('switchCamBtn');
     const mirrorBtn = document.getElementById('mirrorBtn');
+
+    const galleryFileInput = document.getElementById('galleryFileInput');
+    const uploadGalleryBtn = document.getElementById('uploadGalleryBtn');
+    const addMoreGalleryBtn = document.getElementById('addMoreGalleryBtn');
 
     const gallerySection = document.getElementById('gallerySection');
     const galleryGrid = document.getElementById('galleryGrid');
@@ -720,17 +773,18 @@
           isMirrored = true;
           return startCamera();
         }
-        statusBadge.textContent = 'KAMERA ERROR';
+        statusBadge.textContent = 'MODE GALERI';
       }
     }
 
+    // Ambil foto dari kamera
     function capturePhoto() {
       if (!currentStream) return;
 
       flashOverlay.classList.add('flash');
       setTimeout(() => flashOverlay.classList.remove('flash'), 100);
 
-      const maxDim = 1440;
+      const maxDim = 1500;
       const scale = Math.min(1.2, maxDim / Math.max(video.videoWidth, video.videoHeight));
       const targetWidth = Math.round(video.videoWidth * scale);
       const targetHeight = Math.round(video.videoHeight * scale);
@@ -747,7 +801,7 @@
       ctx.drawImage(video, 0, 0, targetWidth, targetHeight);
       ctx.restore();
 
-      const originalDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      const originalDataUrl = canvas.toDataURL('image/jpeg', 0.93);
       const timestamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
 
       const newPhoto = {
@@ -755,8 +809,8 @@
         originalUrl: originalDataUrl,
         currentUrl: originalDataUrl,
         isHD: false,
-        badge: 'ASLI',
-        note: 'Foto asli siap diproses. Klik tombol "HD-kan Foto" di bawah.',
+        badge: 'KAMERA',
+        note: 'Foto kamera siap diproses. Klik tombol "HD-kan Foto" di bawah.',
         timestamp
       };
 
@@ -764,6 +818,86 @@
       selectedPhotoId = newPhoto.id;
       renderGallery();
     }
+
+    // Buka pemilih file Galeri HP
+    uploadGalleryBtn.addEventListener('click', () => galleryFileInput.click());
+    addMoreGalleryBtn.addEventListener('click', () => galleryFileInput.click());
+
+    function loadGalleryFile(file) {
+      return new Promise((resolve, reject) => {
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          // Batasi sisi terpanjang 1600px agar foto 48MP/50MP dari galeri tetap cepat & anti-lag
+          const maxDim = 1600;
+          const longest = Math.max(img.width, img.height);
+          const scale = longest > maxDim ? (maxDim / longest) : 1;
+          const targetW = Math.round(img.width * scale);
+          const targetH = Math.round(img.height * scale);
+
+          canvas.width = targetW;
+          canvas.height = targetH;
+          ctx.save();
+          ctx.filter = 'none';
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+          ctx.restore();
+
+          URL.revokeObjectURL(objectUrl);
+
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.94);
+          const timestamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
+
+          resolve({
+            id: 'g_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
+            originalUrl: dataUrl,
+            currentUrl: dataUrl,
+            isHD: false,
+            badge: 'GALERI',
+            note: 'Foto dari galeri HP siap diproses. Klik tombol "HD-kan Foto" di bawah.',
+            timestamp
+          });
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error('Gagal membaca gambar'));
+        };
+        img.src = objectUrl;
+      });
+    }
+
+    galleryFileInput.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+
+      const originalBtnText = uploadGalleryBtn.textContent;
+      uploadGalleryBtn.textContent = '⏳ Memuat foto dari galeri...';
+
+      const imported = [];
+      for (const file of files) {
+        if (!file.type.startsWith('image/')) continue;
+        try {
+          const item = await loadGalleryFile(file);
+          imported.push(item);
+        } catch (err) {}
+      }
+
+      // Reset input agar file yang sama bisa dipilih ulang jika perlu
+      galleryFileInput.value = '';
+      uploadGalleryBtn.textContent = originalBtnText;
+
+      if (imported.length > 0) {
+        photos = [...imported.reverse(), ...photos];
+        selectedPhotoId = photos[0].id;
+        renderGallery();
+
+        // Jika memilih 1 foto, langsung buka pratinjau supaya siap klik "HD-kan Foto"
+        if (imported.length === 1) {
+          openPhotoModal(photos[0].id);
+        }
+      }
+    });
 
     function renderGallery() {
       photoCount.textContent = photos.length;
