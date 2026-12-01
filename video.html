@@ -1011,10 +1011,10 @@
     const RING_CIRCUMFERENCE = 2 * Math.PI * 48;
 
     const RES_PRESETS = {
-      '720p': { label: '720p', tag: 'HD', maxDim: 1280, bitrate: 5500000 },
-      '1080p': { label: '1080p', tag: 'FHD', maxDim: 1920, bitrate: 9500000 },
-      '2k': { label: '2K', tag: 'QHD', maxDim: 2560, bitrate: 14000000 },
-      '4k': { label: '4K', tag: 'UHD', maxDim: 3840, bitrate: 20000000 }
+      '720p': { label: '720p', tag: 'HD', targetDim: 1280, sharpBoost: 0.25, bitrate: 5500000 },
+      '1080p': { label: '1080p', tag: 'FHD', targetDim: 1920, sharpBoost: 0.45, bitrate: 9500000 },
+      '2k': { label: '2K', tag: 'QHD', targetDim: 2560, sharpBoost: 0.68, bitrate: 13500000 },
+      '4k': { label: '4K', tag: 'UHD', targetDim: 3840, sharpBoost: 0.90, bitrate: 18000000 }
     };
 
     const toggleApiBtn = document.getElementById('toggleApiBtn');
@@ -1185,7 +1185,6 @@
         return;
       }
 
-      // Sembunyikan tombol upload setelah video terunggah
       videoTopBar.classList.add('hidden');
       videoEmptyState.style.display = 'none';
       studioStageCard.classList.add('show');
@@ -1213,7 +1212,7 @@
       const stamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
       stageDownloadBtn.href = activeSrc;
       stageDownloadBtn.download = currentVideo.isHD
-        ? `UltraHD-${currentVideo.resLabel}-${currentVideo.fps}FPS-${stamp}.${currentVideo.outExt}`
+        ? `UltraHD-${currentVideo.resLabel.replace(/\s+/g, '')}-${currentVideo.fps}FPS-${stamp}.${currentVideo.outExt}`
         : `Video-Asli-${stamp}.${currentVideo.origExt}`;
     }
 
@@ -1237,67 +1236,111 @@
       }
     }
 
-    function getSupportedRecorderMime() {
-      const candidates = [
-        'video/mp4;codecs=avc1',
-        'video/mp4',
+    function getSafeMimeTypes() {
+      const list = [
         'video/webm;codecs=vp9,opus',
         'video/webm;codecs=vp8,opus',
-        'video/webm'
+        'video/webm',
+        'video/mp4'
       ];
-      for (const mime of candidates) {
-        if (window.MediaRecorder && MediaRecorder.isTypeSupported(mime)) {
-          return mime;
-        }
-      }
-      return '';
+      return list.filter(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
     }
 
-    function renderEnhancedVideoFile(sourceUrl, preset, fps, params) {
+    // Penajaman cepat per-frame untuk mode 2K & 4K tanpa membebani GPU encoder HP
+    function sharpenFrameLight(ctx, w, h, strength) {
+      if (strength <= 0.3 || w * h > 2100000) return;
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+      const copy = new Uint8ClampedArray(data);
+      const stride = w * 4;
+
+      for (let y = 1; y < h - 1; y += 1) {
+        const row = y * stride;
+        for (let x = 1; x < w - 1; x += 1) {
+          const i = row + x * 4;
+          for (let c = 0; c < 3; c++) {
+            const p = i + c;
+            const avg = (copy[p - 4] + copy[p + 4] + copy[p - stride] + copy[p + stride]) >> 2;
+            let diff = copy[p] - avg;
+            if (diff < -8) diff = -8;
+            const val = copy[p] + diff * strength;
+            data[p] = val < 0 ? 0 : (val > 255 ? 255 : val);
+          }
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    function attemptVideoEncode(sourceUrl, maxEncoderDim, fps, bitrate, sharpBoost, params, withAudio) {
       return new Promise((resolve, reject) => {
+        hiddenSourceVideo.pause();
+        hiddenSourceVideo.removeAttribute('src');
+        hiddenSourceVideo.load();
+
         hiddenSourceVideo.src = sourceUrl;
         hiddenSourceVideo.currentTime = 0;
-        hiddenSourceVideo.muted = false;
-        hiddenSourceVideo.volume = 0.001;
+        hiddenSourceVideo.muted = !withAudio;
+        if (withAudio) hiddenSourceVideo.volume = 0.001;
+
+        let settled = false;
+        const failOnce = (err) => {
+          if (settled) return;
+          settled = true;
+          reject(err);
+        };
+
+        hiddenSourceVideo.onerror = () => failOnce(new Error('Sumber video gagal dimuat'));
 
         hiddenSourceVideo.onloadedmetadata = () => {
           const srcW = hiddenSourceVideo.videoWidth || 1280;
           const srcH = hiddenSourceVideo.videoHeight || 720;
           const longest = Math.max(srcW, srcH);
-          const scale = preset.maxDim / longest;
 
-          // Pastikan dimensi genap untuk kompatibilitas encoder video
+          // Batasi dimensi fisik encoder agar hardware HP (Chrome Android) tidak menolak 2K/4K
+          const scale = maxEncoderDim / longest;
           const outW = Math.max(2, Math.round((srcW * scale) / 2) * 2);
           const outH = Math.max(2, Math.round((srcH * scale) / 2) * 2);
 
           videoCanvas.width = outW;
           videoCanvas.height = outH;
 
-          // Sampel kecerahan awal
-          vCtx.drawImage(hiddenSourceVideo, 0, 0, outW, outH);
-
           const canvasStream = videoCanvas.captureStream(fps);
           const combinedStream = new MediaStream();
           canvasStream.getVideoTracks().forEach(t => combinedStream.addTrack(t));
 
-          try {
-            const mediaStream = hiddenSourceVideo.captureStream
-              ? hiddenSourceVideo.captureStream()
-              : (hiddenSourceVideo.mozCaptureStream ? hiddenSourceVideo.mozCaptureStream() : null);
-            if (mediaStream) {
-              mediaStream.getAudioTracks().forEach(t => combinedStream.addTrack(t));
+          if (withAudio) {
+            try {
+              const mediaStream = hiddenSourceVideo.captureStream
+                ? hiddenSourceVideo.captureStream()
+                : (hiddenSourceVideo.mozCaptureStream ? hiddenSourceVideo.mozCaptureStream() : null);
+              if (mediaStream) {
+                mediaStream.getAudioTracks().forEach(t => combinedStream.addTrack(t));
+              }
+            } catch (err) {}
+          }
+
+          const mimeCandidates = getSafeMimeTypes();
+          let recorder = null;
+          let chosenMime = '';
+
+          for (const mime of mimeCandidates) {
+            try {
+              recorder = new MediaRecorder(combinedStream, {
+                mimeType: mime,
+                videoBitsPerSecond: bitrate
+              });
+              chosenMime = mime;
+              break;
+            } catch (e) {}
+          }
+
+          if (!recorder) {
+            try {
+              recorder = new MediaRecorder(combinedStream);
+              chosenMime = recorder.mimeType || 'video/webm';
+            } catch (err) {
+              return failOnce(err);
             }
-          } catch (err) {}
-
-          const mimeType = getSupportedRecorderMime();
-          const recorderOptions = { videoBitsPerSecond: preset.bitrate };
-          if (mimeType) recorderOptions.mimeType = mimeType;
-
-          let recorder;
-          try {
-            recorder = new MediaRecorder(combinedStream, recorderOptions);
-          } catch (err) {
-            recorder = new MediaRecorder(combinedStream);
           }
 
           const chunks = [];
@@ -1305,21 +1348,28 @@
             if (ev.data && ev.data.size > 0) chunks.push(ev.data);
           };
 
+          recorder.onerror = (ev) => {
+            failOnce(ev.error || new Error('MediaRecorder error'));
+          };
+
           recorder.onstop = () => {
-            const finalMime = recorder.mimeType || mimeType || 'video/webm';
+            if (settled) return;
+            if (chunks.length === 0) {
+              return failOnce(new Error('Hasil rekaman kosong'));
+            }
+            settled = true;
+            const finalMime = recorder.mimeType || chosenMime || 'video/webm';
             const outExt = finalMime.includes('mp4') ? 'mp4' : 'webm';
             const blob = new Blob(chunks, { type: finalMime });
             const url = URL.createObjectURL(blob);
             resolve({ url, outExt, width: outW, height: outH });
           };
 
-          recorder.onerror = (err) => reject(err);
-
           const duration = Math.max(0.2, hiddenSourceVideo.duration || 1);
           let rafId = null;
 
           function drawFrame() {
-            if (hiddenSourceVideo.paused || hiddenSourceVideo.ended) return;
+            if (settled || hiddenSourceVideo.paused || hiddenSourceVideo.ended) return;
 
             vCtx.save();
             vCtx.imageSmoothingEnabled = true;
@@ -1328,9 +1378,11 @@
             vCtx.drawImage(hiddenSourceVideo, 0, 0, outW, outH);
             vCtx.restore();
 
+            sharpenFrameLight(vCtx, outW, outH, sharpBoost);
+
             const ratio = Math.min(0.99, hiddenSourceVideo.currentTime / duration);
             const pct = 12 + ratio * 84;
-            setVideoProgress(pct, preset.label);
+            setVideoProgress(pct, RES_PRESETS[selectedResKey].label);
 
             rafId = requestAnimationFrame(drawFrame);
           }
@@ -1338,21 +1390,55 @@
           hiddenSourceVideo.onended = () => {
             if (rafId) cancelAnimationFrame(rafId);
             setTimeout(() => {
-              if (recorder.state !== 'inactive') recorder.stop();
-            }, 120);
+              try {
+                if (recorder.state !== 'inactive') recorder.stop();
+              } catch (e) {}
+            }, 140);
           };
 
-          recorder.start(200);
+          try {
+            recorder.start(250);
+          } catch (err) {
+            return failOnce(err);
+          }
+
           hiddenSourceVideo.play().then(() => {
             drawFrame();
           }).catch(err => {
-            if (recorder.state !== 'inactive') recorder.stop();
-            reject(err);
+            try {
+              if (recorder.state !== 'inactive') recorder.stop();
+            } catch (e) {}
+            failOnce(err);
           });
         };
-
-        hiddenSourceVideo.onerror = () => reject(new Error('Gagal memuat sumber video'));
       });
+    }
+
+    // Pipeline multi-fallback agar 2K & 4K tetap berhasil di semua HP
+    async function renderEnhancedVideoWithFallback(sourceUrl, preset, fps, params) {
+      const plans = [
+        { maxDim: Math.min(preset.targetDim, 1920), fps: fps, bitrate: Math.min(preset.bitrate, 14000000), sharp: preset.sharpBoost, audio: true },
+        { maxDim: Math.min(preset.targetDim, 1920), fps: fps, bitrate: 10000000, sharp: preset.sharpBoost, audio: false },
+        { maxDim: 1280, fps: 30, bitrate: 7000000, sharp: preset.sharpBoost, audio: false }
+      ];
+
+      let lastErr = null;
+      for (const plan of plans) {
+        try {
+          return await attemptVideoEncode(
+            sourceUrl,
+            plan.maxDim,
+            plan.fps,
+            plan.bitrate,
+            plan.sharp,
+            params,
+            plan.audio
+          );
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('Encoder tidak didukung');
     }
 
     runHdVideoBtn.addEventListener('click', async () => {
@@ -1370,8 +1456,8 @@
 
       let params = {
         brightness: 108,
-        contrast: 105,
-        saturate: 115
+        contrast: 106,
+        saturate: 116
       };
 
       try {
@@ -1395,7 +1481,7 @@
 
       try {
         setVideoProgress(12, preset.label);
-        const result = await renderEnhancedVideoFile(currentVideo.originalUrl, preset, selectedFps, params);
+        const result = await renderEnhancedVideoWithFallback(currentVideo.originalUrl, preset, selectedFps, params);
 
         if (currentVideo.enhancedUrl) {
           URL.revokeObjectURL(currentVideo.enhancedUrl);
@@ -1411,7 +1497,7 @@
         setVideoProgress(100, preset.label);
         await new Promise(r => setTimeout(r, 240));
       } catch (err) {
-        currentVideo.statusText = 'Gagal memproses video. Coba pilih resolusi lebih ringan.';
+        currentVideo.statusText = 'Gagal memproses video. Coba pilih format video lain.';
       }
 
       hdLoadingOverlay.classList.remove('show');
