@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kamera AI Ultra-HD - DeepSeek V4.1 Flash</title>
+  <title>Kamera AI Ultra-HD - DeepSeek</title>
   <style>
     :root {
       --bg-dark: #090b0e;
@@ -477,7 +477,7 @@
     <h1>KAMERA AI ULTRA-HD</h1>
     <div class="header-actions">
       <span class="badge" id="cameraStatus">MEMUAT...</span>
-      <button class="icon-btn active" id="toggleApiBtn">⚙️ API</button>
+      <button class="icon-btn" id="toggleApiBtn">⚙️ API</button>
     </div>
   </header>
 
@@ -489,16 +489,16 @@
         <input type="text" id="apiKeyInput" value="Ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno" />
       </div>
       <div class="input-group">
-        <label>Base URL Endpoint</label>
-        <input type="text" id="baseUrlInput" value="https://api.hemattoken.id/v1" />
+        <label>URL Cloudflare Worker</label>
+        <input type="text" id="baseUrlInput" value="https://procamera.kenzzeln57.workers.dev" />
       </div>
       <div class="input-group">
         <label>Model AI</label>
-        <input type="text" id="modelInput" value="blenger/deepseek-v4.1-flash" />
+        <input type="text" id="modelInput" value="blenger/deepseek-v4-pro" />
       </div>
     </div>
     <div class="api-footer">
-      <span class="api-log" id="apiSaveStatus">Endpoint aktif: https://api.hemattoken.id/v1</span>
+      <span class="api-log" id="apiSaveStatus">✅ Worker procamera.kenzzeln57.workers.dev siap.</span>
       <div style="display: flex; gap: 8px;">
         <button class="icon-btn active" id="testApiBtn">🔌 Tes & Simpan</button>
       </div>
@@ -512,7 +512,7 @@
     <div class="processing-overlay" id="processingOverlay">
       <div class="spinner"></div>
       <p style="font-weight: 700; color: var(--accent);" id="loadingTitle">MEMPROSES AI ULTRA-HD...</p>
-      <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;" id="loadingSub">Menghubungi blenger/deepseek-v4.1-flash</p>
+      <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;" id="loadingSub">Menganalisis pencahayaan & detail tekstur</p>
     </div>
 
     <div class="flash-overlay" id="flashOverlay"></div>
@@ -521,7 +521,7 @@
   <section class="controls-panel">
     <div class="ai-badge-container">
       <div>
-        <p style="font-weight: 700; color: #fff; font-size: 0.88rem;">⚡ Auto AI Ultra-HD (DeepSeek V4.1 Flash)</p>
+        <p style="font-weight: 700; color: #fff; font-size: 0.88rem;" id="activeModelLabel">⚡ Auto AI Ultra-HD (blenger/deepseek-v4-pro)</p>
         <p style="font-size: 0.74rem; color: var(--text-muted);">Denoise bintik kamera + penajaman tekstur HD + koreksi HDR otomatis</p>
       </div>
       <label class="toggle-switch">
@@ -556,8 +556,8 @@
 
   <script>
     const DEFAULT_API_KEY = 'Ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno';
-    const DEFAULT_BASE_URL = 'https://api.hemattoken.id/v1';
-    const DEFAULT_MODEL = 'blenger/deepseek-v4.1-flash';
+    const DEFAULT_BASE_URL = 'https://procamera.kenzzeln57.workers.dev';
+    const DEFAULT_MODEL = 'blenger/deepseek-v4-pro';
 
     const video = document.getElementById('video');
     const canvas = document.getElementById('canvas');
@@ -576,6 +576,7 @@
     const modelInput = document.getElementById('modelInput');
     const testApiBtn = document.getElementById('testApiBtn');
     const apiSaveStatus = document.getElementById('apiSaveStatus');
+    const activeModelLabel = document.getElementById('activeModelLabel');
 
     const shutterBtn = document.getElementById('shutterBtn');
     const switchCamBtn = document.getElementById('switchCamBtn');
@@ -594,67 +595,69 @@
     let isProcessing = false;
     let sharpMultiplier = 1.9;
 
-    function normalizeEndpoint(url) {
-      let clean = (url || DEFAULT_BASE_URL).trim().replace(/\/+$/, '');
-      if (!clean.endsWith('/chat/completions')) {
-        clean += '/chat/completions';
+    // Bersihkan URL apabila terpaste dengan format Markdown [text](url)
+    function sanitizeUrl(rawUrl) {
+      let clean = (rawUrl || DEFAULT_BASE_URL).trim();
+      const mdMatch = clean.match(/\[([^\]]+)\]/);
+      if (mdMatch) {
+        clean = mdMatch[1];
+      }
+      clean = clean.replace(/\/+$/, '');
+      if (clean.endsWith('/v1')) {
+        return clean + '/chat/completions';
       }
       return clean;
     }
 
+    function updateModelLabel() {
+      const m = modelInput.value.trim() || DEFAULT_MODEL;
+      activeModelLabel.textContent = `⚡ Auto AI Ultra-HD (${m})`;
+    }
+
     function loadSavedConfig() {
-      apiKeyInput.value = localStorage.getItem('ht_api_key') || DEFAULT_API_KEY;
-      let savedUrl = localStorage.getItem('ht_base_url');
-      // Otomatis migrasikan URL .com lama ke .id
-      if (!savedUrl || savedUrl.includes('hemattoken.com')) {
+      apiKeyInput.value = localStorage.getItem('ht_api_key_v4') || DEFAULT_API_KEY;
+      let savedUrl = localStorage.getItem('ht_base_url_v4') || DEFAULT_BASE_URL;
+      if (savedUrl.includes('[')) {
         savedUrl = DEFAULT_BASE_URL;
-        localStorage.setItem('ht_base_url', savedUrl);
+        localStorage.setItem('ht_base_url_v4', savedUrl);
       }
       baseUrlInput.value = savedUrl;
-      modelInput.value = localStorage.getItem('ht_model') || DEFAULT_MODEL;
+      modelInput.value = localStorage.getItem('ht_model_v4') || DEFAULT_MODEL;
+      updateModelLabel();
     }
 
     toggleApiBtn.addEventListener('click', () => {
       apiPanel.classList.toggle('hidden');
     });
 
-    async function smartFetchAI(baseUrl, apiKey, payload) {
-      const endpoint = normalizeEndpoint(baseUrl);
-      const headers = {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`
-      };
-
-      try {
-        return await fetch(endpoint, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify(payload)
-        });
-      } catch (directErr) {
-        const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(endpoint)}`;
-        return await fetch(proxyUrl, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify(payload)
-        });
-      }
+    async function callAI(baseUrl, apiKey, payload) {
+      const endpoint = sanitizeUrl(baseUrl);
+      return await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`
+        },
+        body: JSON.stringify(payload)
+      });
     }
 
     testApiBtn.addEventListener('click', async () => {
       const apiKey = apiKeyInput.value.trim();
-      const baseUrl = baseUrlInput.value.trim();
+      const cleanUrl = sanitizeUrl(baseUrlInput.value);
       const model = modelInput.value.trim();
 
-      localStorage.setItem('ht_api_key', apiKey);
-      localStorage.setItem('ht_base_url', baseUrl);
-      localStorage.setItem('ht_model', model);
+      baseUrlInput.value = cleanUrl;
+      localStorage.setItem('ht_api_key_v4', apiKey);
+      localStorage.setItem('ht_base_url_v4', cleanUrl);
+      localStorage.setItem('ht_model_v4', model);
+      updateModelLabel();
 
       apiSaveStatus.style.color = '#38bdf8';
-      apiSaveStatus.textContent = '⏳ Menguji koneksi ke api.hemattoken.id...';
+      apiSaveStatus.textContent = '⏳ Menghubungi server AI...';
 
       try {
-        const res = await smartFetchAI(baseUrl, apiKey, {
+        const res = await callAI(cleanUrl, apiKey, {
           model: model,
           messages: [{ role: 'user', content: 'Balas dengan satu kata: TERHUBUNG' }],
           max_tokens: 15
@@ -668,10 +671,10 @@
         const data = await res.json();
         const reply = data.choices?.[0]?.message?.content || 'OK';
         apiSaveStatus.style.color = '#34d399';
-        apiSaveStatus.textContent = `✅ BERHASIL! Balasan AI: "${reply.trim()}"`;
+        apiSaveStatus.textContent = `✅ TERHUBUNG! Balasan AI: "${reply.trim()}"`;
       } catch (err) {
         apiSaveStatus.style.color = '#f87171';
-        apiSaveStatus.textContent = `❌ Gagal (${err.message})`;
+        apiSaveStatus.textContent = `❌ ${err.message}`;
       }
     });
 
@@ -754,7 +757,7 @@
 
       const promptText = `Kamu adalah AI Image Enhancer. Data sensor foto: kecerahan=${stats.avgBrightness}/255, Red=${stats.avgRed}, Green=${stats.avgGreen}, Blue=${stats.avgBlue}. Berikan parameter agar foto terlihat jernih, tajam, dan HD. Balas HANYA JSON valid tanpa markdown: {"brightness": angka 102-128, "contrast": angka 115-138, "saturate": angka 115-140, "sharpness": angka 1.4-2.4, "note": "keterangan 1 kalimat bahasa Indonesia tentang perbaikan foto"}.`;
 
-      const response = await smartFetchAI(baseUrl, apiKey, {
+      const response = await callAI(baseUrl, apiKey, {
         model: model,
         messages: [{ role: 'user', content: promptText }],
         max_tokens: 180
@@ -774,7 +777,6 @@
       return JSON.parse(jsonMatch[0]);
     }
 
-    // Pipeline Ultra-HD Cepat & Tajam (Edge-Preserving Denoise + Unsharp Mask)
     function applySuperHDPipeline(ctx, width, height, sharpStrength = 1.9) {
       const srcData = ctx.getImageData(0, 0, width, height);
       const src = srcData.data;
@@ -839,7 +841,6 @@
       setTimeout(() => flashOverlay.classList.remove('flash'), 120);
       playShutterSound();
 
-      // Upscale 1.5x dengan batas maksimal 2048px agar super tajam tapi tetap ringan di HP
       const maxDim = 2048;
       const scale = Math.min(1.5, maxDim / Math.max(video.videoWidth, video.videoHeight));
       const targetWidth = Math.round(video.videoWidth * scale);
@@ -866,10 +867,11 @@
       let badgeLabel = 'NORMAL';
 
       if (useAI) {
+        const activeModel = modelInput.value.trim() || DEFAULT_MODEL;
         aiScanning.classList.add('active');
         processingOverlay.classList.add('show');
-        loadingTitle.textContent = 'MENGHUBUNGI DEEPSEEK V4.1 FLASH...';
-        loadingSub.textContent = 'Menganalisis pencahayaan & detail tekstur';
+        loadingTitle.textContent = 'MENGHUBUNGI AI HEMAT TOKEN...';
+        loadingSub.textContent = `Menganalisis cahaya & tekstur (${activeModel})`;
 
         let params = {
           brightness: 108,
@@ -882,10 +884,10 @@
         try {
           const aiResult = await analyzeWithDeepSeek();
           params = { ...params, ...aiResult };
-          aiNote = `✨ [DeepSeek AI] ${params.note}`;
-          badgeLabel = '⚡ DEEPSEEK HD';
+          aiNote = `✨ [AI HD] ${params.note}`;
+          badgeLabel = '⚡ AI ULTRA-HD';
         } catch (err) {
-          aiNote = `⚡ [Super HD Lokal] ${params.note} (API: ${err.message})`;
+          aiNote = `⚡ [Super HD Lokal] ${params.note} (${err.message})`;
           badgeLabel = '⚡ SUPER HD';
         }
 
@@ -926,7 +928,7 @@
           <div class="photo-actions">
             <button class="mini-btn compare-btn">👁️ Tahan: Asli</button>
             <div style="display:flex; gap:5px;">
-              <a href="${hdUrl}" download="DeepSeekHD-${timestamp}.jpg" class="mini-btn">Unduh</a>
+              <a href="${hdUrl}" download="AI-UltraHD-${timestamp}.jpg" class="mini-btn">Unduh</a>
               <button class="mini-btn delete">Hapus</button>
             </div>
           </div>
