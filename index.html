@@ -370,7 +370,7 @@
       text-align: center;
     }
 
-    /* Modal Pratinjau & HD */
+    /* Modal Pratinjau & Wink Before/After Slider */
     .editor-modal {
       position: fixed;
       inset: 0;
@@ -426,21 +426,44 @@
       position: relative;
       width: 100%;
       aspect-ratio: 3 / 4;
-      max-height: 52vh;
+      max-height: 54vh;
       background: #000;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .editor-preview.compare-active {
+      cursor: ew-resize;
+      touch-action: none;
     }
 
     .editor-preview img {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: contain;
       display: block;
+      pointer-events: none;
     }
 
-    .editor-badge {
+    /* Lapisan BEFORE (sisi kiri garis) */
+    .before-img-layer {
+      z-index: 2;
+      clip-path: inset(0 50% 0 0);
+    }
+
+    /* Lapisan AFTER (sisi kanan garis) */
+    .after-img-layer {
+      z-index: 1;
+    }
+
+    /* Badge status saat foto masih asli */
+    .single-badge {
       position: absolute;
       top: 10px;
       left: 10px;
+      z-index: 4;
       background: rgba(17, 24, 39, 0.9);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.25);
@@ -450,10 +473,76 @@
       font-weight: 800;
     }
 
-    .editor-badge.hd {
-      background: var(--accent);
-      color: #000;
-      border: none;
+    /* Tulisan BEFORE & AFTER ala Wink */
+    .wink-label {
+      position: absolute;
+      top: 12px;
+      z-index: 5;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      pointer-events: none;
+      display: none;
+    }
+
+    .editor-preview.compare-active .wink-label {
+      display: block;
+    }
+
+    .wink-label.before {
+      left: 12px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #f3f4f6;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(4px);
+    }
+
+    .wink-label.after {
+      right: 12px;
+      background: rgba(0, 240, 255, 0.9);
+      color: #030712;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.4);
+    }
+
+    /* Garis Tengah & Tombol Geser ala Wink */
+    .wink-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: #ffffff;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.85), 0 0 4px rgba(0, 0, 0, 0.9);
+      transform: translateX(-50%);
+      z-index: 6;
+      pointer-events: none;
+      display: none;
+    }
+
+    .editor-preview.compare-active .wink-divider {
+      display: block;
+    }
+
+    .wink-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(9, 11, 14, 0.88);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.75);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 1px;
     }
 
     .editor-controls {
@@ -607,7 +696,7 @@
     <div class="gallery-grid" id="galleryGrid"></div>
   </section>
 
-  <!-- Modal Pratinjau & HD -->
+  <!-- Modal Pratinjau & Perbandingan Before/After ala Wink -->
   <div class="editor-modal" id="editorModal">
     <div class="editor-box">
       <div class="editor-header">
@@ -615,9 +704,17 @@
         <button class="close-modal-btn" id="closeModalBtn">✕ Tutup</button>
       </div>
 
-      <div class="editor-preview">
-        <img id="modalImg" src="" alt="Pratinjau" />
-        <span class="editor-badge" id="modalBadge">ASLI</span>
+      <div class="editor-preview" id="previewBox">
+        <img id="afterImg" class="after-img-layer" src="" alt="After HD" />
+        <img id="beforeImg" class="before-img-layer" src="" alt="Before Asli" />
+
+        <span class="single-badge" id="singleBadge">ASLI</span>
+        <span class="wink-label before">BEFORE</span>
+        <span class="wink-label after">AFTER</span>
+
+        <div class="wink-divider" id="winkDivider">
+          <div class="wink-handle">◀▶</div>
+        </div>
       </div>
 
       <div class="editor-controls">
@@ -631,7 +728,6 @@
         <button class="hd-action-btn" id="runHdBtn" type="button">✨ HD-kan Foto</button>
 
         <div class="secondary-actions">
-          <button class="sec-btn" id="modalCompareBtn" type="button" style="display: none;">👁️ Tahan: Asli</button>
           <a class="sec-btn" id="modalDownloadBtn" href="#" download="Foto-HD.jpg">⬇️ Unduh</a>
           <button class="sec-btn danger" id="modalDeleteBtn" type="button">🗑️ Hapus</button>
         </div>
@@ -671,15 +767,18 @@
     const photoCount = document.getElementById('photoCount');
     const clearAllBtn = document.getElementById('clearAllBtn');
 
+    // Elemen Modal & Wink Slider
     const editorModal = document.getElementById('editorModal');
     const closeModalBtn = document.getElementById('closeModalBtn');
-    const modalImg = document.getElementById('modalImg');
-    const modalBadge = document.getElementById('modalBadge');
+    const previewBox = document.getElementById('previewBox');
+    const beforeImg = document.getElementById('beforeImg');
+    const afterImg = document.getElementById('afterImg');
+    const singleBadge = document.getElementById('singleBadge');
+    const winkDivider = document.getElementById('winkDivider');
     const modalNote = document.getElementById('modalNote');
     const levelSuperBtn = document.getElementById('levelSuperBtn');
     const levelMaxBtn = document.getElementById('levelMaxBtn');
     const runHdBtn = document.getElementById('runHdBtn');
-    const modalCompareBtn = document.getElementById('modalCompareBtn');
     const modalDownloadBtn = document.getElementById('modalDownloadBtn');
     const modalDeleteBtn = document.getElementById('modalDeleteBtn');
 
@@ -691,6 +790,7 @@
 
     let photos = [];
     let selectedPhotoId = null;
+    let isDraggingSlider = false;
 
     function normalizeApiKey(rawKey) {
       let k = (rawKey || DEFAULT_API_KEY).trim();
@@ -777,7 +877,6 @@
       }
     }
 
-    // Ambil foto dari kamera
     function capturePhoto() {
       if (!currentStream) return;
 
@@ -819,7 +918,6 @@
       renderGallery();
     }
 
-    // Buka pemilih file Galeri HP
     uploadGalleryBtn.addEventListener('click', () => galleryFileInput.click());
     addMoreGalleryBtn.addEventListener('click', () => galleryFileInput.click());
 
@@ -828,7 +926,6 @@
         const objectUrl = URL.createObjectURL(file);
         const img = new Image();
         img.onload = () => {
-          // Batasi sisi terpanjang 1600px agar foto 48MP/50MP dari galeri tetap cepat & anti-lag
           const maxDim = 1600;
           const longest = Math.max(img.width, img.height);
           const scale = longest > maxDim ? (maxDim / longest) : 1;
@@ -883,7 +980,6 @@
         } catch (err) {}
       }
 
-      // Reset input agar file yang sama bisa dipilih ulang jika perlu
       galleryFileInput.value = '';
       uploadGalleryBtn.textContent = originalBtnText;
 
@@ -892,7 +988,6 @@
         selectedPhotoId = photos[0].id;
         renderGallery();
 
-        // Jika memilih 1 foto, langsung buka pratinjau supaya siap klik "HD-kan Foto"
         if (imported.length === 1) {
           openPhotoModal(photos[0].id);
         }
@@ -931,19 +1026,65 @@
       });
     }
 
+    // Kontrol posisi garis tengah Wink (0% - 100%)
+    function setSliderPosition(percent) {
+      const clamped = Math.max(0, Math.min(100, percent));
+      winkDivider.style.left = clamped + '%';
+      beforeImg.style.clipPath = `inset(0 ${100 - clamped}% 0 0)`;
+    }
+
+    function updateSliderFromClientX(clientX) {
+      const rect = previewBox.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const pct = ((clientX - rect.left) / rect.width) * 100;
+      setSliderPosition(pct);
+    }
+
+    previewBox.addEventListener('pointerdown', (e) => {
+      if (!previewBox.classList.contains('compare-active')) return;
+      isDraggingSlider = true;
+      previewBox.setPointerCapture(e.pointerId);
+      updateSliderFromClientX(e.clientX);
+    });
+
+    previewBox.addEventListener('pointermove', (e) => {
+      if (!isDraggingSlider) return;
+      updateSliderFromClientX(e.clientX);
+    });
+
+    const stopSliderDrag = (e) => {
+      if (!isDraggingSlider) return;
+      isDraggingSlider = false;
+      try {
+        previewBox.releasePointerCapture(e.pointerId);
+      } catch (err) {}
+    };
+
+    previewBox.addEventListener('pointerup', stopSliderDrag);
+    previewBox.addEventListener('pointercancel', stopSliderDrag);
+
     function openPhotoModal(photoId) {
       const photo = photos.find(p => p.id === photoId);
       if (!photo) return;
 
       selectedPhotoId = photo.id;
-      modalImg.src = photo.currentUrl;
-      modalBadge.textContent = photo.badge;
-      modalBadge.className = 'editor-badge' + (photo.isHD ? ' hd' : '');
+      beforeImg.src = photo.originalUrl;
+      afterImg.src = photo.currentUrl;
       modalNote.textContent = photo.note;
+
+      if (photo.isHD) {
+        previewBox.classList.add('compare-active');
+        singleBadge.style.display = 'none';
+        setSliderPosition(50);
+      } else {
+        previewBox.classList.remove('compare-active');
+        singleBadge.style.display = 'block';
+        singleBadge.textContent = photo.badge;
+        beforeImg.style.clipPath = 'inset(0 0% 0 0)';
+      }
 
       runHdBtn.textContent = photo.isHD ? '✨ HD-kan Ulang' : '✨ HD-kan Foto';
       runHdBtn.disabled = false;
-      modalCompareBtn.style.display = photo.isHD ? 'block' : 'none';
       modalDownloadBtn.href = photo.currentUrl;
       modalDownloadBtn.download = `${photo.isHD ? 'AI-UltraHD' : 'Asli'}-${photo.timestamp}.jpg`;
 
@@ -969,28 +1110,6 @@
       levelMaxBtn.classList.add('active');
       levelSuperBtn.classList.remove('active');
     });
-
-    const showOriginal = () => {
-      const photo = photos.find(p => p.id === selectedPhotoId);
-      if (!photo || !photo.isHD) return;
-      modalImg.src = photo.originalUrl;
-      modalBadge.textContent = 'ASLI';
-      modalBadge.className = 'editor-badge';
-    };
-
-    const showHD = () => {
-      const photo = photos.find(p => p.id === selectedPhotoId);
-      if (!photo) return;
-      modalImg.src = photo.currentUrl;
-      modalBadge.textContent = photo.badge;
-      modalBadge.className = 'editor-badge' + (photo.isHD ? ' hd' : '');
-    };
-
-    modalCompareBtn.addEventListener('mousedown', showOriginal);
-    modalCompareBtn.addEventListener('mouseup', showHD);
-    modalCompareBtn.addEventListener('mouseleave', showHD);
-    modalCompareBtn.addEventListener('touchstart', (e) => { e.preventDefault(); showOriginal(); });
-    modalCompareBtn.addEventListener('touchend', showHD);
 
     modalDeleteBtn.addEventListener('click', () => {
       if (isProcessing) return;
@@ -1070,7 +1189,7 @@
           contrast: 105,
           saturate: 116,
           sharpness: 0.8,
-          note: 'Cahaya dicerahkan otomatis & detail ditajamkan ke Ultra-HD.'
+          note: 'Geser garis tengah ke kiri/kanan untuk membandingkan BEFORE dan AFTER.'
         };
 
         let badge = '⚡ ULTRA-HD';
@@ -1090,14 +1209,14 @@
             badge = '⚡ AI ULTRA-HD';
           }
         } catch (err) {
-          // Fallback otomatis ke parameter lokal anti-gelap jika upstream API sedang sibuk
+          // Fallback otomatis ke parameter lokal anti-gelap
         }
 
         requestAnimationFrame(() => {
           photo.currentUrl = enhanceImageFast(img, params);
           photo.isHD = true;
           photo.badge = badge;
-          photo.note = `✨ ${params.note}`;
+          photo.note = `✨ ${params.note} (Geser garis tengah ◀▶ untuk bandingkan BEFORE / AFTER)`;
           isProcessing = false;
           renderGallery();
           openPhotoModal(photo.id);
