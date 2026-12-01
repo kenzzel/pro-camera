@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kamera AI Ultra-HD - Blenger Token</title>
+  <title>Kamera AI Ultra-HD</title>
   <style>
     :root {
       --bg-dark: #090b0e;
@@ -482,7 +482,7 @@
     </div>
   </header>
 
-  <!-- Panel Pengaturan API Hemat Token (Blenger Token) -->
+  <!-- Panel Pengaturan API Hemat Token -->
   <section class="api-panel" id="apiPanel">
     <div class="api-grid">
       <div class="input-group">
@@ -490,16 +490,23 @@
         <input type="text" id="baseUrlInput" value="https://api.hemattoken.id/v1" />
       </div>
       <div class="input-group">
-        <label>API Key (huruf kecil ht-...)</label>
+        <label>API Key Hemat Token</label>
         <input type="text" id="apiKeyInput" value="ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno" />
       </div>
       <div class="input-group">
         <label>Model AI (Blenger Token)</label>
-        <input type="text" id="modelInput" value="blenger/deepseek-v4.1-flash" />
+        <input type="text" id="modelInput" list="blengerModels" value="blenger/deepseek-v4.1-flash" />
+        <datalist id="blengerModels">
+          <option value="blenger/deepseek-v4.1-flash"></option>
+          <option value="blenger/deepseek-v4-flash"></option>
+          <option value="blenger/deepseek-v4-pro"></option>
+          <option value="blenger/qwen-3.6-flash"></option>
+          <option value="blenger/glm-5.1-flash"></option>
+        </datalist>
       </div>
     </div>
     <div class="api-footer">
-      <span class="api-log" id="apiSaveStatus">Siap terhubung ke Blenger Token. Klik Tes & Simpan.</span>
+      <span class="api-log" id="apiSaveStatus">Klik "Tes & Simpan" untuk menghubungkan ke Blenger Token.</span>
       <div style="display: flex; gap: 8px;">
         <button class="icon-btn active" id="testApiBtn">🔌 Tes & Simpan</button>
       </div>
@@ -559,6 +566,7 @@
     const DEFAULT_BASE_URL = 'https://api.hemattoken.id/v1';
     const DEFAULT_API_KEY = 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno';
     const DEFAULT_MODEL = 'blenger/deepseek-v4.1-flash';
+    const BACKGROUND_RELAY = 'https://procamera.kenzzeln57.workers.dev';
 
     const video = document.getElementById('video');
     const canvas = document.getElementById('canvas');
@@ -621,9 +629,9 @@
     }
 
     function loadSavedConfig() {
-      baseUrlInput.value = localStorage.getItem('ht_base_url_v9') || DEFAULT_BASE_URL;
-      apiKeyInput.value = normalizeApiKey(localStorage.getItem('ht_api_key_v9') || DEFAULT_API_KEY);
-      modelInput.value = localStorage.getItem('ht_model_v9') || DEFAULT_MODEL;
+      baseUrlInput.value = localStorage.getItem('ht_base_url_v10') || DEFAULT_BASE_URL;
+      apiKeyInput.value = normalizeApiKey(localStorage.getItem('ht_api_key_v10') || DEFAULT_API_KEY);
+      modelInput.value = localStorage.getItem('ht_model_v10') || DEFAULT_MODEL;
       updateModelLabel();
     }
 
@@ -635,14 +643,45 @@
       const endpoint = buildChatEndpoint(baseUrlInput.value);
       const apiKey = normalizeApiKey(apiKeyInput.value);
 
-      return await fetch(endpoint, {
+      const reqOptions = {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${apiKey}`
         },
         body: JSON.stringify(payload)
-      });
+      };
+
+      // Daftar jalur otomatis untuk menembus blokir CORS browser
+      const routes = [
+        `https://corsproxy.io/?url=${encodeURIComponent(endpoint)}`,
+        BACKGROUND_RELAY,
+        endpoint
+      ];
+
+      let lastServerResponse = null;
+
+      for (const routeUrl of routes) {
+        try {
+          const res = await fetch(routeUrl, reqOptions);
+          if (res.ok) {
+            return res;
+          }
+          // Simpan respons error asli dari Hemat Token (misal 401/500)
+          const cloneText = await res.clone().text();
+          if (cloneText.includes('"error"') || cloneText.includes('"choices"')) {
+            lastServerResponse = res;
+          }
+        } catch (err) {
+          // Lanjut ke jalur berikutnya jika terkena blokir CORS/network
+        }
+      }
+
+      if (lastServerResponse) {
+        return lastServerResponse;
+      }
+
+      throw new Error('Tidak dapat menjangkau server Hemat Token dari browser.');
     }
 
     testApiBtn.addEventListener('click', async () => {
@@ -654,9 +693,9 @@
       apiKeyInput.value = apiKey;
       modelInput.value = model;
 
-      localStorage.setItem('ht_base_url_v9', baseUrl);
-      localStorage.setItem('ht_api_key_v9', apiKey);
-      localStorage.setItem('ht_model_v9', model);
+      localStorage.setItem('ht_base_url_v10', baseUrl);
+      localStorage.setItem('ht_api_key_v10', apiKey);
+      localStorage.setItem('ht_model_v10', model);
       updateModelLabel();
 
       apiSaveStatus.style.color = '#38bdf8';
