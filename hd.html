@@ -8,7 +8,6 @@
     :root {
       --bg-obsidian: #040609;
       --glass-panel: rgba(14, 18, 27, 0.84);
-      --glass-card: rgba(19, 24, 36, 0.9);
       --cyan: #00f0ff;
       --indigo: #6366f1;
       --platinum: #f8fafc;
@@ -70,7 +69,6 @@
       display: flex;
       align-items: center;
       gap: 9px;
-      min-width: 0;
     }
 
     .brand-icon {
@@ -83,7 +81,6 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 0 16px rgba(0, 240, 255, 0.28);
-      flex-shrink: 0;
     }
 
     .brand-text-wrap {
@@ -106,15 +103,6 @@
       font-size: 0.72rem;
       font-weight: 700;
       color: var(--cyan);
-      letter-spacing: 0.03em;
-      opacity: 0.92;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-shrink: 0;
     }
 
     .status-pill {
@@ -149,10 +137,8 @@
       margin-bottom: 14px;
       background: var(--glass-panel);
       backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
       border: 1.5px solid var(--border-subtle);
       border-radius: 16px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
     }
 
     .page-tab-link {
@@ -163,131 +149,22 @@
       border-radius: 12px;
       font-size: 0.8rem;
       font-weight: 800;
-      letter-spacing: 0.01em;
       text-decoration: none;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
       transition: all 0.2s ease;
-      white-space: nowrap;
-    }
-
-    .page-tab-link:hover {
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.04);
     }
 
     .page-tab-link.active {
       background: linear-gradient(135deg, rgba(0, 240, 255, 0.16), rgba(99, 102, 241, 0.2));
       border-color: var(--border-glow);
       color: #ffffff;
-      box-shadow: 0 0 20px rgba(0, 240, 255, 0.16);
     }
 
     .page-tab-link.active .icon-svg {
       stroke: var(--cyan);
-    }
-
-    .glass-btn {
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--platinum);
-      border: 1px solid var(--border-subtle);
-      padding: 9px 13px;
-      border-radius: 12px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-    }
-
-    .glass-btn:hover {
-      background: rgba(255, 255, 255, 0.09);
-    }
-
-    .glass-btn.active {
-      border-color: var(--cyan);
-      color: var(--cyan);
-      background: rgba(0, 240, 255, 0.1);
-      box-shadow: 0 0 16px rgba(0, 240, 255, 0.18);
-    }
-
-    .api-panel {
-      width: 100%;
-      max-width: 820px;
-      background: var(--glass-panel);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-    }
-
-    .api-panel.hidden {
-      display: none;
-    }
-
-    .api-grid {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 12px;
-    }
-
-    @media (max-width: 680px) {
-      .api-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .input-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .input-group label {
-      font-size: 0.72rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .input-group input {
-      background: rgba(6, 9, 15, 0.85);
-      border: 1px solid var(--border-subtle);
-      color: #fff;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      outline: none;
-    }
-
-    .input-group input:focus {
-      border-color: var(--cyan);
-    }
-
-    .api-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .api-log {
-      font-size: 0.75rem;
-      color: #fbbf24;
-      word-break: break-word;
-      flex: 1;
-      line-height: 1.4;
     }
 
     .hd-container {
@@ -298,19 +175,8 @@
       align-items: center;
     }
 
-    .hd-top-bar {
+    .upload-btn {
       width: 100%;
-      display: flex;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .hd-top-bar.hidden {
-      display: none;
-    }
-
-    .gallery-upload-btn {
-      flex: 1;
       background: linear-gradient(135deg, rgba(0, 240, 255, 0.12), rgba(99, 102, 241, 0.15));
       border: 1.5px solid rgba(0, 240, 255, 0.38);
       color: var(--platinum);
@@ -323,24 +189,16 @@
       align-items: center;
       justify-content: center;
       gap: 9px;
-      box-shadow: 0 6px 22px rgba(0, 240, 255, 0.1);
-      transition: all 0.2s ease;
+      margin-bottom: 14px;
     }
 
-    .gallery-upload-btn .icon-svg {
-      stroke: var(--cyan);
-      width: 18px;
-      height: 18px;
+    .upload-btn.hidden {
+      display: none;
     }
 
-    .gallery-upload-btn:active {
-      transform: scale(0.985);
-    }
-
-    .hd-empty-state {
+    .empty-state {
       width: 100%;
       background: var(--glass-panel);
-      backdrop-filter: blur(18px);
       border: 1.5px dashed rgba(255, 255, 255, 0.16);
       border-radius: 22px;
       padding: 46px 22px;
@@ -348,41 +206,19 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .empty-icon-circle {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      background: rgba(0, 240, 255, 0.08);
-      border: 1px solid var(--border-glow);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--cyan);
-      margin-bottom: 4px;
-      box-shadow: 0 0 24px rgba(0, 240, 255, 0.18);
-    }
-
-    .hd-empty-state h3 {
-      font-size: 1rem;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
-    .hd-empty-state p {
+    .empty-state p {
       font-size: 0.8rem;
       color: var(--muted);
-      max-width: 320px;
+      max-width: 340px;
       line-height: 1.45;
     }
 
-    .studio-stage-card {
+    .stage-card {
       width: 100%;
       background: var(--glass-panel);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
       border: 1.5px solid var(--border-subtle);
       border-radius: 22px;
       overflow: hidden;
@@ -391,341 +227,66 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
 
-    .studio-stage-card.show {
+    .stage-card.show {
       display: flex;
     }
 
-    .stage-preview {
+    .preview-box {
       position: relative;
       width: 100%;
-      aspect-ratio: 3 / 4;
-      max-height: 56vh;
+      min-height: 280px;
+      max-height: 62vh;
       background: #020305;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       overflow: hidden;
-      user-select: none;
     }
 
-    .stage-preview.compare-active {
-      cursor: ew-resize;
-      touch-action: none;
-    }
-
-    .stage-preview img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+    .preview-box img {
+      max-width: 100%;
+      max-height: 62vh;
       object-fit: contain;
       display: block;
-      pointer-events: none;
     }
 
-    .before-img-layer {
-      z-index: 2;
-      clip-path: inset(0 50% 0 0);
-    }
-
-    .after-img-layer {
-      z-index: 1;
-    }
-
-    .single-badge {
+    .meta-badge {
       position: absolute;
       top: 12px;
       left: 12px;
-      z-index: 4;
-      background: rgba(9, 13, 22, 0.85);
-      backdrop-filter: blur(6px);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      padding: 4px 10px;
-      border-radius: 7px;
-      font-size: 0.68rem;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-    }
-
-    .wink-label {
-      position: absolute;
-      top: 12px;
-      z-index: 5;
-      padding: 4px 11px;
-      border-radius: 7px;
-      font-size: 0.68rem;
-      font-weight: 800;
-      letter-spacing: 0.09em;
-      pointer-events: none;
-      display: none;
-    }
-
-    .stage-preview.compare-active .wink-label {
-      display: block;
-    }
-
-    .wink-label.before {
-      left: 12px;
-      background: rgba(9, 13, 22, 0.78);
+      background: rgba(9, 13, 22, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      backdrop-filter: blur(6px);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.68rem;
+      font-weight: 800;
     }
 
-    .wink-label.after {
-      right: 12px;
+    .meta-badge.hd {
       background: linear-gradient(135deg, #00f0ff, #38bdf8);
       color: #020617;
-      box-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
-    }
-
-    .wink-divider {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 50%;
-      width: 2px;
-      background: #ffffff;
-      box-shadow: 0 0 12px rgba(0, 240, 255, 0.9), 0 0 4px rgba(0, 0, 0, 0.95);
-      transform: translateX(-50%);
-      z-index: 6;
-      pointer-events: none;
-      display: none;
-    }
-
-    .stage-preview.compare-active .wink-divider {
-      display: block;
-    }
-
-    .wink-handle {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: rgba(7, 10, 17, 0.92);
-      border: 2px solid #ffffff;
-      box-shadow: 0 0 18px rgba(0, 240, 255, 0.8);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .hd-loading-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 20;
-      background: rgba(4, 7, 13, 0.86);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-    }
-
-    .hd-loading-overlay.show {
-      display: flex;
-    }
-
-    .laser-beam {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 0;
-      height: 3px;
-      background: linear-gradient(90deg, transparent, #00f0ff, #818cf8, #00f0ff, transparent);
-      box-shadow: 0 0 22px 4px rgba(0, 240, 255, 0.7);
-      animation: laserSweep 1.6s ease-in-out infinite;
-    }
-
-    @keyframes laserSweep {
-      0% { top: 0%; opacity: 0.4; }
-      50% { top: 100%; opacity: 1; }
-      100% { top: 0%; opacity: 0.4; }
-    }
-
-    .progress-ring-wrap {
-      position: relative;
-      width: 112px;
-      height: 112px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 14px;
-    }
-
-    .progress-ring-svg {
-      width: 112px;
-      height: 112px;
-      transform: rotate(-90deg);
-      filter: drop-shadow(0 0 12px rgba(0, 240, 255, 0.45));
-    }
-
-    .progress-ring-bg {
-      fill: none;
-      stroke: rgba(255, 255, 255, 0.1);
-      stroke-width: 7;
-    }
-
-    .progress-ring-fill {
-      fill: none;
-      stroke: url(#hdGrad);
-      stroke-width: 7;
-      stroke-linecap: round;
-      stroke-dasharray: 301.59;
-      stroke-dashoffset: 301.59;
-      transition: stroke-dashoffset 0.08s linear;
-    }
-
-    .progress-percent-text {
-      position: absolute;
-      font-size: 1.55rem;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      background: linear-gradient(180deg, #ffffff 20%, #00f0ff 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .loading-headline {
-      font-size: 0.9rem;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      color: var(--cyan);
-      margin-bottom: 4px;
-    }
-
-    .loading-stage-text {
-      font-size: 0.75rem;
-      color: #cbd5e1;
-      margin-bottom: 14px;
-      min-height: 18px;
-    }
-
-    .linear-bar-track {
-      width: 100%;
-      max-width: 240px;
-      height: 6px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .linear-bar-fill {
-      width: 1%;
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #00f0ff, #6366f1);
-      box-shadow: 0 0 12px rgba(0, 240, 255, 0.8);
-      transition: width 0.08s linear;
+      border-color: transparent;
     }
 
     .stage-controls {
-      padding: 15px 16px 18px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    .status-banner-box {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 0.8rem;
-      font-weight: 700;
+    .status-banner {
       text-align: center;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1.5px solid rgba(148, 163, 184, 0.35);
-      color: #e2e8f0;
-      transition: all 0.25s ease;
-    }
-
-    .status-banner-box.enhanced {
-      background: linear-gradient(135deg, rgba(0, 240, 255, 0.13), rgba(99, 102, 241, 0.16));
-      border: 1.5px solid var(--cyan);
-      color: #ffffff;
-      box-shadow: 0 0 18px rgba(0, 240, 255, 0.2), inset 0 0 12px rgba(0, 240, 255, 0.08);
-    }
-
-    .status-banner-box.enhanced .icon-svg {
-      stroke: var(--cyan);
-    }
-
-    .res-selector-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-
-    .res-card-btn {
-      background: rgba(255, 255, 255, 0.035);
-      border: 1.5px solid var(--border-subtle);
-      color: var(--muted);
-      padding: 10px 6px;
+      padding: 10px 12px;
       border-radius: 12px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      transition: all 0.2s ease;
-    }
-
-    .res-card-btn:hover {
-      background: rgba(255, 255, 255, 0.07);
-      border-color: rgba(255, 255, 255, 0.22);
-    }
-
-    .res-card-btn.active {
-      border-color: var(--cyan);
-      color: #ffffff;
-      background: linear-gradient(180deg, rgba(0, 240, 255, 0.15), rgba(99, 102, 241, 0.12));
-      box-shadow: 0 0 18px rgba(0, 240, 255, 0.2);
-    }
-
-    .res-card-btn.active .res-logo {
-      stroke: var(--cyan);
-      filter: drop-shadow(0 0 6px rgba(0, 240, 255, 0.6));
-    }
-
-    .res-logo {
-      width: 20px;
-      height: 20px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 1.8;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      margin-bottom: 1px;
-    }
-
-    .res-title {
-      font-size: 0.84rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-    }
-
-    .res-tag {
-      font-size: 0.62rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      letter-spacing: 0.08em;
-      opacity: 0.75;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
-    .res-card-btn.active .res-tag {
-      color: var(--cyan);
-      opacity: 1;
-    }
-
-    .hd-action-btn {
+    .primary-action-btn {
       width: 100%;
       padding: 14px 18px;
       border-radius: 14px;
@@ -734,26 +295,15 @@
       color: #020617;
       font-size: 0.94rem;
       font-weight: 900;
-      letter-spacing: 0.03em;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 8px 26px rgba(0, 240, 255, 0.32);
-      transition: transform 0.12s ease, opacity 0.2s ease;
     }
 
-    .hd-action-btn:active {
-      transform: scale(0.98);
-    }
-
-    .hd-action-btn:disabled {
+    .primary-action-btn:disabled {
       opacity: 0.55;
       cursor: not-allowed;
     }
 
-    .secondary-actions {
+    .secondary-row {
       display: flex;
       gap: 9px;
     }
@@ -768,115 +318,14 @@
       font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      text-align: center;
       text-decoration: none;
-      user-select: none;
     }
 
     .sec-btn.danger {
       color: #fca5a5;
       border-color: rgba(248, 113, 113, 0.28);
       background: rgba(248, 113, 113, 0.07);
-    }
-
-    .filmstrip-section {
-      width: 100%;
-      margin-top: 16px;
-    }
-
-    .filmstrip-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      gap: 8px;
-    }
-
-    .filmstrip-header h3 {
-      font-size: 0.85rem;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .filmstrip-header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .add-more-btn {
-      background: rgba(0, 240, 255, 0.1);
-      border: 1px solid rgba(0, 240, 255, 0.32);
-      color: var(--cyan);
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .clear-btn {
-      background: rgba(248, 113, 113, 0.1);
-      border: 1px solid rgba(248, 113, 113, 0.25);
-      color: #fca5a5;
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .filmstrip-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
-      gap: 10px;
-    }
-
-    .thumb-card {
-      position: relative;
-      aspect-ratio: 3 / 4;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 2px solid var(--border-subtle);
-      background: #020305;
-      cursor: pointer;
-      transition: border-color 0.2s ease, transform 0.15s ease;
-    }
-
-    .thumb-card.selected {
-      border-color: var(--cyan);
-      box-shadow: 0 0 16px rgba(0, 240, 255, 0.3);
-      transform: translateY(-2px);
-    }
-
-    .thumb-card img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .thumb-badge {
-      position: absolute;
-      top: 5px;
-      left: 5px;
-      background: rgba(9, 13, 22, 0.85);
-      color: #e2e8f0;
-      font-size: 0.56rem;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 4px;
-    }
-
-    .thumb-badge.hd {
-      background: var(--cyan);
-      color: #020617;
     }
 
     canvas {
@@ -886,7 +335,6 @@
 </head>
 <body>
 
-  <!-- Header -->
   <header>
     <div class="brand-group">
       <div class="brand-icon" aria-hidden="true">
@@ -902,19 +350,9 @@
         <span class="brand-by">by kenzz</span>
       </div>
     </div>
-    <div class="header-actions">
-      <span class="status-pill"><span class="status-dot"></span><span>AI STUDIO</span></span>
-      <button class="glass-btn" id="toggleApiBtn" type="button">
-        <svg class="icon-svg" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.15H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
-        <span>API</span>
-      </button>
-    </div>
+    <span class="status-pill"><span class="status-dot"></span><span>PHOTO AI</span></span>
   </header>
 
-  <!-- Navigasi 3 File Terpisah -->
   <nav class="page-switcher" aria-label="Navigasi Halaman">
     <a class="page-tab-link" href="index.html">
       <svg class="icon-svg" viewBox="0 0 24 24">
@@ -939,710 +377,185 @@
     </a>
   </nav>
 
-  <!-- Panel Pengaturan API -->
-  <section class="api-panel hidden" id="apiPanel">
-    <div class="api-grid">
-      <div class="input-group">
-        <label>API Key Hemat Token</label>
-        <input type="text" id="apiKeyInput" value="ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno" />
-      </div>
-      <div class="input-group">
-        <label>Model AI (Blenger Token)</label>
-        <input type="text" id="modelInput" list="blengerModels" value="blenger/deepseek-v4.1-flash" />
-        <datalist id="blengerModels">
-          <option value="blenger/deepseek-v4.1-flash"></option>
-          <option value="blenger/deepseek-v4-flash"></option>
-          <option value="blenger/deepseek-v4-pro"></option>
-          <option value="blenger/qwen-3.6-flash"></option>
-          <option value="blenger/glm-5.1-flash"></option>
-        </datalist>
-      </div>
-    </div>
-    <div class="api-footer">
-      <span class="api-log" id="apiSaveStatus">Terhubung otomatis via Vercel (/api/chat).</span>
-      <button class="glass-btn active" id="testApiBtn" type="button">
-        <svg class="icon-svg" viewBox="0 0 24 24">
-          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-        </svg>
-        <span>Tes API</span>
-      </button>
-    </div>
-  </section>
-
-  <!-- Konten Utama HD Foto -->
   <main class="hd-container">
-    <input type="file" id="galleryFileInput" accept="image/*" multiple style="display: none;" />
+    <input type="file" id="photoFileInput" accept="image/*" style="display: none;" />
 
-    <div class="hd-top-bar" id="hdTopBar">
-      <button class="gallery-upload-btn" id="uploadGalleryBtn" type="button">
-        <svg class="icon-svg" viewBox="0 0 24 24">
-          <rect x="3" y="3" width="18" height="18" rx="3"></rect>
-          <circle cx="8.5" cy="8.5" r="1.5"></circle>
-          <polyline points="21 15 16 10 5 21"></polyline>
-        </svg>
-        <span>Pilih Foto dari Galeri HP</span>
-      </button>
-    </div>
+    <button class="upload-btn" id="uploadPhotoBtn" type="button">Pilih Foto dari Galeri HP</button>
 
-    <div class="hd-empty-state" id="hdEmptyState">
-      <div class="empty-icon-circle">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="2" y="4" width="20" height="16" rx="3"></rect>
-          <path d="M7 9v6M11 9v6M7 12h4M15 9h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2V9z"></path>
-        </svg>
-      </div>
+    <div class="empty-state" id="emptyState">
       <h3>Belum Ada Foto Dipilih</h3>
-      <p>Ketuk <strong>Pilih Foto dari Galeri HP</strong> di atas untuk mempertajam detail foto ke 720p, 1080p, 2K, atau 4K tanpa mengubah pencahayaan asli.</p>
+      <p>Pilih foto dari galeri untuk meningkatkan resolusi hingga 2× lipat dan mempertajam detail wajah maupun tekstur.</p>
     </div>
 
-    <!-- Panggung Studio HD -->
-    <div class="studio-stage-card" id="studioStageCard">
-      <div class="stage-preview" id="previewBox">
-        <img id="afterImg" class="after-img-layer" src="" alt="After HD" />
-        <img id="beforeImg" class="before-img-layer" src="" alt="Before Asli" />
-
-        <span class="single-badge" id="singleBadge">GALERI</span>
-        <span class="wink-label before">BEFORE</span>
-        <span class="wink-label after">AFTER</span>
-
-        <div class="wink-divider" id="winkDivider">
-          <div class="wink-handle">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="8 7 3 12 8 17"></polyline>
-              <polyline points="16 7 21 12 16 17"></polyline>
-            </svg>
-          </div>
-        </div>
-
-        <div class="hd-loading-overlay" id="hdLoadingOverlay">
-          <div class="laser-beam"></div>
-          <div class="progress-ring-wrap">
-            <svg class="progress-ring-svg" viewBox="0 0 112 112">
-              <defs>
-                <linearGradient id="hdGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#00f0ff" />
-                  <stop offset="100%" stop-color="#6366f1" />
-                </linearGradient>
-              </defs>
-              <circle class="progress-ring-bg" cx="56" cy="56" r="48"></circle>
-              <circle class="progress-ring-fill" id="progressRingFill" cx="56" cy="56" r="48"></circle>
-            </svg>
-            <span class="progress-percent-text" id="progressPercentText">1%</span>
-          </div>
-          <p class="loading-headline" id="loadingHeadlineText">MEMPERTAJAM DETAIL HD...</p>
-          <p class="loading-stage-text" id="loadingStageText">Memindai garis tepi & tekstur...</p>
-          <div class="linear-bar-track">
-            <div class="linear-bar-fill" id="linearBarFill"></div>
-          </div>
-        </div>
+    <div class="stage-card" id="stageCard">
+      <div class="preview-box">
+        <img id="stagePhotoImg" alt="Pratinjau Foto HD" />
+        <span class="meta-badge" id="photoMetaBadge">ASLI</span>
       </div>
 
       <div class="stage-controls">
-        <div class="status-banner-box" id="stageStatusBox">
-          <svg class="icon-svg" viewBox="0 0 24 24">
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-            <polyline points="22 4 12 14.01 9 11.01"></polyline>
-          </svg>
-          <span id="stageStatusText">Foto siap ditingkatkan. Pilih resolusi di bawah.</span>
-        </div>
-
-        <div class="res-selector-grid" id="resSelectorGrid">
-          <button class="res-card-btn" data-res="720p" type="button">
-            <svg class="res-logo" viewBox="0 0 24 24">
-              <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
-              <line x1="8" y1="19" x2="16" y2="19"></line>
-            </svg>
-            <span class="res-title">720p</span>
-            <span class="res-tag">HD</span>
-          </button>
-
-          <button class="res-card-btn active" data-res="1080p" type="button">
-            <svg class="res-logo" viewBox="0 0 24 24">
-              <rect x="2" y="4" width="20" height="14" rx="2.5"></rect>
-              <path d="M8 21h8M12 18v3"></path>
-              <polyline points="9 11 11 13 15 9"></polyline>
-            </svg>
-            <span class="res-title">1080p</span>
-            <span class="res-tag">FHD</span>
-          </button>
-
-          <button class="res-card-btn" data-res="2k" type="button">
-            <svg class="res-logo" viewBox="0 0 24 24">
-              <polygon points="12 2 21 8.5 21 15.5 12 22 3 15.5 3 8.5 12 2"></polygon>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-            <span class="res-title">2K</span>
-            <span class="res-tag">QHD</span>
-          </button>
-
-          <button class="res-card-btn" data-res="4k" type="button">
-            <svg class="res-logo" viewBox="0 0 24 24">
-              <rect x="4" y="4" width="16" height="16" rx="2.5"></rect>
-              <path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"></path>
-              <path d="M9.5 9v3.5h3M12.5 9v6"></path>
-            </svg>
-            <span class="res-title">4K</span>
-            <span class="res-tag">UHD</span>
-          </button>
-        </div>
-
-        <button class="hd-action-btn" id="runHdBtn" type="button">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-          </svg>
-          <span id="runHdBtnLabel">HD-kan Foto (1080p FHD)</span>
-        </button>
-
-        <div class="secondary-actions">
-          <a class="sec-btn" id="stageDownloadBtn" href="#" download="UltraHD-1080p.jpg">
-            <svg class="icon-svg" viewBox="0 0 24 24">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            <span>Unduh Hasil</span>
-          </a>
-          <button class="sec-btn danger" id="stageDeleteBtn" type="button">
-            <svg class="icon-svg" viewBox="0 0 24 24">
-              <polyline points="3 6 5 6 21 6"></polyline>
-              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-              <path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-            </svg>
-            <span>Hapus Foto</span>
-          </button>
+        <div class="status-banner" id="photoStatusText">Foto siap dipertajam ke Ultra-HD.</div>
+        <button class="primary-action-btn" id="enhancePhotoBtn" type="button">Tingkatkan ke Ultra-HD 4K</button>
+        <div class="secondary-row">
+          <a class="sec-btn" id="downloadPhotoBtn" href="#" download="UltraHD-Foto.jpg">Unduh Foto</a>
+          <button class="sec-btn danger" id="deletePhotoBtn" type="button">Hapus Foto</button>
         </div>
       </div>
-    </div>
-
-    <div class="filmstrip-section" id="filmstripSection" style="display: none;">
-      <div class="filmstrip-header">
-        <h3>Foto Terpilih (<span id="photoCount">0</span>)</h3>
-        <div class="filmstrip-header-actions">
-          <button class="add-more-btn" id="addMorePhotoBtn" type="button">+ Foto</button>
-          <button class="clear-btn" id="clearAllBtn" type="button">Hapus Semua</button>
-        </div>
-      </div>
-      <div class="filmstrip-grid" id="filmstripGrid"></div>
     </div>
   </main>
 
-  <canvas id="canvas"></canvas>
+  <canvas id="hdCanvas"></canvas>
 
   <script>
     const DEFAULT_API_KEY = 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno';
     const DEFAULT_MODEL = 'blenger/deepseek-v4.1-flash';
-    const RING_CIRCUMFERENCE = 2 * Math.PI * 48;
 
-    // Fokus pada ketajaman piksel & tekstur (sharpness & passes), tanpa menaikkan brightness
-    const RES_PRESETS = {
-      '720p': { label: '720p', tag: 'HD', maxDim: 1280, sharpStrength: 0.55, passes: 1, detailRadius: 1 },
-      '1080p': { label: '1080p', tag: 'FHD', maxDim: 1920, sharpStrength: 0.78, passes: 1, detailRadius: 1 },
-      '2k': { label: '2K', tag: 'QHD', maxDim: 2560, sharpStrength: 0.65, passes: 2, detailRadius: 1 },
-      '4k': { label: '4K', tag: 'UHD', maxDim: 3840, sharpStrength: 0.82, passes: 2, detailRadius: 2 }
-    };
+    const photoFileInput = document.getElementById('photoFileInput');
+    const uploadPhotoBtn = document.getElementById('uploadPhotoBtn');
+    const emptyState = document.getElementById('emptyState');
+    const stageCard = document.getElementById('stageCard');
+    const stagePhotoImg = document.getElementById('stagePhotoImg');
+    const photoMetaBadge = document.getElementById('photoMetaBadge');
+    const photoStatusText = document.getElementById('photoStatusText');
+    const enhancePhotoBtn = document.getElementById('enhancePhotoBtn');
+    const downloadPhotoBtn = document.getElementById('downloadPhotoBtn');
+    const deletePhotoBtn = document.getElementById('deletePhotoBtn');
+    const hdCanvas = document.getElementById('hdCanvas');
+    const ctx = hdCanvas.getContext('2d', { willReadFrequently: true });
 
-    const canvas = document.getElementById('canvas');
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    let sourceImage = null;
 
-    const toggleApiBtn = document.getElementById('toggleApiBtn');
-    const apiPanel = document.getElementById('apiPanel');
-    const apiKeyInput = document.getElementById('apiKeyInput');
-    const modelInput = document.getElementById('modelInput');
-    const testApiBtn = document.getElementById('testApiBtn');
-    const apiSaveStatus = document.getElementById('apiSaveStatus');
-
-    const hdTopBar = document.getElementById('hdTopBar');
-    const galleryFileInput = document.getElementById('galleryFileInput');
-    const uploadGalleryBtn = document.getElementById('uploadGalleryBtn');
-    const addMorePhotoBtn = document.getElementById('addMorePhotoBtn');
-    const hdEmptyState = document.getElementById('hdEmptyState');
-    const studioStageCard = document.getElementById('studioStageCard');
-    const previewBox = document.getElementById('previewBox');
-    const beforeImg = document.getElementById('beforeImg');
-    const afterImg = document.getElementById('afterImg');
-    const singleBadge = document.getElementById('singleBadge');
-    const winkDivider = document.getElementById('winkDivider');
-    const stageStatusBox = document.getElementById('stageStatusBox');
-    const stageStatusText = document.getElementById('stageStatusText');
-    const resCardBtns = document.querySelectorAll('.res-card-btn');
-    const runHdBtn = document.getElementById('runHdBtn');
-    const runHdBtnLabel = document.getElementById('runHdBtnLabel');
-    const stageDownloadBtn = document.getElementById('stageDownloadBtn');
-    const stageDeleteBtn = document.getElementById('stageDeleteBtn');
-
-    const hdLoadingOverlay = document.getElementById('hdLoadingOverlay');
-    const progressRingFill = document.getElementById('progressRingFill');
-    const progressPercentText = document.getElementById('progressPercentText');
-    const loadingHeadlineText = document.getElementById('loadingHeadlineText');
-    const loadingStageText = document.getElementById('loadingStageText');
-    const linearBarFill = document.getElementById('linearBarFill');
-
-    const filmstripSection = document.getElementById('filmstripSection');
-    const filmstripGrid = document.getElementById('filmstripGrid');
-    const photoCount = document.getElementById('photoCount');
-    const clearAllBtn = document.getElementById('clearAllBtn');
-
-    let isProcessing = false;
-    let selectedResKey = '1080p';
-    let hdPhotos = [];
-    let selectedPhotoId = null;
-    let isDraggingSlider = false;
-
-    function normalizeApiKey(rawKey) {
-      let k = (rawKey || DEFAULT_API_KEY).trim();
-      if (k.startsWith('Ht-')) k = 'ht-' + k.slice(3);
-      return k;
+    function getOwnerApiConfig() {
+      let apiKey = (localStorage.getItem('ht_vercel_key') || DEFAULT_API_KEY).trim();
+      if (apiKey.startsWith('Ht-')) apiKey = 'ht-' + apiKey.slice(3);
+      const model = (localStorage.getItem('ht_vercel_model') || DEFAULT_MODEL).trim();
+      return { apiKey, model };
     }
-
-    function loadSavedConfig() {
-      apiKeyInput.value = normalizeApiKey(localStorage.getItem('ht_vercel_key') || DEFAULT_API_KEY);
-      modelInput.value = localStorage.getItem('ht_vercel_model') || DEFAULT_MODEL;
-    }
-
-    toggleApiBtn.addEventListener('click', () => {
-      apiPanel.classList.toggle('hidden');
-    });
 
     async function callVercelAI(payload) {
-      const apiKey = normalizeApiKey(apiKeyInput.value);
+      const { apiKey } = getOwnerApiConfig();
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ apiKey, payload })
       });
-
-      const rawText = await res.text();
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}: ${rawText.slice(0, 110)}`);
-      }
-      return JSON.parse(rawText);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
     }
 
-    testApiBtn.addEventListener('click', async () => {
-      const apiKey = normalizeApiKey(apiKeyInput.value);
-      const model = modelInput.value.trim() || DEFAULT_MODEL;
-      apiKeyInput.value = apiKey;
-      modelInput.value = model;
-      localStorage.setItem('ht_vercel_key', apiKey);
-      localStorage.setItem('ht_vercel_model', model);
-
-      apiSaveStatus.style.color = '#38bdf8';
-      apiSaveStatus.textContent = 'Menghubungi Blenger Token via Vercel...';
-
-      try {
-        const data = await callVercelAI({
-          model,
-          messages: [{ role: 'user', content: 'Balas satu kata: TERHUBUNG' }],
-          max_tokens: 15
-        });
-        const reply = data.choices?.[0]?.message?.content || 'OK';
-        apiSaveStatus.style.color = '#34d399';
-        apiSaveStatus.textContent = `TERHUBUNG — Balasan AI: "${reply.trim()}"`;
-      } catch (err) {
-        apiSaveStatus.style.color = '#f87171';
-        apiSaveStatus.textContent = `Gagal: ${err.message}`;
-      }
-    });
-
-    uploadGalleryBtn.addEventListener('click', () => {
-      if (!isProcessing) galleryFileInput.click();
-    });
-
-    addMorePhotoBtn.addEventListener('click', () => {
-      if (!isProcessing) galleryFileInput.click();
-    });
-
-    function loadGalleryFile(file) {
-      return new Promise((resolve, reject) => {
-        const objectUrl = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => {
-          const maxDim = 2048;
-          const longest = Math.max(img.width, img.height);
-          const scale = longest > maxDim ? (maxDim / longest) : 1;
-          const targetW = Math.round(img.width * scale);
-          const targetH = Math.round(img.height * scale);
-
-          canvas.width = targetW;
-          canvas.height = targetH;
-          ctx.save();
-          ctx.filter = 'none';
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = 'high';
-          ctx.drawImage(img, 0, 0, targetW, targetH);
-          ctx.restore();
-
-          URL.revokeObjectURL(objectUrl);
-
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.96);
-          const timestamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
-
-          resolve({
-            id: 'g_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
-            originalUrl: dataUrl,
-            currentUrl: dataUrl,
-            isHD: false,
-            resLabel: '',
-            badge: 'GALERI',
-            statusText: 'Foto siap ditingkatkan. Pilih resolusi di bawah.',
-            timestamp
-          });
-        };
-        img.onerror = () => {
-          URL.revokeObjectURL(objectUrl);
-          reject(new Error('Gagal membaca gambar'));
-        };
-        img.src = objectUrl;
-      });
-    }
-
-    galleryFileInput.addEventListener('change', async (e) => {
-      const files = Array.from(e.target.files || []);
-      if (files.length === 0) return;
-
-      const labelSpan = uploadGalleryBtn.querySelector('span');
-      const originalText = labelSpan.textContent;
-      labelSpan.textContent = 'Memuat foto dari galeri...';
-
-      const imported = [];
-      for (const file of files) {
-        if (!file.type.startsWith('image/')) continue;
-        try {
-          const item = await loadGalleryFile(file);
-          imported.push(item);
-        } catch (err) {}
-      }
-
-      galleryFileInput.value = '';
-      labelSpan.textContent = originalText;
-
-      if (imported.length > 0) {
-        hdPhotos = [...imported.reverse(), ...hdPhotos];
-        selectedPhotoId = hdPhotos[0].id;
-        renderHdPage();
-      }
-    });
-
-    function updateActionBtnText(activePhoto) {
-      const preset = RES_PRESETS[selectedResKey] || RES_PRESETS['1080p'];
-      if (activePhoto && activePhoto.isHD) {
-        runHdBtnLabel.textContent = `HD-kan Ulang (${preset.label} ${preset.tag})`;
-      } else {
-        runHdBtnLabel.textContent = `HD-kan Foto (${preset.label} ${preset.tag})`;
-      }
-    }
-
-    resCardBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (isProcessing) return;
-        resCardBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        selectedResKey = btn.dataset.res || '1080p';
-        const activePhoto = hdPhotos.find(p => p.id === selectedPhotoId);
-        updateActionBtnText(activePhoto);
-      });
-    });
-
-    function setSliderPosition(percent) {
-      const clamped = Math.max(0, Math.min(100, percent));
-      winkDivider.style.left = clamped + '%';
-      beforeImg.style.clipPath = `inset(0 ${100 - clamped}% 0 0)`;
-    }
-
-    function updateSliderFromClientX(clientX) {
-      const rect = previewBox.getBoundingClientRect();
-      if (rect.width <= 0) return;
-      const pct = ((clientX - rect.left) / rect.width) * 100;
-      setSliderPosition(pct);
-    }
-
-    previewBox.addEventListener('pointerdown', (e) => {
-      if (!previewBox.classList.contains('compare-active') || isProcessing) return;
-      isDraggingSlider = true;
-      previewBox.setPointerCapture(e.pointerId);
-      updateSliderFromClientX(e.clientX);
-    });
-
-    previewBox.addEventListener('pointermove', (e) => {
-      if (!isDraggingSlider) return;
-      updateSliderFromClientX(e.clientX);
-    });
-
-    const stopSliderDrag = (e) => {
-      if (!isDraggingSlider) return;
-      isDraggingSlider = false;
-      try {
-        previewBox.releasePointerCapture(e.pointerId);
-      } catch (err) {}
-    };
-
-    previewBox.addEventListener('pointerup', stopSliderDrag);
-    previewBox.addEventListener('pointercancel', stopSliderDrag);
-
-    function renderHdPage() {
-      photoCount.textContent = hdPhotos.length;
-
-      if (hdPhotos.length === 0) {
-        hdTopBar.classList.remove('hidden');
-        hdEmptyState.style.display = 'flex';
-        studioStageCard.classList.remove('show');
-        filmstripSection.style.display = 'none';
-        return;
-      }
-
-      hdTopBar.classList.add('hidden');
-      hdEmptyState.style.display = 'none';
-      studioStageCard.classList.add('show');
-      filmstripSection.style.display = 'block';
-
-      let activePhoto = hdPhotos.find(p => p.id === selectedPhotoId);
-      if (!activePhoto) {
-        activePhoto = hdPhotos[0];
-        selectedPhotoId = activePhoto.id;
-      }
-
-      beforeImg.src = activePhoto.originalUrl;
-      afterImg.src = activePhoto.currentUrl;
-      stageStatusText.textContent = activePhoto.statusText;
-      stageStatusBox.classList.toggle('enhanced', activePhoto.isHD);
-      hdLoadingOverlay.classList.remove('show');
-
-      if (activePhoto.isHD) {
-        previewBox.classList.add('compare-active');
-        singleBadge.style.display = 'none';
-        setSliderPosition(50);
-      } else {
-        previewBox.classList.remove('compare-active');
-        singleBadge.style.display = 'block';
-        singleBadge.textContent = activePhoto.badge;
-        beforeImg.style.clipPath = 'inset(0 0% 0 0)';
-      }
-
-      updateActionBtnText(activePhoto);
-      runHdBtn.disabled = false;
-      stageDownloadBtn.href = activePhoto.currentUrl;
-      stageDownloadBtn.download = `${activePhoto.isHD ? 'UltraHD-' + activePhoto.resLabel : 'Asli'}-${activePhoto.timestamp}.jpg`;
-
-      filmstripGrid.innerHTML = '';
-      hdPhotos.forEach(photo => {
-        const card = document.createElement('div');
-        card.className = 'thumb-card' + (photo.id === selectedPhotoId ? ' selected' : '');
-        card.innerHTML = `
-          <img src="${photo.currentUrl}" alt="Thumbnail" />
-          <span class="thumb-badge ${photo.isHD ? 'hd' : ''}">${photo.isHD ? photo.resLabel : photo.badge}</span>
-        `;
-        card.addEventListener('click', () => {
-          if (isProcessing) return;
-          selectedPhotoId = photo.id;
-          renderHdPage();
-        });
-        filmstripGrid.appendChild(card);
-      });
-    }
-
-    stageDeleteBtn.addEventListener('click', () => {
-      if (isProcessing) return;
-      hdPhotos = hdPhotos.filter(p => p.id !== selectedPhotoId);
-      selectedPhotoId = hdPhotos.length > 0 ? hdPhotos[0].id : null;
-      renderHdPage();
-    });
-
-    function setHdProgress(pct, presetLabel) {
-      const val = Math.max(1, Math.min(100, Math.round(pct)));
-      progressPercentText.textContent = val + '%';
-      linearBarFill.style.width = val + '%';
-      const offset = RING_CIRCUMFERENCE - (val / 100) * RING_CIRCUMFERENCE;
-      progressRingFill.style.strokeDashoffset = offset;
-
-      if (val < 25) {
-        loadingStageText.textContent = `Memindai garis tepi & detail (${presetLabel})...`;
-      } else if (val < 58) {
-        loadingStageText.textContent = 'Mempertajam tekstur mikro tanpa mengubah cahaya...';
-      } else if (val < 88) {
-        loadingStageText.textContent = `Rekonstruksi resolusi tinggi ${presetLabel}...`;
-      } else if (val < 100) {
-        loadingStageText.textContent = 'Menyempurnakan ketajaman akhir...';
-      } else {
-        loadingStageText.textContent = 'Selesai! Menyiapkan hasil HD...';
-      }
-    }
-
-    function animateProgressRange(fromPct, toPct, durationMs, presetLabel) {
-      return new Promise(resolve => {
-        const start = performance.now();
-        function tick(now) {
-          const elapsed = now - start;
-          const t = Math.min(1, elapsed / durationMs);
-          const eased = 1 - Math.pow(1 - t, 3);
-          const current = fromPct + (toPct - fromPct) * eased;
-          setHdProgress(current, presetLabel);
-          if (t < 1) {
-            requestAnimationFrame(tick);
-          } else {
-            resolve();
-          }
-        }
-        requestAnimationFrame(tick);
-      });
-    }
-
-    // Penajaman Multi-Pass HD: mempertahankan pencahayaan & warna asli, fokus mempertegas detail & tepi
-    function applyCrispHdSharpen(imgData, w, h, amount, radius) {
+    function sharpenImage(ctx, w, h, strength) {
+      const imgData = ctx.getImageData(0, 0, w, h);
       const data = imgData.data;
       const copy = new Uint8ClampedArray(data);
       const stride = w * 4;
-      const rOffset = radius * 4;
-      const rStride = radius * stride;
 
-      for (let y = radius; y < h - radius; y++) {
+      for (let y = 1; y < h - 1; y++) {
         const row = y * stride;
-        for (let x = radius; x < w - radius; x++) {
+        for (let x = 1; x < w - 1; x++) {
           const i = row + x * 4;
           for (let c = 0; c < 3; c++) {
             const p = i + c;
-            // Rata-rata 8 tetangga (diagonal + ortogonal) untuk deteksi tepi halus bebas halo terang
-            const avg = (
-              copy[p - rOffset] +
-              copy[p + rOffset] +
-              copy[p - rStride] +
-              copy[p + rStride] +
-              copy[p - rStride - rOffset] +
-              copy[p - rStride + rOffset] +
-              copy[p + rStride - rOffset] +
-              copy[p + rStride + rOffset]
-            ) >> 3;
-
-            let diff = copy[p] - avg;
-            // Redam overshoot berlebih agar tidak muncul garis putih terang di tepi objek
-            if (diff > 28) diff = 28 + (diff - 28) * 0.35;
-            if (diff < -28) diff = -28 + (diff + 28) * 0.35;
-
-            const val = copy[p] + diff * amount;
+            const avg = (copy[p - 4] + copy[p + 4] + copy[p - stride] + copy[p + stride]) >> 2;
+            const diff = copy[p] - avg;
+            const val = copy[p] + diff * strength;
             data[p] = val < 0 ? 0 : (val > 255 ? 255 : val);
           }
         }
       }
+      ctx.putImageData(imgData, 0, 0);
     }
 
-    function enhanceImageByPreset(img, params, preset) {
-      const longest = Math.max(img.width, img.height);
-      const scale = preset.maxDim / longest;
-      const w = Math.round(img.width * scale);
-      const h = Math.round(img.height * scale);
+    uploadPhotoBtn.addEventListener('click', () => photoFileInput.click());
 
-      canvas.width = w;
-      canvas.height = h;
+    photoFileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
 
-      // Kunci brightness tetap 100% dan warna natural agar tidak terlihat silau/bercahaya
-      const safeBrightness = Math.max(99, Math.min(101, Number(params.brightness) || 100));
-      const safeContrast = Math.max(101, Math.min(104, Number(params.contrast) || 103));
-      const safeSaturate = Math.max(100, Math.min(104, Number(params.saturate) || 102));
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          sourceImage = img;
+          stagePhotoImg.src = ev.target.result;
+          photoMetaBadge.textContent = `ASLI • ${img.naturalWidth}×${img.naturalHeight}`;
+          photoMetaBadge.classList.remove('hd');
+          photoStatusText.textContent = `Terdeteksi Asli (${img.naturalWidth}×${img.naturalHeight}). Siap dipertajam ke Ultra-HD.`;
+          downloadPhotoBtn.href = ev.target.result;
+          downloadPhotoBtn.download = 'Foto-Asli.jpg';
+
+          uploadPhotoBtn.classList.add('hidden');
+          emptyState.style.display = 'none';
+          stageCard.classList.add('show');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      photoFileInput.value = '';
+    });
+
+    enhancePhotoBtn.addEventListener('click', async () => {
+      if (!sourceImage) return;
+      enhancePhotoBtn.disabled = true;
+      enhancePhotoBtn.textContent = 'Mempertajam Foto ke Ultra-HD...';
+      photoStatusText.textContent = 'Menganalisis tekstur & melakukan upscaling 2×...';
+
+      let contrast = 104;
+      let saturate = 103;
+      try {
+        const { model } = getOwnerApiConfig();
+        const data = await callVercelAI({
+          model,
+          messages: [{
+            role: 'user',
+            content: 'Upscale foto ke Ultra-HD 4K tanpa mengubah kecerahan (brightness wajib 100). Balas JSON saja: {"contrast": 104, "saturate": 103}'
+          }],
+          max_tokens: 60
+        });
+        const raw = data.choices?.[0]?.message?.content || '';
+        const match = raw.match(/\{[\s\S]*\}/);
+        if (match) {
+          const parsed = JSON.parse(match[0]);
+          contrast = Math.max(101, Math.min(106, Number(parsed.contrast) || 104));
+          saturate = Math.max(100, Math.min(106, Number(parsed.saturate) || 103));
+        }
+      } catch (e) {}
+
+      const scale = sourceImage.naturalWidth < 1800 ? 2 : 1.5;
+      const outW = Math.min(3840, Math.round(sourceImage.naturalWidth * scale));
+      const outH = Math.min(3840, Math.round(sourceImage.naturalHeight * scale));
+
+      hdCanvas.width = outW;
+      hdCanvas.height = outH;
 
       ctx.save();
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
-      ctx.filter = `brightness(${safeBrightness}%) contrast(${safeContrast}%) saturate(${safeSaturate}%)`;
-      ctx.drawImage(img, 0, 0, w, h);
+      ctx.filter = `brightness(100%) contrast(${contrast}%) saturate(${saturate}%)`;
+      ctx.drawImage(sourceImage, 0, 0, outW, outH);
       ctx.restore();
 
-      const imgData = ctx.getImageData(0, 0, w, h);
-      const sharpScale = Math.max(0.85, Math.min(1.2, Number(params.sharpness) || 1.0));
+      sharpenImage(ctx, outW, outH, 0.55);
 
-      for (let pass = 0; pass < preset.passes; pass++) {
-        const radius = pass === 0 ? 1 : preset.detailRadius;
-        const passStrength = preset.sharpStrength * sharpScale * (pass === 0 ? 1.0 : 0.65);
-        applyCrispHdSharpen(imgData, w, h, passStrength, radius);
-      }
+      const hdDataUrl = hdCanvas.toDataURL('image/jpeg', 0.96);
+      stagePhotoImg.src = hdDataUrl;
+      photoMetaBadge.textContent = `ULTRA-HD • ${outW}×${outH}`;
+      photoMetaBadge.classList.add('hd');
+      photoStatusText.textContent = `Berhasil dipertajam: ${sourceImage.naturalWidth}×${sourceImage.naturalHeight} → ${outW}×${outH}!`;
 
-      ctx.putImageData(imgData, 0, 0);
-      return {
-        dataUrl: canvas.toDataURL('image/jpeg', 0.96),
-        width: w,
-        height: h
-      };
-    }
+      const stamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
+      downloadPhotoBtn.href = hdDataUrl;
+      downloadPhotoBtn.download = `UltraHD-Foto-${stamp}.jpg`;
 
-    runHdBtn.addEventListener('click', () => {
-      const photo = hdPhotos.find(p => p.id === selectedPhotoId);
-      if (!photo || isProcessing) return;
-
-      const preset = RES_PRESETS[selectedResKey] || RES_PRESETS['1080p'];
-
-      isProcessing = true;
-      runHdBtn.disabled = true;
-      runHdBtnLabel.textContent = `Memproses ${preset.label} ${preset.tag}...`;
-      loadingHeadlineText.textContent = `MEMPERTAJAM KE ${preset.label} ${preset.tag}`;
-      singleBadge.style.display = 'none';
-      previewBox.classList.remove('compare-active');
-      beforeImg.style.clipPath = 'inset(0 0% 0 0)';
-
-      setHdProgress(1, preset.label);
-      hdLoadingOverlay.classList.add('show');
-
-      let currentPct = 1;
-      const driftTimer = setInterval(() => {
-        if (currentPct < 78) {
-          currentPct += Math.max(1, Math.round((78 - currentPct) * 0.14));
-          setHdProgress(currentPct, preset.label);
-        }
-      }, 65);
-
-      const img = new Image();
-      img.onload = async () => {
-        const model = modelInput.value.trim() || DEFAULT_MODEL;
-
-        let params = {
-          brightness: 100,
-          contrast: 103,
-          saturate: 102,
-          sharpness: 1.0
-        };
-
-        try {
-          const promptText = `Target resolusi=${preset.label}. Berikan parameter penajaman detail HD murni TANPA menaikkan kecerahan (brightness wajib 100). Balas HANYA JSON valid: {"brightness": 100, "contrast": angka 101-104, "saturate": angka 100-104, "sharpness": angka 0.9-1.15}.`;
-          const data = await callVercelAI({
-            model,
-            messages: [{ role: 'user', content: promptText }],
-            max_tokens: 90
-          });
-          const rawContent = data.choices?.[0]?.message?.content || '';
-          const jsonMatch = rawContent.match(/\{[\s\S]*\}/);
-          if (jsonMatch) {
-            const aiParsed = JSON.parse(jsonMatch[0]);
-            params = { ...params, ...aiParsed, brightness: 100 };
-          }
-        } catch (err) {}
-
-        clearInterval(driftTimer);
-        await animateProgressRange(currentPct, 92, 260, preset.label);
-
-        const result = enhanceImageByPreset(img, params, preset);
-        photo.currentUrl = result.dataUrl;
-        photo.isHD = true;
-        photo.resLabel = preset.label;
-        photo.badge = `${preset.label} ${preset.tag}`;
-        photo.statusText = `Gambar telah ditingkatkan ke ${preset.label} ${preset.tag}`;
-
-        await animateProgressRange(92, 100, 220, preset.label);
-        await new Promise(r => setTimeout(r, 180));
-
-        hdLoadingOverlay.classList.remove('show');
-        isProcessing = false;
-        renderHdPage();
-      };
-      img.src = photo.originalUrl;
+      enhancePhotoBtn.disabled = false;
+      enhancePhotoBtn.textContent = 'Tingkatkan ke Ultra-HD 4K';
     });
 
-    clearAllBtn.addEventListener('click', () => {
-      if (isProcessing) return;
-      hdPhotos = [];
-      selectedPhotoId = null;
-      renderHdPage();
-    });
-
-    window.addEventListener('DOMContentLoaded', () => {
-      loadSavedConfig();
-      renderHdPage();
+    deletePhotoBtn.addEventListener('click', () => {
+      sourceImage = null;
+      stagePhotoImg.removeAttribute('src');
+      stageCard.classList.remove('show');
+      emptyState.style.display = 'flex';
+      uploadPhotoBtn.classList.remove('hidden');
     });
   </script>
 </body>
