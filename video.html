@@ -614,14 +614,14 @@
       background: rgba(255, 255, 255, 0.035);
       border: 1.5px solid var(--border-subtle);
       color: var(--muted);
-      padding: 10px 6px;
+      padding: 11px 5px 10px;
       border-radius: 12px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       transition: all 0.2s ease;
     }
 
@@ -650,7 +650,7 @@
     }
 
     .res-card-btn.locked {
-      opacity: 0.42;
+      opacity: 0.44;
       border-style: dashed;
       cursor: not-allowed;
     }
@@ -658,8 +658,8 @@
     .res-state-badge {
       position: absolute;
       top: 5px;
-      right: 6px;
-      font-size: 0.56rem;
+      right: 5px;
+      font-size: 0.54rem;
       font-weight: 800;
       letter-spacing: 0.03em;
       padding: 1px 4px;
@@ -687,16 +687,27 @@
     }
 
     .res-title {
-      font-size: 0.84rem;
+      font-size: 0.86rem;
       font-weight: 800;
       letter-spacing: 0.02em;
     }
 
     .res-tag {
-      font-size: 0.62rem;
+      font-size: 0.6rem;
       font-weight: 700;
-      letter-spacing: 0.08em;
-      opacity: 0.75;
+      letter-spacing: 0.06em;
+      opacity: 0.78;
+    }
+
+    .res-fps-sub {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      margin-top: 1px;
     }
 
     .res-card-btn.active .res-tag {
@@ -704,37 +715,15 @@
       opacity: 1;
     }
 
-    .fps-selector-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .fps-pill-btn {
-      background: rgba(255, 255, 255, 0.035);
-      border: 1.5px solid var(--border-subtle);
-      color: var(--muted);
-      padding: 9px 12px;
-      border-radius: 11px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      transition: all 0.2s ease;
-    }
-
-    .fps-pill-btn.active {
-      border-color: var(--cyan);
+    .res-card-btn.active .res-fps-sub {
+      background: rgba(0, 240, 255, 0.16);
       color: #ffffff;
-      background: rgba(0, 240, 255, 0.12);
-      box-shadow: 0 0 14px rgba(0, 240, 255, 0.16);
+      border: 1px solid rgba(0, 240, 255, 0.35);
     }
 
-    .fps-pill-btn.active .icon-svg {
-      stroke: var(--cyan);
+    .res-card-btn.completed .res-fps-sub {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
     }
 
     .hd-action-btn {
@@ -918,7 +907,7 @@
         </svg>
       </div>
       <h3>Belum Ada Video Dipilih</h3>
-      <p>Ketuk <strong>Pilih Video dari Galeri HP</strong> untuk mendeteksi resolusi video asli dan meningkatkannya bertahap satu per satu (720p → 1080p → 2K → 4K, maksimal <strong>1 menit</strong>).</p>
+      <p>Ketuk <strong>Pilih Video dari Galeri HP</strong> untuk mendeteksi resolusi asli dan meningkatkannya bertahap satu per satu hingga <strong>4K 120 FPS</strong> (maksimal <strong>1 menit</strong>).</p>
     </div>
 
     <!-- Panggung Studio HD Video -->
@@ -961,7 +950,7 @@
         </div>
 
         <div class="step-ladder-hint" id="stepLadderHint">
-          <span>Tahap bertingkat: 720p → 1080p → 2K → 4K</span>
+          <span>Tahap bertingkat: 720p 30fps → 1080p 60fps → 2K 60fps → 4K 120fps</span>
         </div>
 
         <div class="res-selector-grid" id="resSelectorGrid">
@@ -973,6 +962,7 @@
             </svg>
             <span class="res-title">720p</span>
             <span class="res-tag">HD</span>
+            <span class="res-fps-sub">30 FPS</span>
           </button>
 
           <button class="res-card-btn" data-res="1080p" type="button">
@@ -984,6 +974,7 @@
             </svg>
             <span class="res-title">1080p</span>
             <span class="res-tag">FHD</span>
+            <span class="res-fps-sub">60 FPS</span>
           </button>
 
           <button class="res-card-btn" data-res="2k" type="button">
@@ -994,6 +985,7 @@
             </svg>
             <span class="res-title">2K</span>
             <span class="res-tag">QHD</span>
+            <span class="res-fps-sub">60 FPS</span>
           </button>
 
           <button class="res-card-btn" data-res="4k" type="button">
@@ -1005,22 +997,7 @@
             </svg>
             <span class="res-title">4K</span>
             <span class="res-tag">UHD</span>
-          </button>
-        </div>
-
-        <div class="fps-selector-row">
-          <button class="fps-pill-btn" data-fps="30" type="button">
-            <svg class="icon-svg" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="9"></circle>
-              <polyline points="12 7 12 12 15 14"></polyline>
-            </svg>
-            <span>30 FPS Standar</span>
-          </button>
-          <button class="fps-pill-btn active" data-fps="60" type="button">
-            <svg class="icon-svg" viewBox="0 0 24 24">
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-            </svg>
-            <span>60 FPS Halus</span>
+            <span class="res-fps-sub">120 FPS</span>
           </button>
         </div>
 
@@ -1028,7 +1005,7 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
           </svg>
-          <span id="runHdVideoBtnLabel">HD-kan Video (720p HD • 60 FPS)</span>
+          <span id="runHdVideoBtnLabel">HD-kan Video (720p HD • 30 FPS)</span>
         </button>
 
         <div class="secondary-actions">
@@ -1066,11 +1043,12 @@
 
     const LADDER_ORDER = ['720p', '1080p', '2k', '4k'];
 
+    // Tiap resolusi sudah digabung langsung dengan paket FPS-nya masing-masing
     const RES_PRESETS = {
-      '720p': { key: '720p', rank: 720, label: '720p', tag: 'HD', targetLong: 1280, targetShort: 720, sharpBoost: 0.45, bitrate: 6000000, resWeightMs: 1400 },
-      '1080p': { key: '1080p', rank: 1080, label: '1080p', tag: 'FHD', targetLong: 1920, targetShort: 1080, sharpBoost: 0.65, bitrate: 10500000, resWeightMs: 2600 },
-      '2k': { key: '2k', rank: 1440, label: '2K', tag: 'QHD', targetLong: 2560, targetShort: 1440, sharpBoost: 0.85, bitrate: 14500000, resWeightMs: 4200 },
-      '4k': { key: '4k', rank: 2160, label: '4K', tag: 'UHD', targetLong: 3840, targetShort: 2160, sharpBoost: 1.05, bitrate: 20000000, resWeightMs: 6200 }
+      '720p': { key: '720p', rank: 720, label: '720p', tag: 'HD', fps: 30, targetLong: 1280, targetShort: 720, sharpBoost: 0.45, bitrate: 6000000, resWeightMs: 1400 },
+      '1080p': { key: '1080p', rank: 1080, label: '1080p', tag: 'FHD', fps: 60, targetLong: 1920, targetShort: 1080, sharpBoost: 0.65, bitrate: 10500000, resWeightMs: 2600 },
+      '2k': { key: '2k', rank: 1440, label: '2K', tag: 'QHD', fps: 60, targetLong: 2560, targetShort: 1440, sharpBoost: 0.85, bitrate: 14500000, resWeightMs: 4200 },
+      '4k': { key: '4k', rank: 2160, label: '4K', tag: 'UHD', fps: 120, targetLong: 3840, targetShort: 2160, sharpBoost: 1.05, bitrate: 20000000, resWeightMs: 6200 }
     };
 
     const toggleApiBtn = document.getElementById('toggleApiBtn');
@@ -1093,7 +1071,6 @@
     const stepLadderHint = document.getElementById('stepLadderHint');
 
     const resCardBtns = document.querySelectorAll('.res-card-btn');
-    const fpsPillBtns = document.querySelectorAll('.fps-pill-btn');
     const runHdVideoBtn = document.getElementById('runHdVideoBtn');
     const runHdVideoBtnLabel = document.getElementById('runHdVideoBtnLabel');
     const stageDownloadBtn = document.getElementById('stageDownloadBtn');
@@ -1113,7 +1090,6 @@
 
     let isProcessing = false;
     let selectedResKey = '720p';
-    let selectedFps = 60;
     let currentVideo = null;
 
     function classifyVideoResolution(w, h) {
@@ -1143,13 +1119,12 @@
       return { shortName: '240p', fullName: '240p', rank: 240, dims };
     }
 
-    // Menentukan satu-satunya tingkat berikutnya yang diizinkan (bertahap satu per satu)
     function getNextAllowedStepKey(currentRank) {
       if (currentRank < 720) return '720p';
       if (currentRank < 1080) return '1080p';
       if (currentRank < 1440) return '2k';
       if (currentRank < 2160) return '4k';
-      return null; // Sudah mencapai 4K maksimal
+      return null;
     }
 
     function getCurrentVideoRank() {
@@ -1187,7 +1162,7 @@
       });
 
       if (!nextAllowedKey) {
-        stepLadderHint.textContent = 'Resolusi maksimal 4K UHD sudah tercapai.';
+        stepLadderHint.textContent = 'Resolusi maksimal 4K UHD • 120 FPS sudah tercapai.';
       } else {
         const currentLabel = currentVideo && (currentVideo.outInfo || currentVideo.origInfo)
           ? (currentVideo.outInfo || currentVideo.origInfo).shortName
@@ -1196,8 +1171,8 @@
         const nextIdx = LADDER_ORDER.indexOf(nextAllowedKey);
         const afterPreset = nextIdx < LADDER_ORDER.length - 1 ? RES_PRESETS[LADDER_ORDER[nextIdx + 1]] : null;
         stepLadderHint.textContent = afterPreset
-          ? `Tahap saat ini: ${currentLabel} → ${nextPreset.label} (buka ${afterPreset.label} setelah ini)`
-          : `Tahap akhir: ${currentLabel} → ${nextPreset.label} ${nextPreset.tag}`;
+          ? `Tahap saat ini: ${currentLabel} → ${nextPreset.label} ${nextPreset.fps}fps (buka ${afterPreset.label} ${afterPreset.fps}fps setelah ini)`
+          : `Tahap akhir: ${currentLabel} → ${nextPreset.label} ${nextPreset.tag} (${nextPreset.fps} FPS)`;
       }
     }
 
@@ -1286,7 +1261,7 @@
         outHeight: 0,
         outInfo: null,
         resLabel: '',
-        fps: 60,
+        fps: 30,
         origExt,
         outExt: origExt,
         durationSec: 0,
@@ -1325,7 +1300,7 @@
           currentVideo.statusText = `Video asli sudah ${currentVideo.origInfo.fullName} (${vw}×${vh}) — resolusi maksimal.`;
         } else {
           const nextPreset = RES_PRESETS[nextKey];
-          currentVideo.statusText = `Terdeteksi Asli: ${currentVideo.origInfo.fullName} (${vw}×${vh}). Tahap berikut: ${nextPreset.label} ${nextPreset.tag}.`;
+          currentVideo.statusText = `Terdeteksi Asli: ${currentVideo.origInfo.fullName} (${vw}×${vh}). Tahap berikut: ${nextPreset.label} ${nextPreset.fps} FPS.`;
         }
         stageStatusText.textContent = currentVideo.statusText;
         updateActionButtonLabel();
@@ -1341,7 +1316,7 @@
 
         if (nextKey) {
           const nextPreset = RES_PRESETS[nextKey];
-          currentVideo.statusText = `Berhasil: ${origLabel} → ${actualOut.fullName}. Siap lanjut ke ${nextPreset.label} ${nextPreset.tag}!`;
+          currentVideo.statusText = `Berhasil: ${origLabel} → ${actualOut.fullName} (${currentVideo.fps} FPS). Siap lanjut ke ${nextPreset.label} ${nextPreset.fps} FPS!`;
         } else {
           currentVideo.statusText = `Selesai: ${origLabel} → ${actualOut.fullName} (${vw}×${vh} • ${currentVideo.fps} FPS) — Maksimal!`;
         }
@@ -1358,16 +1333,15 @@
 
       if (!nextKey) {
         runHdVideoBtn.disabled = true;
-        runHdVideoBtnLabel.textContent = `Sudah Resolusi Maksimal (${fromShort || '4K UHD'})`;
+        runHdVideoBtnLabel.textContent = `Sudah Resolusi Maksimal (${fromShort || '4K UHD'} • 120 FPS)`;
         return;
       }
 
       runHdVideoBtn.disabled = false;
       const preset = RES_PRESETS[nextKey];
-      runHdVideoBtnLabel.textContent = `Tingkatkan (${fromShort ? fromShort + ' → ' : ''}${preset.label} ${preset.tag} • ${selectedFps} FPS)`;
+      runHdVideoBtnLabel.textContent = `Tingkatkan (${fromShort ? fromShort + ' → ' : ''}${preset.label} ${preset.tag} • ${preset.fps} FPS)`;
     }
 
-    // Jika user mengetuk kartu yang terkunci atau sudah selesai, beri informasi urutan bertahap
     resCardBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         if (isProcessing || !currentVideo) return;
@@ -1379,25 +1353,15 @@
         if (!clickedPreset) return;
 
         if (currentRank >= clickedPreset.rank) {
-          stageStatusText.textContent = `Video sudah berada di ${clickedPreset.label} ${clickedPreset.tag} atau lebih tinggi.`;
+          stageStatusText.textContent = `Video sudah berada di ${clickedPreset.label} ${clickedPreset.tag} (${clickedPreset.fps} FPS) atau lebih tinggi.`;
           return;
         }
 
         if (clickedKey !== nextKey && nextKey) {
           const requiredIdx = LADDER_ORDER.indexOf(clickedKey) - 1;
           const prevPreset = RES_PRESETS[LADDER_ORDER[Math.max(0, requiredIdx)]];
-          stageStatusText.textContent = `Harus bertahap satu per satu: tingkatkan ke ${prevPreset.label} ${prevPreset.tag} dulu sebelum ke ${clickedPreset.label} ${clickedPreset.tag}.`;
+          stageStatusText.textContent = `Harus bertahap satu per satu: tingkatkan ke ${prevPreset.label} (${prevPreset.fps} FPS) dulu sebelum ke ${clickedPreset.label} (${clickedPreset.fps} FPS).`;
         }
-      });
-    });
-
-    fpsPillBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (isProcessing) return;
-        fpsPillBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        selectedFps = Number(btn.dataset.fps) || 60;
-        updateActionButtonLabel();
       });
     });
 
@@ -1464,7 +1428,7 @@
       return { label: `Sinyal Kuat (${effType || '4G/Wi-Fi'})`, factor: 1.0 };
     }
 
-    function setVideoProgress(pct, presetLabel) {
+    function setVideoProgress(pct, preset) {
       const val = Math.max(1, Math.min(100, Math.round(pct)));
       progressPercentText.textContent = val + '%';
       linearBarFill.style.width = val + '%';
@@ -1477,23 +1441,23 @@
       if (val < 18) {
         loadingStageText.textContent = `Menganalisis frame ${fromShort}...`;
       } else if (val < 52) {
-        loadingStageText.textContent = `Upscaling bertahap ${fromShort} → ${presetLabel} (${selectedFps} FPS)...`;
+        loadingStageText.textContent = `Upscaling ${fromShort} → ${preset.label} (${preset.fps} FPS)...`;
       } else if (val < 86) {
-        loadingStageText.textContent = `Mempertajam detail & tekstur ${presetLabel}...`;
+        loadingStageText.textContent = `Mempertajam detail & tekstur ${preset.label}...`;
       } else if (val < 100) {
         loadingStageText.textContent = 'Menyempurnakan encoding akhir...';
       } else {
-        loadingStageText.textContent = `Selesai! ${fromShort} → ${presetLabel}...`;
+        loadingStageText.textContent = `Selesai! ${fromShort} → ${preset.label} (${preset.fps} FPS)...`;
       }
     }
 
-    function animateProgressSmoothly(fromPct, toPct, durationMs, presetLabel) {
+    function animateProgressSmoothly(fromPct, toPct, durationMs, preset) {
       return new Promise(resolve => {
         const start = performance.now();
         function step(now) {
           const t = Math.min(1, (now - start) / Math.max(120, durationMs));
           const eased = 1 - Math.pow(1 - t, 2);
-          setVideoProgress(fromPct + (toPct - fromPct) * eased, presetLabel);
+          setVideoProgress(fromPct + (toPct - fromPct) * eased, preset);
           if (t < 1) {
             requestAnimationFrame(step);
           } else {
@@ -1568,7 +1532,7 @@
       return { outW, outH };
     }
 
-    function attemptVideoEncode(sourceUrl, targetLong, targetShort, fps, bitrate, sharpBoost, params, withAudio, activePresetLabel) {
+    function attemptVideoEncode(sourceUrl, targetLong, targetShort, fps, bitrate, sharpBoost, params, withAudio, activePreset) {
       return new Promise((resolve, reject) => {
         hiddenSourceVideo.pause();
         hiddenSourceVideo.removeAttribute('src');
@@ -1672,7 +1636,7 @@
             const outExt = finalMime.includes('mp4') ? 'mp4' : 'webm';
             const blob = new Blob(chunks, { type: finalMime });
             const url = URL.createObjectURL(blob);
-            resolve({ url, outExt, width: outW, height: outH });
+            resolve({ url, outExt, width: outW, height: outH, fps });
           };
 
           const duration = Math.max(0.25, Math.min(60, rawDuration));
@@ -1698,7 +1662,7 @@
 
             const ratio = Math.min(0.99, hiddenSourceVideo.currentTime / duration);
             const pct = 14 + ratio * 70;
-            setVideoProgress(pct, activePresetLabel);
+            setVideoProgress(pct, activePreset);
           }
 
           function onVideoFrame() {
@@ -1743,10 +1707,10 @@
       });
     }
 
-    async function renderEnhancedVideoWithFallback(sourceUrl, preset, fps, params) {
+    async function renderEnhancedVideoWithFallback(sourceUrl, preset, params) {
       const plans = [
-        { longDim: preset.targetLong, shortDim: preset.targetShort, fps: fps, bitrate: preset.bitrate, sharp: preset.sharpBoost, audio: true },
-        { longDim: preset.targetLong, shortDim: preset.targetShort, fps: Math.min(fps, 30), bitrate: Math.round(preset.bitrate * 0.8), sharp: preset.sharpBoost, audio: false },
+        { longDim: preset.targetLong, shortDim: preset.targetShort, fps: preset.fps, bitrate: preset.bitrate, sharp: preset.sharpBoost, audio: true },
+        { longDim: preset.targetLong, shortDim: preset.targetShort, fps: Math.min(preset.fps, 60), bitrate: Math.round(preset.bitrate * 0.85), sharp: preset.sharpBoost, audio: false },
         { longDim: Math.min(preset.targetLong, 1920), shortDim: Math.min(preset.targetShort, 1080), fps: 30, bitrate: 8000000, sharp: preset.sharpBoost, audio: false }
       ];
 
@@ -1762,7 +1726,7 @@
             plan.sharp,
             params,
             plan.audio,
-            preset.label
+            preset
           );
         } catch (err) {
           if (err && err.message === 'DURATION_OVER_1_MIN') {
@@ -1786,7 +1750,7 @@
       const currentRank = getCurrentVideoRank();
       const nextAllowedKey = getNextAllowedStepKey(currentRank);
       if (!nextAllowedKey) {
-        currentVideo.statusText = 'Video sudah berada di resolusi maksimal 4K UHD.';
+        currentVideo.statusText = 'Video sudah berada di resolusi maksimal 4K UHD (120 FPS).';
         renderVideoPage();
         return;
       }
@@ -1794,17 +1758,15 @@
       const preset = RES_PRESETS[nextAllowedKey];
       const currentInfo = currentVideo.outInfo || currentVideo.origInfo;
       const fromShort = currentInfo ? currentInfo.shortName : 'Asli';
-
-      // Gunakan hasil tahap sebelumnya sebagai input agar peningkatan benar-benar bertahap satu per satu
       const inputVideoUrl = currentVideo.enhancedUrl || currentVideo.originalUrl;
 
       isProcessing = true;
       runHdVideoBtn.disabled = true;
-      runHdVideoBtnLabel.textContent = `Memproses ${fromShort} → ${preset.label} ${preset.tag}...`;
-      loadingHeadlineText.textContent = `MENINGKATKAN ${fromShort} → ${preset.label} ${preset.tag}`;
+      runHdVideoBtnLabel.textContent = `Memproses ${fromShort} → ${preset.label} ${preset.fps} FPS...`;
+      loadingHeadlineText.textContent = `MENINGKATKAN ${fromShort} → ${preset.label} ${preset.fps} FPS`;
 
       stageVideoPlayer.pause();
-      setVideoProgress(1, preset.label);
+      setVideoProgress(1, preset);
       hdLoadingOverlay.classList.add('show');
 
       let params = {
@@ -1817,12 +1779,12 @@
       let apiLatencyMs = 600;
 
       const initialSignal = detectSignalProfile(apiLatencyMs);
-      loadingSignalText.textContent = `${initialSignal.label} • ${fromShort} → ${preset.label} ${preset.tag}`;
+      loadingSignalText.textContent = `${initialSignal.label} • ${fromShort} → ${preset.label} ${preset.fps} FPS`;
 
       try {
-        await animateProgressSmoothly(1, 8, 350, preset.label);
+        await animateProgressSmoothly(1, 8, 350, preset);
         const model = modelInput.value.trim() || DEFAULT_MODEL;
-        const promptText = `Video tahap=${fromShort} ke ${preset.label} ${selectedFps}fps. Berikan parameter penajaman detail HD murni TANPA menaikkan kecerahan (brightness wajib 100). Balas HANYA JSON valid: {"brightness": 100, "contrast": angka 101-104, "saturate": angka 100-104}.`;
+        const promptText = `Video tahap=${fromShort} ke ${preset.label} ${preset.fps}fps. Berikan parameter penajaman detail HD murni TANPA menaikkan kecerahan (brightness wajib 100). Balas HANYA JSON valid: {"brightness": 100, "contrast": angka 101-104, "saturate": angka 100-104}.`;
         const data = await callVercelAI({
           model,
           messages: [{ role: 'user', content: promptText }],
@@ -1840,14 +1802,14 @@
       }
 
       const signal = detectSignalProfile(apiLatencyMs);
-      loadingSignalText.textContent = `${signal.label} • Kalibrasi ${fromShort} → ${preset.label} ${preset.tag}`;
+      loadingSignalText.textContent = `${signal.label} • Kalibrasi ${fromShort} → ${preset.label} ${preset.fps} FPS`;
 
       try {
-        await animateProgressSmoothly(8, 14, 300, preset.label);
-        const result = await renderEnhancedVideoWithFallback(inputVideoUrl, preset, selectedFps, params);
+        await animateProgressSmoothly(8, 14, 300, preset);
+        const result = await renderEnhancedVideoWithFallback(inputVideoUrl, preset, params);
 
         const finishingMs = Math.round(preset.resWeightMs * signal.factor);
-        await animateProgressSmoothly(84, 100, finishingMs, preset.label);
+        await animateProgressSmoothly(84, 100, finishingMs, preset);
 
         if (currentVideo.enhancedUrl) {
           URL.revokeObjectURL(currentVideo.enhancedUrl);
@@ -1864,13 +1826,13 @@
         currentVideo.outInfo = actualOut;
         currentVideo.isHD = true;
         currentVideo.resLabel = actualOut.fullName;
-        currentVideo.fps = selectedFps;
+        currentVideo.fps = preset.fps;
 
         if (nextAfterKey) {
           const nextAfterPreset = RES_PRESETS[nextAfterKey];
-          currentVideo.statusText = `Berhasil: ${origLabel} → ${actualOut.fullName}. Siap lanjut ke ${nextAfterPreset.label} ${nextAfterPreset.tag}!`;
+          currentVideo.statusText = `Berhasil: ${origLabel} → ${actualOut.fullName} (${preset.fps} FPS). Siap lanjut ke ${nextAfterPreset.label} ${nextAfterPreset.fps} FPS!`;
         } else {
-          currentVideo.statusText = `Selesai: ${origLabel} → ${actualOut.fullName} (${result.width}×${result.height} • ${selectedFps} FPS) — Maksimal!`;
+          currentVideo.statusText = `Selesai: ${origLabel} → ${actualOut.fullName} (${result.width}×${result.height} • ${preset.fps} FPS) — Maksimal!`;
         }
 
         await new Promise(r => setTimeout(r, 260));
