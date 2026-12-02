@@ -21,14 +21,17 @@ export default async function handler(req, res) {
   try {
     const { action, username, type } = req.method === 'GET' ? req.query : (req.body || {});
     const todayWIB = getTodayWIB();
-    const MAX_DAILY = 5;
+
+    const cfgRes = await redisCmd(['GET', 'uhd:global_config']);
+    const cfg = cfgRes.result ? JSON.parse(cfgRes.result) : {};
+    const MAX_DAILY = Math.max(1, Math.min(50, Number(cfg.dailyLimit) || 5));
 
     if (action === 'list') {
       const membersRes = await redisCmd(['SMEMBERS', 'uhd:accounts_list']);
       const usernames = Array.isArray(membersRes.result) ? membersRes.result : [];
 
       if (usernames.length === 0) {
-        return res.status(200).json({ accounts: [] });
+        return res.status(200).json({ accounts: [], dailyLimit: MAX_DAILY });
       }
 
       const keys = usernames.map(u => `uhd:account:${u}`);
@@ -54,7 +57,7 @@ export default async function handler(req, res) {
       }
 
       accounts.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-      return res.status(200).json({ accounts });
+      return res.status(200).json({ accounts, dailyLimit: MAX_DAILY });
     }
 
     const cleanUser = (username || '').trim().toLowerCase();
@@ -80,6 +83,7 @@ export default async function handler(req, res) {
       if (changed) await redisCmd(['SET', accountKey, JSON.stringify(acc)]);
       return res.status(200).json({
         username: acc.username,
+        dailyLimit: MAX_DAILY,
         remPhoto: Math.max(0, MAX_DAILY - (acc.usedPhoto || 0)),
         remVideo: Math.max(0, MAX_DAILY - (acc.usedVideo || 0))
       });
@@ -91,7 +95,7 @@ export default async function handler(req, res) {
 
       if (usedNow >= MAX_DAILY) {
         if (changed) await redisCmd(['SET', accountKey, JSON.stringify(acc)]);
-        return res.status(403).json({ error: 'Limit harian sudah habis (reset pukul 00:00 WIB)', remaining: 0 });
+        return res.status(403).json({ error: 'Limit harian sudah habis (reset pukul 00:00 WIB)', remaining: 0, dailyLimit: MAX_DAILY });
       }
 
       if (isVideo) acc.usedVideo = usedNow + 1;
@@ -99,7 +103,8 @@ export default async function handler(req, res) {
 
       await redisCmd(['SET', accountKey, JSON.stringify(acc)]);
       return res.status(200).json({
-        remaining: Math.max(0, MAX_DAILY - (usedNow + 1))
+        remaining: Math.max(0, MAX_DAILY - (usedNow + 1)),
+        dailyLimit: MAX_DAILY
       });
     }
 
@@ -108,7 +113,7 @@ export default async function handler(req, res) {
       acc.usedVideo = 0;
       acc.lastResetDate = todayWIB;
       await redisCmd(['SET', accountKey, JSON.stringify(acc)]);
-      return res.status(200).json({ ok: true, username: acc.username, remPhoto: MAX_DAILY, remVideo: MAX_DAILY });
+      return res.status(200).json({ ok: true, username: acc.username, dailyLimit: MAX_DAILY, remPhoto: MAX_DAILY, remVideo: MAX_DAILY });
     }
 
     if (action === 'delete') {
