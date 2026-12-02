@@ -13,6 +13,7 @@
       --platinum: #f8fafc;
       --muted: #94a3b8;
       --border-subtle: rgba(255, 255, 255, 0.11);
+      --border-glow: rgba(0, 240, 255, 0.45);
     }
 
     * {
@@ -40,11 +41,32 @@
       background: linear-gradient(90deg, #ffffff 10%, #00f0ff 65%, #818cf8 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
+    .header-right { display: flex; align-items: center; gap: 8px; }
     .owner-badge {
       font-size: 0.68rem; font-weight: 800; color: var(--cyan);
       background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.3);
       padding: 4px 10px; border-radius: 999px;
     }
+    .lock-out-btn {
+      font-size: 0.68rem; font-weight: 800; color: #fca5a5;
+      background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.35);
+      padding: 4px 10px; border-radius: 999px; cursor: pointer;
+    }
+
+    .login-card {
+      width: 100%; max-width: 420px; margin: 28px auto 0;
+      background: var(--glass-panel); border: 1.5px solid var(--border-subtle);
+      border-radius: 20px; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .login-icon-wrap {
+      width: 48px; height: 48px; margin: 0 auto; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.15), rgba(99, 102, 241, 0.2));
+      border: 1px solid var(--border-glow); display: flex; align-items: center; justify-content: center;
+    }
+    .login-card h2 { font-size: 1.02rem; font-weight: 800; color: #ffffff; text-align: center; }
+    .login-card p { font-size: 0.76rem; color: var(--muted); text-align: center; line-height: 1.45; }
+    .login-error { font-size: 0.75rem; font-weight: 700; color: #f87171; text-align: center; min-height: 18px; }
 
     .card {
       background: var(--glass-panel); border: 1.5px solid var(--border-subtle);
@@ -113,71 +135,106 @@
     }
 
     .nav-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <span class="brand-title">ULTRA-HD STUDIO</span>
-      <span class="owner-badge">OWNER CONTROL</span>
+      <div class="header-right">
+        <span class="owner-badge">OWNER CONTROL</span>
+        <button class="lock-out-btn hidden" id="ownerLogoutBtn" type="button">Kunci Panel</button>
+      </div>
     </header>
 
-    <section class="card">
-      <h2>Pengaturan Server Global (Upstash Redis)</h2>
-      <p class="desc">Atur API Key, Model AI, dan PIN masuk untuk semua pengguna.</p>
+    <section class="login-card" id="ownerLoginGate">
+      <div class="login-icon-wrap">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2.2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h2>Login Panel Owner</h2>
+      <p>Masukkan password khusus Owner untuk mengelola database dan daftar akun.</p>
 
       <div class="input-group">
-        <label>API Key Hemat Token</label>
-        <input type="text" id="apiKeyInput" />
+        <label>Password Owner</label>
+        <input type="password" id="ownerPasswordInput" placeholder="Masukkan password owner..." autocomplete="current-password" />
       </div>
 
-      <div class="input-group">
-        <label>Model AI (Blenger Token)</label>
-        <input type="text" id="modelInput" list="blengerModels" />
-        <datalist id="blengerModels">
-          <option value="blenger/deepseek-v4.1-flash"></option>
-          <option value="blenger/deepseek-v4-flash"></option>
-          <option value="blenger/deepseek-v4-pro"></option>
-          <option value="blenger/qwen-3.6-flash"></option>
-          <option value="blenger/glm-5.1-flash"></option>
-        </datalist>
-      </div>
-
-      <div class="input-group">
-        <label>PIN Halaman Utama (index.html)</label>
-        <input type="text" id="mainPinField" placeholder="Default: kenzz2026" />
-      </div>
-
-      <div class="btn-row">
-        <button class="primary-btn" id="saveConfigBtn" type="button">Simpan ke Database</button>
-        <button class="sec-btn" id="testApiBtn" type="button">Tes Koneksi API</button>
-      </div>
-
-      <div class="status-box" id="ownerStatus">Menghubungkan ke database Redis...</div>
+      <button class="primary-btn" id="ownerLoginBtn" type="button">Masuk ke Panel Owner</button>
+      <div class="login-error" id="ownerLoginError"></div>
     </section>
 
-    <section class="card">
-      <div class="card-header-row">
-        <h2>Daftar Akun Terdaftar</h2>
-        <span class="count-pill" id="totalAccountsBadge">0 Akun</span>
-      </div>
-      <p class="desc">Kuota 5× Foto & 5× Video per akun otomatis reset setiap pukul 00:00 WIB.</p>
+    <div id="ownerDashboardContent" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
+      <section class="card">
+        <h2>Pengaturan Server Global (Upstash Redis)</h2>
+        <p class="desc">Atur API Key, Model AI, dan PIN masuk untuk semua pengguna.</p>
 
-      <button class="sec-btn" id="refreshAccountsBtn" type="button">Refresh Daftar Akun</button>
+        <div class="input-group">
+          <label>API Key Hemat Token</label>
+          <input type="text" id="apiKeyInput" />
+        </div>
 
-      <div class="accounts-list" id="accountsListContainer">
-        <div class="status-box">Memuat daftar akun dari Redis...</div>
-      </div>
+        <div class="input-group">
+          <label>Model AI (Blenger Token)</label>
+          <input type="text" id="modelInput" list="blengerModels" />
+          <datalist id="blengerModels">
+            <option value="blenger/deepseek-v4.1-flash"></option>
+            <option value="blenger/deepseek-v4-flash"></option>
+            <option value="blenger/deepseek-v4-pro"></option>
+            <option value="blenger/qwen-3.6-flash"></option>
+            <option value="blenger/glm-5.1-flash"></option>
+          </datalist>
+        </div>
 
-      <div class="nav-links">
-        <a class="sec-btn" href="index.html">Buka Potret</a>
-        <a class="sec-btn" href="hd.html">Buka HD Foto</a>
-        <a class="sec-btn" href="video.html">Buka HD Video</a>
-      </div>
-    </section>
+        <div class="input-group">
+          <label>PIN Halaman Utama (index.html)</label>
+          <input type="text" id="mainPinField" placeholder="Default: kenzz2026" />
+        </div>
+
+        <div class="btn-row">
+          <button class="primary-btn" id="saveConfigBtn" type="button">Simpan ke Database</button>
+          <button class="sec-btn" id="testApiBtn" type="button">Tes Koneksi API</button>
+        </div>
+
+        <div class="status-box" id="ownerStatus">Menghubungkan ke database Redis...</div>
+      </section>
+
+      <section class="card">
+        <div class="card-header-row">
+          <h2>Daftar Akun Terdaftar</h2>
+          <span class="count-pill" id="totalAccountsBadge">0 Akun</span>
+        </div>
+        <p class="desc">Kuota 5× Foto & 5× Video per akun otomatis reset setiap pukul 00:00 WIB.</p>
+
+        <button class="sec-btn" id="refreshAccountsBtn" type="button">Refresh Daftar Akun</button>
+
+        <div class="accounts-list" id="accountsListContainer">
+          <div class="status-box">Memuat daftar akun dari Redis...</div>
+        </div>
+
+        <div class="nav-links">
+          <a class="sec-btn" href="index.html">Buka Potret</a>
+          <a class="sec-btn" href="hd.html">Buka HD Foto</a>
+          <a class="sec-btn" href="video.html">Buka HD Video</a>
+        </div>
+      </section>
+    </div>
   </div>
 
   <script>
+    const OWNER_PASS = 'kenzzeln75';
+    const OWNER_SESSION_KEY = 'uhd_owner_unlocked_v1';
+
+    const ownerLoginGate = document.getElementById('ownerLoginGate');
+    const ownerDashboardContent = document.getElementById('ownerDashboardContent');
+    const ownerPasswordInput = document.getElementById('ownerPasswordInput');
+    const ownerLoginBtn = document.getElementById('ownerLoginBtn');
+    const ownerLoginError = document.getElementById('ownerLoginError');
+    const ownerLogoutBtn = document.getElementById('ownerLogoutBtn');
+
     const apiKeyInput = document.getElementById('apiKeyInput');
     const modelInput = document.getElementById('modelInput');
     const mainPinField = document.getElementById('mainPinField');
@@ -188,6 +245,38 @@
     const totalAccountsBadge = document.getElementById('totalAccountsBadge');
     const refreshAccountsBtn = document.getElementById('refreshAccountsBtn');
     const accountsListContainer = document.getElementById('accountsListContainer');
+
+    function unlockOwnerPanel() {
+      sessionStorage.setItem(OWNER_SESSION_KEY, 'true');
+      ownerLoginGate.classList.add('hidden');
+      ownerDashboardContent.classList.remove('hidden');
+      ownerLogoutBtn.classList.remove('hidden');
+      loadConfigFromServer();
+      loadAccountsList();
+    }
+
+    function attemptOwnerLogin() {
+      const entered = ownerPasswordInput.value.trim();
+      if (entered === OWNER_PASS) {
+        ownerLoginError.textContent = '';
+        ownerPasswordInput.value = '';
+        unlockOwnerPanel();
+      } else {
+        ownerLoginError.textContent = 'Password Owner salah! Akses ditolak.';
+      }
+    }
+
+    ownerLoginBtn.addEventListener('click', attemptOwnerLogin);
+    ownerPasswordInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') attemptOwnerLogin();
+    });
+
+    ownerLogoutBtn.addEventListener('click', () => {
+      sessionStorage.removeItem(OWNER_SESSION_KEY);
+      ownerDashboardContent.classList.add('hidden');
+      ownerLogoutBtn.classList.add('hidden');
+      ownerLoginGate.classList.remove('hidden');
+    });
 
     function normalizeApiKey(raw) {
       let k = (raw || '').trim();
@@ -348,8 +437,9 @@
     });
 
     window.addEventListener('DOMContentLoaded', () => {
-      loadConfigFromServer();
-      loadAccountsList();
+      if (sessionStorage.getItem(OWNER_SESSION_KEY) === 'true') {
+        unlockOwnerPanel();
+      }
     });
   </script>
 </body>
