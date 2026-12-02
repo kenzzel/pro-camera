@@ -31,6 +31,27 @@
       display: flex; flex-direction: column; align-items: center; padding: 14px 14px 32px;
     }
 
+    .announcement-bar {
+      width: 100%; max-width: 820px; margin-bottom: 10px;
+      padding: 10px 14px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.14), rgba(99, 102, 241, 0.18));
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      font-size: 0.78rem; font-weight: 700; color: #ffffff; text-align: center;
+    }
+
+    .maintenance-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(4, 6, 9, 0.96); backdrop-filter: blur(18px);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .maintenance-box {
+      width: 100%; max-width: 420px; background: var(--glass-panel);
+      border: 1.5px solid rgba(248, 113, 113, 0.45); border-radius: 22px;
+      padding: 26px 22px; text-align: center; display: flex; flex-direction: column; gap: 12px;
+    }
+    .maintenance-box h2 { font-size: 1.05rem; font-weight: 800; color: #fca5a5; }
+    .maintenance-box p { font-size: 0.82rem; color: #cbd5e1; line-height: 1.5; }
+
     header {
       width: 100%; max-width: 820px; display: flex; justify-content: space-between; align-items: center;
       padding: 10px 14px; margin-bottom: 12px; background: var(--glass-panel);
@@ -69,6 +90,7 @@
       background: linear-gradient(135deg, rgba(0, 240, 255, 0.16), rgba(99, 102, 241, 0.2));
       border-color: var(--border-glow); color: #ffffff;
     }
+    .page-tab-link.disabled-tab { opacity: 0.35; pointer-events: none; text-decoration: line-through; }
 
     .hd-container { width: 100%; max-width: 820px; display: flex; flex-direction: column; align-items: center; }
     .account-limit-banner {
@@ -134,10 +156,20 @@
       font-size: 0.8rem; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none;
     }
     .sec-btn.danger { color: #fca5a5; border-color: rgba(248, 113, 113, 0.28); background: rgba(248, 113, 113, 0.07); }
+    .hidden { display: none !important; }
     canvas { display: none; }
   </style>
 </head>
 <body>
+
+  <div class="maintenance-overlay hidden" id="maintenanceOverlay">
+    <div class="maintenance-box">
+      <h2 id="maintenanceHeading">Halaman Sedang Ditutup</h2>
+      <p id="maintenanceText">Halaman ini sedang dinonaktifkan sementara oleh Owner.</p>
+    </div>
+  </div>
+
+  <div class="announcement-bar hidden" id="announcementBar"></div>
 
   <header>
     <div class="brand-group">
@@ -155,9 +187,9 @@
   </header>
 
   <nav class="page-switcher">
-    <a class="page-tab-link" href="index.html"><span>Potret</span></a>
-    <a class="page-tab-link active" href="hd.html"><span>HD Foto</span></a>
-    <a class="page-tab-link" href="video.html"><span>HD Video</span></a>
+    <a class="page-tab-link" id="navPotretLink" href="index.html"><span>Potret</span></a>
+    <a class="page-tab-link active" id="navHdPhotoLink" href="hd.html"><span>HD Foto</span></a>
+    <a class="page-tab-link" id="navHdVideoLink" href="video.html"><span>HD Video</span></a>
   </nav>
 
   <main class="hd-container">
@@ -171,7 +203,7 @@
 
     <div class="empty-state" id="emptyState">
       <h3 id="emptyTitle">Belum Ada Foto Dipilih</h3>
-      <p id="emptyDesc">Pilih foto dari galeri untuk meningkatkan resolusi hingga 2× lipat. Kuota harian akun: <strong>5× per hari</strong> (reset otomatis pukul 00:00).</p>
+      <p id="emptyDesc">Pilih foto dari galeri untuk meningkatkan resolusi hingga 2× lipat.</p>
     </div>
 
     <div class="stage-card" id="stageCard">
@@ -193,13 +225,28 @@
   <canvas id="hdCanvas"></canvas>
 
   <script>
-    const MAX_PHOTO_LIMIT = 5;
+    let maxPhotoLimit = 5;
     let activeUsername = localStorage.getItem('uhd_account_user') || '';
     let remainingPhotoLimit = 5;
     let globalConfig = {
       apiKey: 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno',
-      model: 'blenger/deepseek-v4.1-flash'
+      model: 'blenger/deepseek-v4.1-flash',
+      dailyLimit: 5,
+      siteOpen: true,
+      maintenanceMsg: 'Website sedang dalam pemeliharaan oleh Owner.',
+      announcement: '',
+      enablePotret: true,
+      enableHdPhoto: true,
+      enableHdVideo: true
     };
+
+    const maintenanceOverlay = document.getElementById('maintenanceOverlay');
+    const maintenanceHeading = document.getElementById('maintenanceHeading');
+    const maintenanceText = document.getElementById('maintenanceText');
+    const announcementBar = document.getElementById('announcementBar');
+    const navPotretLink = document.getElementById('navPotretLink');
+    const navHdPhotoLink = document.getElementById('navHdPhotoLink');
+    const navHdVideoLink = document.getElementById('navHdVideoLink');
 
     const headerLimitPill = document.getElementById('headerLimitPill');
     const accountLimitBanner = document.getElementById('accountLimitBanner');
@@ -223,6 +270,31 @@
 
     let sourceImage = null;
 
+    function applyOwnerGlobalControls() {
+      if (globalConfig.siteOpen === false) {
+        maintenanceHeading.textContent = 'Studio Sedang Ditutup Sementara';
+        maintenanceText.textContent = globalConfig.maintenanceMsg || 'Website sedang dalam pemeliharaan oleh Owner.';
+        maintenanceOverlay.classList.remove('hidden');
+      } else if (globalConfig.enableHdPhoto === false) {
+        maintenanceHeading.textContent = 'Fitur HD Foto Nonaktif';
+        maintenanceText.textContent = 'Halaman HD Foto sedang dinonaktifkan sementara oleh Owner.';
+        maintenanceOverlay.classList.remove('hidden');
+      } else {
+        maintenanceOverlay.classList.add('hidden');
+      }
+
+      if (globalConfig.announcement) {
+        announcementBar.textContent = globalConfig.announcement;
+        announcementBar.classList.remove('hidden');
+      } else {
+        announcementBar.classList.add('hidden');
+      }
+
+      navPotretLink.classList.toggle('disabled-tab', globalConfig.enablePotret === false);
+      navHdPhotoLink.classList.toggle('disabled-tab', globalConfig.enableHdPhoto === false);
+      navHdVideoLink.classList.toggle('disabled-tab', globalConfig.enableHdVideo === false);
+    }
+
     async function fetchAccountState() {
       if (!activeUsername) {
         window.location.href = 'index.html';
@@ -234,9 +306,14 @@
           fetch('/api/config'),
           fetch(`/api/limit?username=${encodeURIComponent(activeUsername)}`)
         ]);
-        if (cfgRes.ok) globalConfig = await cfgRes.json();
+        if (cfgRes.ok) {
+          globalConfig = { ...globalConfig, ...(await cfgRes.json()) };
+          maxPhotoLimit = Number(globalConfig.dailyLimit) || 5;
+          applyOwnerGlobalControls();
+        }
         if (limRes.ok) {
           const limData = await limRes.json();
+          if (limData.dailyLimit) maxPhotoLimit = Number(limData.dailyLimit);
           remainingPhotoLimit = typeof limData.remPhoto === 'number' ? limData.remPhoto : 0;
         } else {
           localStorage.removeItem('uhd_account_user');
@@ -248,26 +325,28 @@
     }
 
     function renderLimitUI() {
-      headerLimitPill.textContent = `LIMIT: ${remainingPhotoLimit}/${MAX_PHOTO_LIMIT}`;
+      headerLimitPill.textContent = `LIMIT: ${remainingPhotoLimit}/${maxPhotoLimit}`;
 
       if (remainingPhotoLimit <= 0) {
         headerLimitPill.classList.add('exhausted');
         accountLimitBanner.classList.add('exhausted');
-        accountLimitMsg.textContent = `Limit harian HD Foto akun @${activeUsername} habis (0/5). Kembali menjadi 5 pada pukul 00:00.`;
+        accountLimitMsg.textContent = `Limit harian HD Foto akun @${activeUsername} habis (0/${maxPhotoLimit}). Kembali menjadi ${maxPhotoLimit} pada pukul 00:00.`;
         uploadPhotoBtn.disabled = true;
         uploadPhotoBtn.textContent = 'Limit Hari Ini Habis (Reset 00:00)';
         enhancePhotoBtn.disabled = true;
-        enhancePhotoBtn.textContent = 'Limit Hari Ini Habis (0/5 • Reset 00:00)';
-        emptyTitle.textContent = 'Limit Harian Sudah Habis (0/5)';
-        emptyDesc.textContent = `Akun @${activeUsername} telah memakai seluruh jatah 5× HD Foto hari ini. Kuota akan otomatis kembali menjadi 5 pada pukul 00:00.`;
+        enhancePhotoBtn.textContent = `Limit Hari Ini Habis (0/${maxPhotoLimit} • Reset 00:00)`;
+        emptyTitle.textContent = `Limit Harian Sudah Habis (0/${maxPhotoLimit})`;
+        emptyDesc.textContent = `Akun @${activeUsername} telah memakai seluruh jatah ${maxPhotoLimit}× HD Foto hari ini. Kuota akan otomatis kembali menjadi ${maxPhotoLimit} pada pukul 00:00.`;
       } else {
         headerLimitPill.classList.remove('exhausted');
         accountLimitBanner.classList.remove('exhausted');
-        accountLimitMsg.textContent = `Sisa limit HD Foto hari ini (@${activeUsername}): ${remainingPhotoLimit}/${MAX_PHOTO_LIMIT} (reset 00:00)`;
+        accountLimitMsg.textContent = `Sisa limit HD Foto hari ini (@${activeUsername}): ${remainingPhotoLimit}/${maxPhotoLimit} (reset 00:00)`;
         uploadPhotoBtn.disabled = false;
         uploadPhotoBtn.textContent = 'Pilih Foto dari Galeri HP';
         enhancePhotoBtn.disabled = false;
-        enhancePhotoBtn.textContent = `Tingkatkan ke Ultra-HD 4K (Sisa ${remainingPhotoLimit}/5)`;
+        enhancePhotoBtn.textContent = `Tingkatkan ke Ultra-HD 4K (Sisa ${remainingPhotoLimit}/${maxPhotoLimit})`;
+        emptyTitle.textContent = 'Belum Ada Foto Dipilih';
+        emptyDesc.innerHTML = `Pilih foto dari galeri untuk meningkatkan resolusi hingga 2× lipat. Kuota harian akun: <strong>${maxPhotoLimit}× per hari</strong> (reset otomatis pukul 00:00).`;
       }
     }
 
@@ -283,6 +362,7 @@
         renderLimitUI();
         throw new Error(data.error || 'Limit habis');
       }
+      if (data.dailyLimit) maxPhotoLimit = Number(data.dailyLimit);
       remainingPhotoLimit = data.remaining;
       renderLimitUI();
     }
@@ -357,7 +437,7 @@
     enhancePhotoBtn.addEventListener('click', async () => {
       if (!sourceImage) return;
       if (remainingPhotoLimit <= 0) {
-        photoStatusText.textContent = `Limit harian HD Foto akun @${activeUsername} habis (0/5). Reset pukul 00:00.`;
+        photoStatusText.textContent = `Limit harian HD Foto akun @${activeUsername} habis (0/${maxPhotoLimit}). Reset pukul 00:00.`;
         renderLimitUI();
         return;
       }
@@ -405,7 +485,7 @@
       try {
         await consumeAccountPhotoLimit();
       } catch (err) {
-        photoStatusText.textContent = `Limit harian HD Foto akun @${activeUsername} habis (0/5). Reset pukul 00:00.`;
+        photoStatusText.textContent = `Limit harian HD Foto akun @${activeUsername} habis (0/${maxPhotoLimit}). Reset pukul 00:00.`;
         return;
       }
 
@@ -415,8 +495,8 @@
       photoMetaBadge.classList.add('hd');
 
       photoStatusText.textContent = remainingPhotoLimit > 0
-        ? `Berhasil dipertajam (${outW}×${outH})! Sisa limit hari ini: ${remainingPhotoLimit}/5.`
-        : `Berhasil dipertajam (${outW}×${outH})! Limit hari ini habis (0/5), kembali menjadi 5 pukul 00:00.`;
+        ? `Berhasil dipertajam (${outW}×${outH})! Sisa limit hari ini: ${remainingPhotoLimit}/${maxPhotoLimit}.`
+        : `Berhasil dipertajam (${outW}×${outH})! Limit hari ini habis (0/${maxPhotoLimit}), kembali menjadi ${maxPhotoLimit} pukul 00:00.`;
 
       const stamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
       downloadPhotoBtn.href = hdDataUrl;
