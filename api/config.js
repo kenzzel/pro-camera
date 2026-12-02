@@ -3,9 +3,11 @@ export default async function handler(req, res) {
   const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 
   const defaultConfig = {
-    apiKey: 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno',
+    apiKey: process.env.AI_API_KEY || 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno',
     model: 'blenger/deepseek-v4.1-flash',
-    mainPin: 'kenzz2026',
+    mainPin: process.env.OWNER_PIN || 'kenzz2026',
+    requirePin: true,
+    allowRegister: true,
     dailyLimit: 5,
     siteOpen: true,
     maintenanceMsg: 'Website sedang dalam pemeliharaan oleh Owner. Silakan kembali beberapa saat lagi.',
@@ -15,6 +17,20 @@ export default async function handler(req, res) {
     enableHdVideo: true,
     defaultWatermark: 'Ultra-HD by kenzz'
   };
+
+  // Cek apakah Environment Variable Database sudah terpasang
+  if (!REDIS_URL || !REDIS_TOKEN) {
+    if (req.method === 'GET') {
+      return res.status(200).json({
+        ...defaultConfig,
+        dbConnected: false,
+        dbError: 'UPSTASH_REDIS_REST_URL atau UPSTASH_REDIS_REST_TOKEN belum diatur di Vercel.'
+      });
+    }
+    return res.status(500).json({
+      error: 'Database belum terhubung. Pasang UPSTASH_REDIS_REST_URL dan UPSTASH_REDIS_REST_TOKEN di Vercel.'
+    });
+  }
 
   const redisCmd = async (commandArray) => {
     const r = await fetch(`${REDIS_URL}`, {
@@ -31,8 +47,12 @@ export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const data = await redisCmd(['GET', 'uhd:global_config']);
-      if (!data.result) return res.status(200).json(defaultConfig);
-      return res.status(200).json({ ...defaultConfig, ...JSON.parse(data.result) });
+      const saved = data.result ? JSON.parse(data.result) : {};
+      return res.status(200).json({
+        ...defaultConfig,
+        ...saved,
+        dbConnected: true
+      });
     }
 
     if (req.method === 'POST') {
@@ -40,12 +60,24 @@ export default async function handler(req, res) {
       const current = currentRaw.result ? JSON.parse(currentRaw.result) : defaultConfig;
       const body = req.body || {};
 
+      // Fitur cek koneksi database & API Key dari panel Owner
+      if (body.action === 'test_connection') {
+        const ping = await redisCmd(['PING']);
+        return res.status(200).json({
+          ok: ping.result === 'PONG',
+          dbStatus: ping.result === 'PONG' ? 'Terhubung (PONG)' : 'Gagal terhubung',
+          hasApiKey: Boolean((body.apiKey || current.apiKey || '').trim())
+        });
+      }
+
       const updated = {
         ...defaultConfig,
         ...current,
-        apiKey: typeof body.apiKey === 'string' ? body.apiKey.trim() : current.apiKey,
+        apiKey: typeof body.apiKey === 'string' && body.apiKey.trim() ? body.apiKey.trim() : current.apiKey,
         model: typeof body.model === 'string' && body.model.trim() ? body.model.trim() : current.model,
         mainPin: typeof body.mainPin === 'string' && body.mainPin.trim() ? body.mainPin.trim() : current.mainPin,
+        requirePin: typeof body.requirePin === 'boolean' ? body.requirePin : current.requirePin,
+        allowRegister: typeof body.allowRegister === 'boolean' ? body.allowRegister : current.allowRegister,
         dailyLimit: body.dailyLimit !== undefined ? Math.max(1, Math.min(50, Number(body.dailyLimit) || 5)) : current.dailyLimit,
         siteOpen: typeof body.siteOpen === 'boolean' ? body.siteOpen : current.siteOpen,
         maintenanceMsg: typeof body.maintenanceMsg === 'string' ? body.maintenanceMsg.trim() : current.maintenanceMsg,
@@ -57,11 +89,11 @@ export default async function handler(req, res) {
       };
 
       await redisCmd(['SET', 'uhd:global_config', JSON.stringify(updated)]);
-      return res.status(200).json({ ok: true, config: updated });
+      return res.status(200).json({ ok: true, dbConnected: true, config: updated });
     }
 
     return res.status(405).json({ error: 'Method not allowed' });
   } catch (err) {
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: err.message, dbConnected: false });
   }
 }
