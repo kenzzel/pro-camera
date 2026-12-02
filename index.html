@@ -172,7 +172,6 @@
     <span class="account-pill" id="headerAccountPill">TAMU</span>
   </header>
 
-  <!-- Gerbang Login / Daftar Akun -->
   <section class="auth-card" id="authGateCard">
     <div class="auth-tabs">
       <button class="auth-tab-btn active" id="tabLoginBtn" type="button">Masuk Akun</button>
@@ -180,7 +179,7 @@
     </div>
 
     <h2 id="authTitle">Masuk ke Akun Studio</h2>
-    <p id="authSubtitle">Kuota HD Foto (3×) dan HD Video (2×) terhubung ke akun Anda.</p>
+    <p id="authSubtitle">Kuota harian (5× Foto & 5× Video) reset otomatis jam 00:00.</p>
 
     <div class="field-group">
       <label>Username Akun</label>
@@ -201,7 +200,6 @@
     <div class="auth-msg" id="authErrorMsg"></div>
   </section>
 
-  <!-- Konten Utama -->
   <div class="app-shell hidden" id="mainAppShell">
     <div class="account-bar">
       <span id="loggedInInfo">Akun: -</span>
@@ -283,13 +281,13 @@
         tabLoginBtn.classList.add('active');
         tabRegisterBtn.classList.remove('active');
         authTitle.textContent = 'Masuk ke Akun Studio';
-        authSubtitle.textContent = 'Gunakan akun Anda untuk melihat sisa limit HD Foto & HD Video.';
+        authSubtitle.textContent = 'Kuota harian (5× Foto & 5× Video) reset otomatis jam 00:00.';
         submitAuthBtn.textContent = 'Masuk Studio';
       } else {
         tabRegisterBtn.classList.add('active');
         tabLoginBtn.classList.remove('active');
         authTitle.textContent = 'Daftar Akun Baru';
-        authSubtitle.textContent = 'Setiap akun baru mendapat 3× HD Foto & 2× HD Video.';
+        authSubtitle.textContent = 'Setiap akun mendapat 5× HD Foto & 5× HD Video per hari (reset 00:00).';
         submitAuthBtn.textContent = 'Daftar & Masuk';
       }
     }
@@ -345,7 +343,7 @@
 
     function enterStudio(username, remPhoto, remVideo) {
       headerAccountPill.textContent = `@${username}`;
-      loggedInInfo.textContent = `Akun: @${username} • Kuota: ${remPhoto}/3 Foto, ${remVideo}/2 Video`;
+      loggedInInfo.textContent = `Akun: @${username} • Kuota Hari Ini: ${remPhoto}/5 Foto, ${remVideo}/5 Video (Reset 00:00)`;
       authGateCard.classList.add('hidden');
       mainAppShell.classList.remove('hidden');
       startCamera();
