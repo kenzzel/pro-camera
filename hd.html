@@ -171,7 +171,7 @@
 
     <div class="empty-state" id="emptyState">
       <h3 id="emptyTitle">Belum Ada Foto Dipilih</h3>
-      <p id="emptyDesc">Pilih foto dari galeri untuk meningkatkan resolusi hingga 2× lipat. Kuota terikat pada akun Anda (maksimal 3× per akun).</p>
+      <p id="emptyDesc">Pilih foto dari galeri untuk meningkatkan resolusi hingga 2× lipat. Kuota harian akun: <strong>5× per hari</strong> (reset otomatis pukul 00:00).</p>
     </div>
 
     <div class="stage-card" id="stageCard">
@@ -193,9 +193,9 @@
   <canvas id="hdCanvas"></canvas>
 
   <script>
-    const MAX_PHOTO_LIMIT = 3;
+    const MAX_PHOTO_LIMIT = 5;
     let activeUsername = localStorage.getItem('uhd_account_user') || '';
-    let remainingPhotoLimit = 0;
+    let remainingPhotoLimit = 5;
     let globalConfig = {
       apiKey: 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno',
       model: 'blenger/deepseek-v4.1-flash'
@@ -253,21 +253,21 @@
       if (remainingPhotoLimit <= 0) {
         headerLimitPill.classList.add('exhausted');
         accountLimitBanner.classList.add('exhausted');
-        accountLimitMsg.textContent = `Akun @${activeUsername} sudah habis limit HD Foto (0/3) dan tidak dapat memakai fitur ini lagi.`;
+        accountLimitMsg.textContent = `Limit harian HD Foto akun @${activeUsername} habis (0/5). Kembali menjadi 5 pada pukul 00:00.`;
         uploadPhotoBtn.disabled = true;
-        uploadPhotoBtn.textContent = 'Limit Akun Habis (0/3)';
+        uploadPhotoBtn.textContent = 'Limit Hari Ini Habis (Reset 00:00)';
         enhancePhotoBtn.disabled = true;
-        enhancePhotoBtn.textContent = 'Limit Akun Sudah Habis (0/3)';
-        emptyTitle.textContent = 'Limit Akun Sudah Habis';
-        emptyDesc.textContent = `Akun @${activeUsername} telah memakai seluruh jatah 3× HD Foto sehingga tidak bisa menggunakan HD Foto lagi.`;
+        enhancePhotoBtn.textContent = 'Limit Hari Ini Habis (0/5 • Reset 00:00)';
+        emptyTitle.textContent = 'Limit Harian Sudah Habis (0/5)';
+        emptyDesc.textContent = `Akun @${activeUsername} telah memakai seluruh jatah 5× HD Foto hari ini. Kuota akan otomatis kembali menjadi 5 pada pukul 00:00.`;
       } else {
         headerLimitPill.classList.remove('exhausted');
         accountLimitBanner.classList.remove('exhausted');
-        accountLimitMsg.textContent = `Sisa limit HD Foto akun @${activeUsername}: ${remainingPhotoLimit} dari ${MAX_PHOTO_LIMIT}`;
+        accountLimitMsg.textContent = `Sisa limit HD Foto hari ini (@${activeUsername}): ${remainingPhotoLimit}/${MAX_PHOTO_LIMIT} (reset 00:00)`;
         uploadPhotoBtn.disabled = false;
         uploadPhotoBtn.textContent = 'Pilih Foto dari Galeri HP';
         enhancePhotoBtn.disabled = false;
-        enhancePhotoBtn.textContent = `Tingkatkan ke Ultra-HD 4K (Sisa ${remainingPhotoLimit}×)`;
+        enhancePhotoBtn.textContent = `Tingkatkan ke Ultra-HD 4K (Sisa ${remainingPhotoLimit}/5)`;
       }
     }
 
@@ -357,7 +357,7 @@
     enhancePhotoBtn.addEventListener('click', async () => {
       if (!sourceImage) return;
       if (remainingPhotoLimit <= 0) {
-        photoStatusText.textContent = `Akun @${activeUsername} sudah habis limit HD Foto (0/3).`;
+        photoStatusText.textContent = `Limit harian HD Foto akun @${activeUsername} habis (0/5). Reset pukul 00:00.`;
         renderLimitUI();
         return;
       }
@@ -405,7 +405,7 @@
       try {
         await consumeAccountPhotoLimit();
       } catch (err) {
-        photoStatusText.textContent = `Akun @${activeUsername} sudah habis limit HD Foto (0/3).`;
+        photoStatusText.textContent = `Limit harian HD Foto akun @${activeUsername} habis (0/5). Reset pukul 00:00.`;
         return;
       }
 
@@ -415,8 +415,8 @@
       photoMetaBadge.classList.add('hd');
 
       photoStatusText.textContent = remainingPhotoLimit > 0
-        ? `Berhasil dipertajam (${outW}×${outH})! Sisa limit akun: ${remainingPhotoLimit}× lagi.`
-        : `Berhasil dipertajam (${outW}×${outH})! Limit akun @${activeUsername} sekarang sudah habis (0/3).`;
+        ? `Berhasil dipertajam (${outW}×${outH})! Sisa limit hari ini: ${remainingPhotoLimit}/5.`
+        : `Berhasil dipertajam (${outW}×${outH})! Limit hari ini habis (0/5), kembali menjadi 5 pukul 00:00.`;
 
       const stamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
       downloadPhotoBtn.href = hdDataUrl;
