@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#040609" />
+  <link rel="manifest" href="manifest.json" />
   <title>HD Video — Ultra-HD Studio by kenzz</title>
   <style>
     :root {
       --bg-obsidian: #040609;
-      --glass-panel: rgba(14, 18, 27, 0.84);
+      --glass-panel: rgba(14, 18, 27, 0.86);
       --cyan: #00f0ff;
       --indigo: #6366f1;
       --platinum: #f8fafc;
@@ -28,7 +30,7 @@
         radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.08), transparent 38%),
         radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.09), transparent 42%);
       color: var(--platinum); min-height: 100vh;
-      display: flex; flex-direction: column; align-items: center; padding: 14px 14px 32px;
+      display: flex; flex-direction: column; align-items: center; padding: 14px 14px 36px;
     }
 
     .announcement-bar {
@@ -127,7 +129,7 @@
       border-radius: 22px; overflow: hidden; display: none; flex-direction: column;
     }
     .studio-stage-card.show { display: flex; }
-    .video-stage-preview { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 62vh; background: #020305; overflow: hidden; }
+    .video-stage-preview { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 60vh; background: #020305; overflow: hidden; }
     .video-stage-preview video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #020305; cursor: pointer; }
 
     .video-meta-badge {
@@ -164,7 +166,27 @@
     .linear-bar-track { width: 100%; max-width: 240px; height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 999px; overflow: hidden; margin-top: 8px; }
     .linear-bar-fill { width: 1%; height: 100%; background: linear-gradient(90deg, #00f0ff, #6366f1); }
 
-    .stage-controls { padding: 15px 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .stage-controls { padding: 15px 16px 18px; display: flex; flex-direction: column; gap: 11px; }
+
+    /* Trim Video Box (> 1 Menit) */
+    .trim-card {
+      background: rgba(245, 158, 11, 0.09); border: 1px solid rgba(245, 158, 11, 0.38);
+      border-radius: 13px; padding: 11px 13px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .trim-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.75rem; font-weight: 800; color: #fbbf24;
+    }
+    .trim-card input[type="range"] { width: 100%; accent-color: #00f0ff; }
+    .trim-hint { font-size: 0.69rem; color: #e2e8f0; }
+
+    .wm-toggle-label {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: rgba(6, 9, 15, 0.85); border: 1px solid var(--border-subtle);
+      padding: 9px 12px; border-radius: 11px; font-size: 0.74rem; font-weight: 700;
+    }
+    .wm-toggle-label input { accent-color: #00f0ff; width: 16px; height: 16px; }
+
     .status-banner-box {
       padding: 10px 14px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; text-align: center;
       background: rgba(255, 255, 255, 0.04); border: 1.5px solid rgba(148, 163, 184, 0.35); color: #e2e8f0;
@@ -251,7 +273,7 @@
 
     <div class="video-empty-state" id="videoEmptyState">
       <h3 id="emptyTitle">Belum Ada Video Dipilih</h3>
-      <p id="emptyDesc">Ketuk <strong>Pilih Video dari Galeri HP</strong> untuk meningkatkannya bertahap hingga <strong>4K UHD</strong> (maksimal <strong>1 menit</strong>).</p>
+      <p id="emptyDesc">Ketuk <strong>Pilih Video dari Galeri HP</strong> untuk meningkatkannya bertahap hingga <strong>4K UHD</strong> (dengan pemotong otomatis jika durasi &gt; 1 menit).</p>
     </div>
 
     <div class="studio-stage-card" id="studioStageCard">
@@ -284,6 +306,21 @@
       </div>
 
       <div class="stage-controls">
+        <!-- Trim Slider Otomatis jika durasi > 60 detik -->
+        <div class="trim-card hidden" id="trimCard">
+          <div class="trim-header">
+            <span>Potong Durasi 60 Detik (Trim)</span>
+            <span id="trimRangeLabel">00:00 – 01:00</span>
+          </div>
+          <input type="range" id="trimStartSlider" min="0" max="60" value="0" step="1" />
+          <span class="trim-hint">Video berdurasi lebih dari 1 menit. Geser titik awal 60 detik terbaik yang ingin di-HD-kan.</span>
+        </div>
+
+        <label class="wm-toggle-label">
+          <span>Tambahkan Watermark Studio di Video</span>
+          <input type="checkbox" id="watermarkToggle" />
+        </label>
+
         <div class="status-banner-box" id="stageStatusBox">
           <span id="stageStatusText">Mendeteksi resolusi video asli...</span>
         </div>
@@ -325,6 +362,10 @@
   <canvas id="videoCanvas"></canvas>
 
   <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
     let maxVideoLimit = 5;
     let activeUsername = localStorage.getItem('uhd_account_user') || '';
     let remainingVideoLimit = 5;
@@ -337,11 +378,12 @@
       announcement: '',
       enablePotret: true,
       enableHdPhoto: true,
-      enableHdVideo: true
+      enableHdVideo: true,
+      defaultWatermark: 'Ultra-HD by kenzz'
     };
 
     const RING_CIRCUMFERENCE = 2 * Math.PI * 48;
-    const MAX_VIDEO_SECONDS = 60.5;
+    const MAX_CLIP_SECONDS = 60;
     const RES_PRESETS = {
       '720p': { key: '720p', rank: 720, label: '720p', tag: 'HD', fps: 30, targetLong: 1280, targetShort: 720, sharpBoost: 0.45, bitrate: 6000000 },
       '1080p': { key: '1080p', rank: 1080, label: '1080p', tag: 'FHD', fps: 60, targetLong: 1920, targetShort: 1080, sharpBoost: 0.65, bitrate: 10500000 },
@@ -377,6 +419,11 @@
     const stageStatusText = document.getElementById('stageStatusText');
     const stepLadderHint = document.getElementById('stepLadderHint');
 
+    const trimCard = document.getElementById('trimCard');
+    const trimRangeLabel = document.getElementById('trimRangeLabel');
+    const trimStartSlider = document.getElementById('trimStartSlider');
+    const watermarkToggle = document.getElementById('watermarkToggle');
+
     const videoPlayStopBtn = document.getElementById('videoPlayStopBtn');
     const playStopIcon = document.getElementById('playStopIcon');
     const playStopLabel = document.getElementById('playStopLabel');
@@ -400,6 +447,22 @@
 
     let isProcessing = false;
     let currentVideo = null;
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    trimStartSlider.addEventListener('input', () => {
+      if (!currentVideo) return;
+      const start = Number(trimStartSlider.value) || 0;
+      const end = Math.min(currentVideo.origDurationSec, start + MAX_CLIP_SECONDS);
+      currentVideo.trimStartSec = start;
+      trimRangeLabel.textContent = `${formatMMSS(start)} – ${formatMMSS(end)}`;
+      try { stageVideoPlayer.currentTime = start; } catch (e) {}
+    });
 
     function applyOwnerGlobalControls() {
       if (globalConfig.siteOpen === false) {
@@ -465,7 +528,7 @@
         uploadVideoBtn.disabled = true;
         uploadVideoBtnLabel.textContent = 'Limit Hari Ini Habis (Reset 00:00)';
         emptyTitle.textContent = `Limit Harian Sudah Habis (0/${maxVideoLimit})`;
-        emptyDesc.textContent = `Akun @${activeUsername} telah memakai seluruh jatah ${maxVideoLimit}× HD Video hari ini. Kuota akan otomatis kembali menjadi ${maxVideoLimit} pada pukul 00:00.`;
+        emptyDesc.textContent = `Akun @${activeUsername} telah memakai seluruh jatah HD Video hari ini. Kuota akan otomatis kembali pada pukul 00:00.`;
       } else {
         headerLimitPill.classList.remove('exhausted');
         accountLimitBanner.classList.remove('exhausted');
@@ -473,7 +536,7 @@
         uploadVideoBtn.disabled = false;
         uploadVideoBtnLabel.textContent = 'Pilih Video dari Galeri HP';
         emptyTitle.textContent = 'Belum Ada Video Dipilih';
-        emptyDesc.innerHTML = `Ketuk <strong>Pilih Video dari Galeri HP</strong> untuk meningkatkannya bertahap hingga <strong>4K UHD</strong> (maksimal <strong>1 menit</strong>). Kuota harian akun: <strong>${maxVideoLimit}× per hari</strong> (reset otomatis pukul 00:00).`;
+        emptyDesc.innerHTML = `Ketuk <strong>Pilih Video dari Galeri HP</strong> untuk meningkatkannya bertahap hingga <strong>4K UHD</strong>. Kuota harian akun: <strong>${maxVideoLimit}× per hari</strong> (reset otomatis pukul 00:00).`;
       }
     }
 
@@ -529,7 +592,7 @@
     videoReplayBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       if (!stageVideoPlayer.src) return;
-      try { stageVideoPlayer.currentTime = 0; } catch (err) {}
+      try { stageVideoPlayer.currentTime = currentVideo && !currentVideo.isHD ? (currentVideo.trimStartSec || 0) : 0; } catch (err) {}
       stageVideoPlayer.play().catch(() => {});
       syncPlayStopButtonUI();
     });
@@ -621,7 +684,8 @@
         name: file.name, originalUrl, enhancedUrl: null, isHD: false,
         origWidth: 0, origHeight: 0, origInfo: null,
         outWidth: 0, outHeight: 0, outInfo: null,
-        resLabel: '', origExt, outExt: origExt, origDurationSec: 0,
+        resLabel: '', origExt, outExt: origExt,
+        origDurationSec: 0, trimStartSec: 0,
         statusText: 'Mendeteksi resolusi video asli...'
       };
 
@@ -637,7 +701,21 @@
       if (!currentVideo) return;
 
       const rawDur = stageVideoPlayer.duration;
-      if (!currentVideo.isHD && Number.isFinite(rawDur) && rawDur > 0) currentVideo.origDurationSec = rawDur;
+      if (!currentVideo.isHD && Number.isFinite(rawDur) && rawDur > 0) {
+        currentVideo.origDurationSec = rawDur;
+        if (rawDur > MAX_CLIP_SECONDS + 0.5) {
+          trimCard.classList.remove('hidden');
+          const maxStart = Math.max(1, Math.floor(rawDur - MAX_CLIP_SECONDS));
+          trimStartSlider.max = maxStart;
+          trimStartSlider.value = 0;
+          currentVideo.trimStartSec = 0;
+          trimRangeLabel.textContent = `00:00 – 01:00 (Total ${formatMMSS(rawDur)})`;
+        } else {
+          trimCard.classList.add('hidden');
+        }
+      } else {
+        trimCard.classList.add('hidden');
+      }
 
       if (!currentVideo.isHD && vw > 0 && vh > 0) {
         currentVideo.origWidth = vw;
@@ -648,9 +726,7 @@
         videoMetaBadge.classList.remove('hd');
 
         const nextKey = getNextAllowedStepKey(currentVideo.origInfo.rank);
-        if (currentVideo.origDurationSec > MAX_VIDEO_SECONDS) {
-          currentVideo.statusText = `Video melebihi batas maksimal 1 menit (${Math.ceil(currentVideo.origDurationSec)} dtk).`;
-        } else if (!nextKey) {
+        if (!nextKey) {
           currentVideo.statusText = `Video asli sudah ${currentVideo.origInfo.fullName} (${vw}×${vh}) — resolusi maksimal.`;
         } else {
           const nextPreset = RES_PRESETS[nextKey];
@@ -698,6 +774,7 @@
         videoTopBar.classList.remove('hidden');
         videoEmptyState.style.display = 'flex';
         studioStageCard.classList.remove('show');
+        trimCard.classList.add('hidden');
         videoStagePreview.style.aspectRatio = '1 / 1';
         stageVideoPlayer.pause();
         stageVideoPlayer.removeAttribute('src');
@@ -784,6 +861,21 @@
       ctx.putImageData(imgData, 0, 0);
     }
 
+    function drawVideoWatermark(ctx, w, h) {
+      if (!watermarkToggle.checked) return;
+      const baseText = globalConfig.defaultWatermark || 'Ultra-HD by kenzz';
+      const label = activeUsername ? `${baseText} • @${activeUsername}` : baseText;
+      const fontSize = Math.max(14, Math.round(w * 0.022));
+      ctx.save();
+      ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+      ctx.shadowBlur = 5;
+      ctx.textAlign = 'right';
+      ctx.fillText(label, w - Math.round(w * 0.03), h - Math.round(h * 0.025));
+      ctx.restore();
+    }
+
     function computeTargetDimensions(srcW, srcH, targetLong, targetShort) {
       const isLandscape = srcW >= srcH;
       const aspect = srcW / srcH;
@@ -800,7 +892,7 @@
       return { outW: Math.max(2, Math.round(outW / 2) * 2), outH: Math.max(2, Math.round(outH / 2) * 2) };
     }
 
-    function attemptVideoEncode(sourceUrl, targetLong, targetShort, fps, bitrate, sharpBoost, params, withAudio, origDurationSec) {
+    function attemptVideoEncode(sourceUrl, targetLong, targetShort, fps, bitrate, sharpBoost, params, withAudio, startSec, clipDurSec) {
       return new Promise((resolve, reject) => {
         hiddenSourceVideo.pause();
         hiddenSourceVideo.removeAttribute('src');
@@ -822,8 +914,11 @@
         hiddenSourceVideo.onerror = () => failOnce(new Error('Gagal dekode'));
         hiddenSourceVideo.onloadedmetadata = () => {
           const metaDur = hiddenSourceVideo.duration;
-          const effectiveDur = (Number.isFinite(metaDur) && metaDur > 0) ? metaDur : (origDurationSec || 10);
-          if (Number.isFinite(origDurationSec) && origDurationSec > MAX_VIDEO_SECONDS) return failOnce(new Error('DURATION_OVER_1_MIN'));
+          const totalDur = (Number.isFinite(metaDur) && metaDur > 0) ? metaDur : (clipDurSec || 10);
+          const effectiveStart = Math.max(0, Math.min(totalDur - 0.5, startSec || 0));
+          const maxPossibleDur = Math.max(0.25, totalDur - effectiveStart);
+          const duration = Math.min(MAX_CLIP_SECONDS, maxPossibleDur);
+          const endTimeTarget = effectiveStart + duration;
 
           const srcW = hiddenSourceVideo.videoWidth || 854;
           const srcH = hiddenSourceVideo.videoHeight || 480;
@@ -863,8 +958,16 @@
             resolve({ url, outExt, width: outW, height: outH, fps });
           };
 
-          const duration = Math.max(0.25, Math.min(60, effectiveDur));
           safetyTimer = setTimeout(() => { try { if (recorder.state !== 'inactive') recorder.stop(); } catch (e) {} }, Math.round(duration * 1000 + 25000));
+
+          let stoppingClip = false;
+          function finishClipRecording() {
+            if (stoppingClip) return;
+            stoppingClip = true;
+            hiddenSourceVideo.pause();
+            paintCurrentFrame();
+            setTimeout(() => { try { if (recorder.state !== 'inactive') recorder.stop(); } catch (e) {} }, 220);
+          }
 
           function paintCurrentFrame() {
             vCtx.save();
@@ -874,23 +977,26 @@
             vCtx.drawImage(hiddenSourceVideo, 0, 0, outW, outH);
             vCtx.restore();
             sharpenFrameCrisp(vCtx, outW, outH, sharpBoost);
-            setVideoProgress(14 + Math.min(0.99, hiddenSourceVideo.currentTime / duration) * 70);
+            drawVideoWatermark(vCtx, outW, outH);
+            const elapsed = Math.max(0, hiddenSourceVideo.currentTime - effectiveStart);
+            setVideoProgress(14 + Math.min(0.99, elapsed / duration) * 70);
           }
 
           function onVideoFrame() {
-            if (settled || hiddenSourceVideo.paused || hiddenSourceVideo.ended) return;
+            if (settled || stoppingClip || hiddenSourceVideo.paused || hiddenSourceVideo.ended) return;
+            if (hiddenSourceVideo.currentTime >= endTimeTarget) {
+              finishClipRecording();
+              return;
+            }
             paintCurrentFrame();
             if (hiddenSourceVideo.requestVideoFrameCallback) hiddenSourceVideo.requestVideoFrameCallback(onVideoFrame);
             else requestAnimationFrame(onVideoFrame);
           }
 
-          hiddenSourceVideo.onended = () => {
-            paintCurrentFrame();
-            setTimeout(() => { try { if (recorder.state !== 'inactive') recorder.stop(); } catch (e) {} }, 220);
-          };
+          hiddenSourceVideo.onended = finishClipRecording;
 
           recorder.start(300);
-          hiddenSourceVideo.currentTime = 0;
+          hiddenSourceVideo.currentTime = effectiveStart;
           hiddenSourceVideo.play().then(() => {
             if (hiddenSourceVideo.requestVideoFrameCallback) hiddenSourceVideo.requestVideoFrameCallback(onVideoFrame);
             else requestAnimationFrame(onVideoFrame);
@@ -907,13 +1013,6 @@
         return;
       }
 
-      const origDur = Number(currentVideo.origDurationSec) || 0;
-      if (Number.isFinite(origDur) && origDur > MAX_VIDEO_SECONDS) {
-        currentVideo.statusText = `Video melebihi batas maksimal 1 menit (${Math.ceil(origDur)} dtk).`;
-        renderVideoPage();
-        return;
-      }
-
       const nextAllowedKey = getNextAllowedStepKey(getCurrentVideoRank());
       if (!nextAllowedKey) return;
 
@@ -921,6 +1020,7 @@
       const currentInfo = currentVideo.outInfo || currentVideo.origInfo;
       const fromShort = currentInfo ? currentInfo.shortName : 'Asli';
       const inputVideoUrl = currentVideo.enhancedUrl || currentVideo.originalUrl;
+      const startSec = currentVideo.isHD ? 0 : (currentVideo.trimStartSec || 0);
 
       isProcessing = true;
       runHdVideoBtn.disabled = true;
@@ -943,7 +1043,7 @@
       } catch (e) {}
 
       try {
-        const result = await attemptVideoEncode(inputVideoUrl, preset.targetLong, preset.targetShort, preset.fps, preset.bitrate, preset.sharpBoost, params, true, origDur);
+        const result = await attemptVideoEncode(inputVideoUrl, preset.targetLong, preset.targetShort, preset.fps, preset.bitrate, preset.sharpBoost, params, true, startSec, currentVideo.origDurationSec);
         await animateProgressSmoothly(84, 100, 1200);
 
         await consumeAccountVideoLimit();
@@ -962,11 +1062,9 @@
 
         currentVideo.statusText = remainingVideoLimit > 0
           ? `Berhasil: ${origLabel} → ${actualOut.fullName}. Sisa limit hari ini: ${remainingVideoLimit}/${maxVideoLimit}.`
-          : `Berhasil: ${origLabel} → ${actualOut.fullName}. Limit hari ini habis (0/${maxVideoLimit}), kembali menjadi ${maxVideoLimit} pukul 00:00.`;
+          : `Berhasil: ${origLabel} → ${actualOut.fullName}. Limit hari ini habis (0/${maxVideoLimit}), reset pukul 00:00.`;
       } catch (err) {
-        currentVideo.statusText = err.message === 'DURATION_OVER_1_MIN'
-          ? 'Durasi video melebihi 1 menit.'
-          : 'Gagal memproses video atau limit hari ini sudah habis.';
+        currentVideo.statusText = 'Gagal memproses video atau limit hari ini sudah habis.';
       }
 
       hdLoadingOverlay.classList.remove('show');
