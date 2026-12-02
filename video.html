@@ -219,7 +219,7 @@
 
     <div class="video-empty-state" id="videoEmptyState">
       <h3 id="emptyTitle">Belum Ada Video Dipilih</h3>
-      <p id="emptyDesc">Ketuk <strong>Pilih Video dari Galeri HP</strong> untuk meningkatkannya bertahap hingga <strong>4K UHD</strong> (maksimal <strong>1 menit</strong>). Kuota terikat pada akun Anda (maksimal 2× per akun).</p>
+      <p id="emptyDesc">Ketuk <strong>Pilih Video dari Galeri HP</strong> untuk meningkatkannya bertahap hingga <strong>4K UHD</strong> (maksimal <strong>1 menit</strong>). Kuota harian akun: <strong>5× per hari</strong> (reset otomatis pukul 00:00).</p>
     </div>
 
     <div class="studio-stage-card" id="studioStageCard">
@@ -293,9 +293,9 @@
   <canvas id="videoCanvas"></canvas>
 
   <script>
-    const MAX_VIDEO_LIMIT = 2;
+    const MAX_VIDEO_LIMIT = 5;
     let activeUsername = localStorage.getItem('uhd_account_user') || '';
-    let remainingVideoLimit = 0;
+    let remainingVideoLimit = 5;
     let globalConfig = {
       apiKey: 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno',
       model: 'blenger/deepseek-v4.1-flash'
@@ -384,15 +384,15 @@
       if (remainingVideoLimit <= 0) {
         headerLimitPill.classList.add('exhausted');
         accountLimitBanner.classList.add('exhausted');
-        accountLimitMsg.textContent = `Akun @${activeUsername} sudah habis limit HD Video (0/2) dan tidak dapat memakai fitur ini lagi.`;
+        accountLimitMsg.textContent = `Limit harian HD Video akun @${activeUsername} habis (0/5). Kembali menjadi 5 pada pukul 00:00.`;
         uploadVideoBtn.disabled = true;
-        uploadVideoBtnLabel.textContent = 'Limit Akun Habis (0/2)';
-        emptyTitle.textContent = 'Limit Akun Sudah Habis';
-        emptyDesc.textContent = `Akun @${activeUsername} telah memakai seluruh jatah 2× HD Video sehingga tidak bisa menggunakan HD Video lagi.`;
+        uploadVideoBtnLabel.textContent = 'Limit Hari Ini Habis (Reset 00:00)';
+        emptyTitle.textContent = 'Limit Harian Sudah Habis (0/5)';
+        emptyDesc.textContent = `Akun @${activeUsername} telah memakai seluruh jatah 5× HD Video hari ini. Kuota akan otomatis kembali menjadi 5 pada pukul 00:00.`;
       } else {
         headerLimitPill.classList.remove('exhausted');
         accountLimitBanner.classList.remove('exhausted');
-        accountLimitMsg.textContent = `Sisa limit HD Video akun @${activeUsername}: ${remainingVideoLimit} dari ${MAX_VIDEO_LIMIT}`;
+        accountLimitMsg.textContent = `Sisa limit HD Video hari ini (@${activeUsername}): ${remainingVideoLimit}/${MAX_VIDEO_LIMIT} (reset 00:00)`;
         uploadVideoBtn.disabled = false;
         uploadVideoBtnLabel.textContent = 'Pilih Video dari Galeri HP';
       }
@@ -592,7 +592,7 @@
     function updateActionButtonLabel() {
       if (remainingVideoLimit <= 0) {
         runHdVideoBtn.disabled = true;
-        runHdVideoBtnLabel.textContent = 'Limit Akun Sudah Habis (0/2)';
+        runHdVideoBtnLabel.textContent = 'Limit Hari Ini Habis (0/5 • Reset 00:00)';
         return;
       }
 
@@ -822,7 +822,7 @@
     runHdVideoBtn.addEventListener('click', async () => {
       if (!currentVideo || isProcessing) return;
       if (remainingVideoLimit <= 0) {
-        currentVideo.statusText = `Akun @${activeUsername} sudah habis limit HD Video (0/2).`;
+        currentVideo.statusText = `Limit harian HD Video akun @${activeUsername} habis (0/5). Reset pukul 00:00.`;
         renderVideoPage();
         return;
       }
@@ -881,12 +881,12 @@
         currentVideo.resLabel = actualOut.fullName;
 
         currentVideo.statusText = remainingVideoLimit > 0
-          ? `Berhasil: ${origLabel} → ${actualOut.fullName}. Sisa limit akun: ${remainingVideoLimit}× lagi.`
-          : `Berhasil: ${origLabel} → ${actualOut.fullName}. Limit HD Video akun @${activeUsername} sudah habis (0/2)!`;
+          ? `Berhasil: ${origLabel} → ${actualOut.fullName}. Sisa limit hari ini: ${remainingVideoLimit}/5.`
+          : `Berhasil: ${origLabel} → ${actualOut.fullName}. Limit hari ini habis (0/5), kembali menjadi 5 pukul 00:00.`;
       } catch (err) {
         currentVideo.statusText = err.message === 'DURATION_OVER_1_MIN'
           ? 'Durasi video melebihi 1 menit.'
-          : 'Gagal memproses video atau limit akun sudah habis.';
+          : 'Gagal memproses video atau limit hari ini sudah habis.';
       }
 
       hdLoadingOverlay.classList.remove('show');
