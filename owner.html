@@ -13,7 +13,6 @@
       --platinum: #f8fafc;
       --muted: #94a3b8;
       --border-subtle: rgba(255, 255, 255, 0.11);
-      --border-glow: rgba(0, 240, 255, 0.45);
     }
 
     * {
@@ -87,10 +86,6 @@
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
     }
 
-    .card.hidden {
-      display: none;
-    }
-
     .card h2 {
       font-size: 0.95rem;
       font-weight: 800;
@@ -145,11 +140,6 @@
       font-size: 0.84rem;
       font-weight: 900;
       cursor: pointer;
-      transition: transform 0.12s ease;
-    }
-
-    .primary-btn:active {
-      transform: scale(0.98);
     }
 
     .sec-btn {
@@ -165,15 +155,14 @@
       text-align: center;
     }
 
-    .sec-btn.danger {
-      color: #fca5a5;
-      border-color: rgba(248, 113, 113, 0.3);
-      background: rgba(248, 113, 113, 0.08);
+    .sec-btn.warn {
+      border-color: rgba(0, 240, 255, 0.35);
+      color: var(--cyan);
     }
 
     .status-box {
       font-size: 0.76rem;
-      line-height: 1.45;
+      line-height: 1.5;
       padding: 10px 12px;
       border-radius: 10px;
       background: rgba(255, 255, 255, 0.04);
@@ -196,22 +185,9 @@
       <span class="owner-badge">OWNER CONTROL</span>
     </header>
 
-    <!-- Gerbang Kunci Owner -->
-    <section class="card" id="lockCard">
-      <h2>Akses Terbatas Owner</h2>
-      <p class="desc">Masukkan PIN Owner untuk mengelola API Key dan Model AI di seluruh halaman aplikasi.</p>
-      <div class="input-group">
-        <label>PIN Owner (Default: kenzz2026)</label>
-        <input type="password" id="ownerPinInput" placeholder="Masukkan PIN..." />
-      </div>
-      <button class="primary-btn" id="unlockBtn" type="button">Buka Panel Owner</button>
-      <div class="status-box" id="lockStatus">Status: Terkunci</div>
-    </section>
-
-    <!-- Panel Konfigurasi API (Hanya Muncul Setelah Unlock) -->
-    <section class="card hidden" id="ownerPanel">
-      <h2>Pengaturan API Global</h2>
-      <p class="desc">Konfigurasi di bawah ini tersimpan otomatis dan langsung diterapkan ke halaman <strong>Potret</strong>, <strong>HD Foto</strong>, dan <strong>HD Video</strong> tanpa menampilkan tombol API ke pengguna.</p>
+    <section class="card">
+      <h2>Pengaturan API & PIN Halaman Utama</h2>
+      <p class="desc">Atur API Key, Model AI, dan PIN masuk untuk halaman utama (<strong>index.html</strong>).</p>
 
       <div class="input-group">
         <label>API Key Hemat Token</label>
@@ -231,8 +207,8 @@
       </div>
 
       <div class="input-group">
-        <label>Ganti PIN Owner (Opsional)</label>
-        <input type="text" id="newPinInput" placeholder="Kosongkan jika tidak ingin mengubah PIN" />
+        <label>PIN Halaman Utama (index.html)</label>
+        <input type="text" id="mainPinField" placeholder="Default: kenzz2026" />
       </div>
 
       <div class="btn-row">
@@ -240,40 +216,95 @@
         <button class="sec-btn" id="testApiBtn" type="button">Tes Koneksi API</button>
       </div>
 
-      <div class="status-box" id="ownerStatus">Siap mengelola konfigurasi API.</div>
+      <div class="status-box" id="ownerStatus">Siap mengelola konfigurasi.</div>
+    </section>
+
+    <section class="card">
+      <h2>Kontrol Limit Perangkat Ini</h2>
+      <p class="desc">Setiap perangkat dibatasi <strong>3× HD Foto</strong> dan <strong>2× HD Video</strong>. Gunakan tombol di bawah jika ingin mereset kuota pada perangkat ini.</p>
+      <div class="status-box" id="deviceQuotaStatus">Memuat data perangkat...</div>
+      <button class="sec-btn warn" id="resetDeviceLimitBtn" type="button">Reset Limit Perangkat Ini (3 Foto & 2 Video)</button>
 
       <div class="nav-links">
         <a class="sec-btn" href="index.html">Buka Potret</a>
         <a class="sec-btn" href="hd.html">Buka HD Foto</a>
         <a class="sec-btn" href="video.html">Buka HD Video</a>
       </div>
-
-      <button class="sec-btn danger" id="lockAgainBtn" type="button">Kunci Kembali Panel</button>
     </section>
   </div>
 
   <script>
-    const DEFAULT_OWNER_PIN = 'kenzz2026';
+    const DEFAULT_MAIN_PIN = 'kenzz2026';
     const DEFAULT_API_KEY = 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno';
     const DEFAULT_MODEL = 'blenger/deepseek-v4.1-flash';
 
-    const lockCard = document.getElementById('lockCard');
-    const ownerPanel = document.getElementById('ownerPanel');
-    const ownerPinInput = document.getElementById('ownerPinInput');
-    const unlockBtn = document.getElementById('unlockBtn');
-    const lockStatus = document.getElementById('lockStatus');
-
     const apiKeyInput = document.getElementById('apiKeyInput');
     const modelInput = document.getElementById('modelInput');
-    const newPinInput = document.getElementById('newPinInput');
+    const mainPinField = document.getElementById('mainPinField');
     const saveConfigBtn = document.getElementById('saveConfigBtn');
     const testApiBtn = document.getElementById('testApiBtn');
-    const lockAgainBtn = document.getElementById('lockAgainBtn');
     const ownerStatus = document.getElementById('ownerStatus');
+    const deviceQuotaStatus = document.getElementById('deviceQuotaStatus');
+    const resetDeviceLimitBtn = document.getElementById('resetDeviceLimitBtn');
 
-    function getSavedPin() {
-      return localStorage.getItem('ht_owner_pin') || DEFAULT_OWNER_PIN;
+    function getDeviceFingerprint() {
+      const existing = localStorage.getItem('uhd_device_fp');
+      if (existing) return existing;
+
+      let canvasSig = '';
+      try {
+        const c = document.createElement('canvas');
+        const g = c.getContext('2d');
+        g.textBaseline = 'top';
+        g.font = '14px Arial';
+        g.fillText('UltraHD-Device-ID', 2, 2);
+        canvasSig = c.toDataURL().slice(-32);
+      } catch (e) {}
+
+      const raw = [
+        navigator.userAgent,
+        navigator.language,
+        screen.width + 'x' + screen.height,
+        window.devicePixelRatio || 1,
+        navigator.hardwareConcurrency || 0,
+        navigator.deviceMemory || 0,
+        Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+        canvasSig
+      ].join('|');
+
+      let hash = 2166136261;
+      for (let i = 0; i < raw.length; i++) {
+        hash ^= raw.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      const fp = 'DEV-' + (hash >>> 0).toString(16).toUpperCase().padStart(8, '0');
+      localStorage.setItem('uhd_device_fp', fp);
+      return fp;
     }
+
+    function writeCookie(name, val) {
+      document.cookie = `${name}=${encodeURIComponent(val)}; max-age=315360000; path=/; SameSite=Lax`;
+    }
+
+    function refreshQuotaDisplay() {
+      const fp = getDeviceFingerprint();
+      const usedPhoto = parseInt(localStorage.getItem(`uhd_used_photo_${fp}`) || '0', 10) || 0;
+      const usedVideo = parseInt(localStorage.getItem(`uhd_used_video_${fp}`) || '0', 10) || 0;
+      const remPhoto = Math.max(0, 3 - usedPhoto);
+      const remVideo = Math.max(0, 2 - usedVideo);
+      deviceQuotaStatus.innerHTML = `ID Perangkat: <strong>${fp}</strong><br/>Sisa HD Foto: <strong>${remPhoto}/3</strong> • Sisa HD Video: <strong>${remVideo}/2</strong>`;
+    }
+
+    resetDeviceLimitBtn.addEventListener('click', () => {
+      const fp = getDeviceFingerprint();
+      localStorage.setItem(`uhd_used_photo_${fp}`, '0');
+      localStorage.setItem(`uhd_used_video_${fp}`, '0');
+      writeCookie(`uhd_used_photo_${fp}`, '0');
+      writeCookie(`uhd_used_video_${fp}`, '0');
+      refreshQuotaDisplay();
+      ownerStatus.style.color = '#34d399';
+      ownerStatus.textContent = `Limit perangkat ${fp} berhasil direset ke 3/3 (HD Foto) dan 2/2 (HD Video).`;
+    });
 
     function normalizeApiKey(raw) {
       let k = (raw || DEFAULT_API_KEY).trim();
@@ -284,44 +315,25 @@
     function loadOwnerFields() {
       apiKeyInput.value = normalizeApiKey(localStorage.getItem('ht_vercel_key') || DEFAULT_API_KEY);
       modelInput.value = localStorage.getItem('ht_vercel_model') || DEFAULT_MODEL;
+      mainPinField.value = localStorage.getItem('ht_main_pin') || DEFAULT_MAIN_PIN;
+      refreshQuotaDisplay();
     }
-
-    function unlockOwner() {
-      const entered = ownerPinInput.value.trim();
-      if (entered !== getSavedPin()) {
-        lockStatus.style.color = '#f87171';
-        lockStatus.textContent = 'PIN salah. Akses ditolak.';
-        return;
-      }
-      sessionStorage.setItem('ht_owner_unlocked', '1');
-      ownerPinInput.value = '';
-      lockCard.classList.add('hidden');
-      ownerPanel.classList.remove('hidden');
-      loadOwnerFields();
-    }
-
-    unlockBtn.addEventListener('click', unlockOwner);
-    ownerPinInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') unlockOwner();
-    });
 
     saveConfigBtn.addEventListener('click', () => {
       const cleanKey = normalizeApiKey(apiKeyInput.value);
       const cleanModel = modelInput.value.trim() || DEFAULT_MODEL;
-      const updatedPin = newPinInput.value.trim();
+      const cleanPin = mainPinField.value.trim() || DEFAULT_MAIN_PIN;
 
       apiKeyInput.value = cleanKey;
       modelInput.value = cleanModel;
+      mainPinField.value = cleanPin;
+
       localStorage.setItem('ht_vercel_key', cleanKey);
       localStorage.setItem('ht_vercel_model', cleanModel);
-
-      if (updatedPin.length >= 4) {
-        localStorage.setItem('ht_owner_pin', updatedPin);
-        newPinInput.value = '';
-      }
+      localStorage.setItem('ht_main_pin', cleanPin);
 
       ownerStatus.style.color = '#34d399';
-      ownerStatus.textContent = 'Tersimpan! Semua halaman (Potret, HD Foto, HD Video) otomatis memakai pengaturan ini.';
+      ownerStatus.textContent = `Tersimpan! PIN halaman utama aktif: "${cleanPin}".`;
     });
 
     testApiBtn.addEventListener('click', async () => {
@@ -357,21 +369,7 @@
       }
     });
 
-    lockAgainBtn.addEventListener('click', () => {
-      sessionStorage.removeItem('ht_owner_unlocked');
-      ownerPanel.classList.add('hidden');
-      lockCard.classList.remove('hidden');
-      lockStatus.style.color = '#cbd5e1';
-      lockStatus.textContent = 'Status: Terkunci';
-    });
-
-    window.addEventListener('DOMContentLoaded', () => {
-      if (sessionStorage.getItem('ht_owner_unlocked') === '1') {
-        lockCard.classList.add('hidden');
-        ownerPanel.classList.remove('hidden');
-        loadOwnerFields();
-      }
-    });
+    window.addEventListener('DOMContentLoaded', loadOwnerFields);
   </script>
 </body>
 </html>
