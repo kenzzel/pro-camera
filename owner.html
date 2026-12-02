@@ -29,7 +29,7 @@
       display: flex; flex-direction: column; align-items: center; padding: 18px 14px 36px;
     }
 
-    .container { width: 100%; max-width: 540px; display: flex; flex-direction: column; gap: 14px; }
+    .container { width: 100%; max-width: 580px; display: flex; flex-direction: column; gap: 14px; }
     header {
       display: flex; justify-content: space-between; align-items: center;
       padding: 12px 16px; background: var(--glass-panel);
@@ -50,8 +50,16 @@
       background: var(--glass-panel); border: 1.5px solid var(--border-subtle);
       border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 14px;
     }
+    .card-header-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
     .card h2 { font-size: 0.95rem; font-weight: 800; color: #ffffff; }
     .card p.desc { font-size: 0.76rem; color: var(--muted); line-height: 1.45; }
+
+    .count-pill {
+      font-size: 0.68rem; font-weight: 800; color: #020617;
+      background: var(--cyan); padding: 3px 9px; border-radius: 999px;
+    }
 
     .input-group { display: flex; flex-direction: column; gap: 6px; }
     .input-group label { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
@@ -72,13 +80,38 @@
       color: var(--platinum); padding: 11px 14px; border-radius: 12px;
       font-size: 0.8rem; font-weight: 700; cursor: pointer; text-decoration: none; text-align: center;
     }
-    .sec-btn.warn { border-color: rgba(0, 240, 255, 0.35); color: var(--cyan); }
 
     .status-box {
       font-size: 0.76rem; line-height: 1.5; padding: 10px 12px; border-radius: 10px;
       background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1);
       color: #cbd5e1; word-break: break-word;
     }
+
+    .accounts-list {
+      display: flex; flex-direction: column; gap: 9px;
+      max-height: 360px; overflow-y: auto;
+    }
+    .account-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 13px; border-radius: 12px;
+      background: rgba(6, 9, 15, 0.85); border: 1px solid var(--border-subtle);
+    }
+    .account-meta { display: flex; flex-direction: column; gap: 3px; }
+    .account-name { font-size: 0.85rem; font-weight: 800; color: #ffffff; }
+    .account-quota { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+    .account-quota span.ok { color: var(--cyan); }
+    .account-quota span.empty { color: #f87171; }
+    .account-date { font-size: 0.65rem; color: #64748b; }
+
+    .account-actions { display: flex; gap: 6px; }
+    .mini-btn {
+      padding: 6px 10px; border-radius: 8px; font-size: 0.7rem; font-weight: 800; cursor: pointer;
+      border: 1px solid rgba(0, 240, 255, 0.35); background: rgba(0, 240, 255, 0.1); color: var(--cyan);
+    }
+    .mini-btn.del {
+      border-color: rgba(248, 113, 113, 0.35); background: rgba(248, 113, 113, 0.1); color: #fca5a5;
+    }
+
     .nav-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   </style>
 </head>
@@ -124,20 +157,17 @@
     </section>
 
     <section class="card">
-      <h2>Kelola Limit Akun Pengguna</h2>
-      <p class="desc">Masukkan username akun untuk mengecek sisa kuota (3× HD Foto & 2× HD Video) atau mereset ulang kuotanya.</p>
-
-      <div class="input-group">
-        <label>Username Akun</label>
-        <input type="text" id="targetAccountInput" placeholder="Masukkan username akun..." />
+      <div class="card-header-row">
+        <h2>Daftar Akun Terdaftar</h2>
+        <span class="count-pill" id="totalAccountsBadge">0 Akun</span>
       </div>
+      <p class="desc">Kuota 5× Foto & 5× Video per akun otomatis reset setiap pukul 00:00 WIB.</p>
 
-      <div class="btn-row">
-        <button class="sec-btn" id="checkAccountBtn" type="button">Cek Kuota Akun</button>
-        <button class="sec-btn warn" id="resetAccountLimitBtn" type="button">Reset Kuota (3 Foto & 2 Video)</button>
+      <button class="sec-btn" id="refreshAccountsBtn" type="button">Refresh Daftar Akun</button>
+
+      <div class="accounts-list" id="accountsListContainer">
+        <div class="status-box">Memuat daftar akun dari Redis...</div>
       </div>
-
-      <div class="status-box" id="accountQuotaStatus">Masukkan username untuk melihat status limit akun.</div>
 
       <div class="nav-links">
         <a class="sec-btn" href="index.html">Buka Potret</a>
@@ -155,10 +185,9 @@
     const testApiBtn = document.getElementById('testApiBtn');
     const ownerStatus = document.getElementById('ownerStatus');
 
-    const targetAccountInput = document.getElementById('targetAccountInput');
-    const checkAccountBtn = document.getElementById('checkAccountBtn');
-    const resetAccountLimitBtn = document.getElementById('resetAccountLimitBtn');
-    const accountQuotaStatus = document.getElementById('accountQuotaStatus');
+    const totalAccountsBadge = document.getElementById('totalAccountsBadge');
+    const refreshAccountsBtn = document.getElementById('refreshAccountsBtn');
+    const accountsListContainer = document.getElementById('accountsListContainer');
 
     function normalizeApiKey(raw) {
       let k = (raw || '').trim();
@@ -166,10 +195,88 @@
       return k;
     }
 
-    async function loadConfigFromServer() {
-      const savedUser = localStorage.getItem('uhd_account_user');
-      if (savedUser) targetAccountInput.value = savedUser;
+    function formatJoinDate(isoStr) {
+      if (!isoStr) return 'Terdaftar';
+      try {
+        const d = new Date(isoStr);
+        return 'Daftar: ' + d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      } catch (e) {
+        return 'Terdaftar';
+      }
+    }
 
+    async function loadAccountsList() {
+      try {
+        const res = await fetch('/api/limit?action=list');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gagal memuat daftar akun');
+
+        const list = data.accounts || [];
+        totalAccountsBadge.textContent = `${list.length} Akun`;
+
+        if (list.length === 0) {
+          accountsListContainer.innerHTML = '<div class="status-box">Belum ada akun yang mendaftar.</div>';
+          return;
+        }
+
+        accountsListContainer.innerHTML = list.map(acc => `
+          <div class="account-item">
+            <div class="account-meta">
+              <span class="account-name">@${acc.username}</span>
+              <span class="account-quota">
+                Foto: <span class="${acc.remPhoto > 0 ? 'ok' : 'empty'}">${acc.remPhoto}/5</span> •
+                Video: <span class="${acc.remVideo > 0 ? 'ok' : 'empty'}">${acc.remVideo}/5</span>
+              </span>
+              <span class="account-date">${formatJoinDate(acc.createdAt)} • Reset 00:00</span>
+            </div>
+            <div class="account-actions">
+              <button class="mini-btn" type="button" onclick="resetSingleAccount('${acc.username}')">Reset</button>
+              <button class="mini-btn del" type="button" onclick="deleteSingleAccount('${acc.username}')">Hapus</button>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        accountsListContainer.innerHTML = `<div class="status-box" style="color:#f87171;">${err.message}</div>`;
+      }
+    }
+
+    window.resetSingleAccount = async function(username) {
+      try {
+        const res = await fetch('/api/limit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'reset', username })
+        });
+        if (!res.ok) throw new Error('Gagal mereset akun');
+        ownerStatus.style.color = '#34d399';
+        ownerStatus.textContent = `Kuota akun @${username} berhasil direset ke 5/5 Foto & 5/5 Video.`;
+        await loadAccountsList();
+      } catch (err) {
+        ownerStatus.style.color = '#f87171';
+        ownerStatus.textContent = err.message;
+      }
+    };
+
+    window.deleteSingleAccount = async function(username) {
+      try {
+        const res = await fetch('/api/limit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'delete', username })
+        });
+        if (!res.ok) throw new Error('Gagal menghapus akun');
+        ownerStatus.style.color = '#34d399';
+        ownerStatus.textContent = `Akun @${username} telah dihapus dari database.`;
+        await loadAccountsList();
+      } catch (err) {
+        ownerStatus.style.color = '#f87171';
+        ownerStatus.textContent = err.message;
+      }
+    };
+
+    refreshAccountsBtn.addEventListener('click', loadAccountsList);
+
+    async function loadConfigFromServer() {
       try {
         const cfgRes = await fetch('/api/config');
         if (!cfgRes.ok) throw new Error('Gagal memuat /api/config');
@@ -179,55 +286,11 @@
         mainPinField.value = cfg.mainPin || 'kenzz2026';
         ownerStatus.style.color = '#34d399';
         ownerStatus.textContent = 'Terhubung ke Upstash Redis (ultrahd-db).';
-
-        if (savedUser) checkAccountQuota();
       } catch (err) {
         ownerStatus.style.color = '#f87171';
         ownerStatus.textContent = `Koneksi Redis belum aktif: ${err.message}`;
       }
     }
-
-    async function checkAccountQuota() {
-      const user = targetAccountInput.value.trim().toLowerCase();
-      if (!user) {
-        accountQuotaStatus.textContent = 'Masukkan username terlebih dahulu.';
-        return;
-      }
-      try {
-        const res = await fetch(`/api/limit?username=${encodeURIComponent(user)}`);
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Akun tidak ditemukan');
-        accountQuotaStatus.style.color = '#e2e8f0';
-        accountQuotaStatus.innerHTML = `Akun: <strong>@${data.username}</strong><br/>Sisa HD Foto: <strong>${data.remPhoto}/3</strong> • Sisa HD Video: <strong>${data.remVideo}/2</strong>`;
-      } catch (err) {
-        accountQuotaStatus.style.color = '#f87171';
-        accountQuotaStatus.textContent = err.message;
-      }
-    }
-
-    checkAccountBtn.addEventListener('click', checkAccountQuota);
-
-    resetAccountLimitBtn.addEventListener('click', async () => {
-      const user = targetAccountInput.value.trim().toLowerCase();
-      if (!user) {
-        accountQuotaStatus.textContent = 'Masukkan username terlebih dahulu.';
-        return;
-      }
-      try {
-        const res = await fetch('/api/limit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'reset', username: user })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Gagal reset akun');
-        accountQuotaStatus.style.color = '#34d399';
-        accountQuotaStatus.innerHTML = `Kuota akun <strong>@${data.username}</strong> berhasil direset menjadi <strong>3/3 HD Foto</strong> & <strong>2/2 HD Video</strong>.`;
-      } catch (err) {
-        accountQuotaStatus.style.color = '#f87171';
-        accountQuotaStatus.textContent = err.message;
-      }
-    });
 
     saveConfigBtn.addEventListener('click', async () => {
       const cleanKey = normalizeApiKey(apiKeyInput.value);
@@ -284,7 +347,10 @@
       }
     });
 
-    window.addEventListener('DOMContentLoaded', loadConfigFromServer);
+    window.addEventListener('DOMContentLoaded', () => {
+      loadConfigFromServer();
+      loadAccountsList();
+    });
   </script>
 </body>
 </html>
