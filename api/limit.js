@@ -14,47 +14,54 @@ export default async function handler(req, res) {
     return r.json();
   };
 
-  const { action, deviceId, type } = req.method === 'GET' ? req.query : (req.body || {});
-  if (!deviceId) return res.status(400).json({ error: 'deviceId wajib diisi' });
+  try {
+    const { action, username, type } = req.method === 'GET' ? req.query : (req.body || {});
+    const cleanUser = (username || '').trim().toLowerCase();
+    if (!cleanUser) return res.status(400).json({ error: 'Akun belum login' });
 
-  const photoKey = `uhd:limit:${deviceId}:photo`;
-  const videoKey = `uhd:limit:${deviceId}:video`;
-
-  if (action === 'status' || req.method === 'GET') {
-    const [pRes, vRes] = await Promise.all([
-      redisCmd(['GET', photoKey]),
-      redisCmd(['GET', videoKey])
-    ]);
-    const usedPhoto = parseInt(pRes.result || '0', 10);
-    const usedVideo = parseInt(vRes.result || '0', 10);
-    return res.status(200).json({
-      remPhoto: Math.max(0, 3 - usedPhoto),
-      remVideo: Math.max(0, 2 - usedVideo)
-    });
-  }
-
-  if (action === 'consume') {
-    const targetKey = type === 'video' ? videoKey : photoKey;
-    const maxLimit = type === 'video' ? 2 : 3;
-    const cur = await redisCmd(['GET', targetKey]);
-    const used = parseInt(cur.result || '0', 10);
-
-    if (used >= maxLimit) {
-      return res.status(403).json({ error: 'Limit perangkat sudah habis', remaining: 0 });
+    const accountKey = `uhd:account:${cleanUser}`;
+    const existing = await redisCmd(['GET', accountKey]);
+    if (!existing.result) {
+      return res.status(404).json({ error: 'Akun tidak ditemukan di database' });
     }
 
-    const nextUsed = used + 1;
-    await redisCmd(['SET', targetKey, String(nextUsed)]);
-    return res.status(200).json({ remaining: Math.max(0, maxLimit - nextUsed) });
-  }
+    const acc = JSON.parse(existing.result);
 
-  if (action === 'reset') {
-    await Promise.all([
-      redisCmd(['SET', photoKey, '0']),
-      redisCmd(['SET', videoKey, '0'])
-    ]);
-    return res.status(200).json({ ok: true, remPhoto: 3, remVideo: 2 });
-  }
+    if (action === 'status' || req.method === 'GET') {
+      return res.status(200).json({
+        username: acc.username,
+        remPhoto: Math.max(0, 3 - (acc.usedPhoto || 0)),
+        remVideo: Math.max(0, 2 - (acc.usedVideo || 0))
+      });
+    }
 
-  return res.status(400).json({ error: 'Action tidak valid' });
+    if (action === 'consume') {
+      const isVideo = type === 'video';
+      const maxLimit = isVideo ? 2 : 3;
+      const usedNow = isVideo ? (acc.usedVideo || 0) : (acc.usedPhoto || 0);
+
+      if (usedNow >= maxLimit) {
+        return res.status(403).json({ error: 'Limit akun sudah habis', remaining: 0 });
+      }
+
+      if (isVideo) acc.usedVideo = usedNow + 1;
+      else acc.usedPhoto = usedNow + 1;
+
+      await redisCmd(['SET', accountKey, JSON.stringify(acc)]);
+      return res.status(200).json({
+        remaining: Math.max(0, maxLimit - (usedNow + 1))
+      });
+    }
+
+    if (action === 'reset') {
+      acc.usedPhoto = 0;
+      acc.usedVideo = 0;
+      await redisCmd(['SET', accountKey, JSON.stringify(acc)]);
+      return res.status(200).json({ ok: true, username: acc.username, remPhoto: 3, remVideo: 2 });
+    }
+
+    return res.status(400).json({ error: 'Action tidak valid' });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
 }
