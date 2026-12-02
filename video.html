@@ -50,7 +50,6 @@
       stroke-linejoin: round;
     }
 
-    /* Header Utama */
     header {
       width: 100%;
       max-width: 820px;
@@ -140,7 +139,6 @@
       box-shadow: 0 0 8px var(--cyan);
     }
 
-    /* Navigasi 3 File Terpisah */
     .page-switcher {
       width: 100%;
       max-width: 820px;
@@ -218,7 +216,6 @@
       box-shadow: 0 0 16px rgba(0, 240, 255, 0.18);
     }
 
-    /* Panel API */
     .api-panel {
       width: 100%;
       max-width: 820px;
@@ -293,7 +290,6 @@
       line-height: 1.4;
     }
 
-    /* Konten Utama HD Video */
     .video-container {
       width: 100%;
       max-width: 820px;
@@ -382,7 +378,6 @@
       line-height: 1.45;
     }
 
-    /* Panggung Studio HD Video */
     .studio-stage-card {
       width: 100%;
       background: var(--glass-panel);
@@ -450,7 +445,6 @@
       box-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
     }
 
-    /* Overlay Loading 1% - 100% */
     .hd-loading-overlay {
       position: absolute;
       inset: 0;
@@ -569,7 +563,6 @@
       transition: width 0.12s linear;
     }
 
-    /* Kontrol Studio HD Video */
     .stage-controls {
       padding: 15px 16px 18px;
       display: flex;
@@ -604,7 +597,6 @@
       stroke: var(--cyan);
     }
 
-    /* Pemilih Resolusi 720p, 1080p, 2K, 4K */
     .res-selector-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -672,7 +664,6 @@
       opacity: 1;
     }
 
-    /* Pemilih Frame Rate (30 FPS / 60 FPS) */
     .fps-selector-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -763,7 +754,6 @@
       background: rgba(248, 113, 113, 0.07);
     }
 
-    /* Decoder tersembunyi tetap dirender GPU (bukan display:none) */
     .hidden-decoder-box {
       position: fixed;
       left: -9999px;
@@ -869,7 +859,6 @@
   <main class="video-container">
     <input type="file" id="videoFileInput" accept="video/*" style="display: none;" />
 
-    <!-- Tombol Upload Video (Otomatis hilang setelah video diunggah) -->
     <div class="video-top-bar" id="videoTopBar">
       <button class="gallery-upload-btn" id="uploadVideoBtn" type="button">
         <svg class="icon-svg" viewBox="0 0 24 24">
@@ -880,7 +869,6 @@
       </button>
     </div>
 
-    <!-- Tampilan Kosong Sebelum Video Diunggah -->
     <div class="video-empty-state" id="videoEmptyState">
       <div class="empty-icon-circle">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -889,7 +877,7 @@
         </svg>
       </div>
       <h3>Belum Ada Video Dipilih</h3>
-      <p>Ketuk <strong>Pilih Video dari Galeri HP</strong> di atas untuk meningkatkan kejernihan dan resolusi video ke 720p, 1080p, 2K, atau 4K.</p>
+      <p>Ketuk <strong>Pilih Video dari Galeri HP</strong> di atas untuk mempertajam detail video ke 720p, 1080p, 2K, atau 4K tanpa mengubah pencahayaan asli.</p>
     </div>
 
     <!-- Panggung Studio HD Video -->
@@ -898,7 +886,6 @@
         <video id="stageVideoPlayer" controls playsinline preload="metadata"></video>
         <span class="video-meta-badge" id="videoMetaBadge">ASLI</span>
 
-        <!-- Animasi Loading 1% - 100% Adaptif Resolusi & Sinyal -->
         <div class="hd-loading-overlay" id="hdLoadingOverlay">
           <div class="laser-beam"></div>
           <div class="progress-ring-wrap">
@@ -914,7 +901,7 @@
             </svg>
             <span class="progress-percent-text" id="progressPercentText">1%</span>
           </div>
-          <p class="loading-headline" id="loadingHeadlineText">MEMPROSES HD VIDEO...</p>
+          <p class="loading-headline" id="loadingHeadlineText">MEMPERTAJAM HD VIDEO...</p>
           <p class="loading-stage-text" id="loadingStageText">Menyesuaikan resolusi & sinyal...</p>
           <p class="loading-signal-text" id="loadingSignalText">Mendeteksi kecepatan jaringan...</p>
           <div class="linear-bar-track">
@@ -924,7 +911,6 @@
       </div>
 
       <div class="stage-controls">
-        <!-- Kotak Status Berborder Warna -->
         <div class="status-banner-box" id="stageStatusBox">
           <svg class="icon-svg" viewBox="0 0 24 24">
             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
@@ -933,7 +919,6 @@
           <span id="stageStatusText">Video siap ditingkatkan. Pilih resolusi di bawah.</span>
         </div>
 
-        <!-- Pemilih Resolusi 720p, 1080p, 2K, 4K -->
         <div class="res-selector-grid" id="resSelectorGrid">
           <button class="res-card-btn" data-res="720p" type="button">
             <svg class="res-logo" viewBox="0 0 24 24">
@@ -974,7 +959,6 @@
           </button>
         </div>
 
-        <!-- Pemilih Frame Rate 30 FPS / 60 FPS -->
         <div class="fps-selector-row">
           <button class="fps-pill-btn" data-fps="30" type="button">
             <svg class="icon-svg" viewBox="0 0 24 24">
@@ -1020,7 +1004,6 @@
     </div>
   </main>
 
-  <!-- Elemen decoder aktif agar GPU Android tetap merender tiap frame -->
   <div class="hidden-decoder-box" aria-hidden="true">
     <video id="hiddenSourceVideo" playsinline muted preload="auto"></video>
   </div>
@@ -1031,12 +1014,11 @@
     const DEFAULT_MODEL = 'blenger/deepseek-v4.1-flash';
     const RING_CIRCUMFERENCE = 2 * Math.PI * 48;
 
-    // Bobot waktu & kualitas tiap resolusi (semakin tinggi resolusi, semakin teliti & tidak buru-buru)
     const RES_PRESETS = {
-      '720p': { label: '720p', tag: 'HD', targetDim: 1280, sharpBoost: 0.28, bitrate: 5500000, resWeightMs: 1400 },
-      '1080p': { label: '1080p', tag: 'FHD', targetDim: 1920, sharpBoost: 0.48, bitrate: 9500000, resWeightMs: 2600 },
-      '2k': { label: '2K', tag: 'QHD', targetDim: 2560, sharpBoost: 0.72, bitrate: 13500000, resWeightMs: 4200 },
-      '4k': { label: '4K', tag: 'UHD', targetDim: 3840, sharpBoost: 0.92, bitrate: 18000000, resWeightMs: 6200 }
+      '720p': { label: '720p', tag: 'HD', targetDim: 1280, sharpBoost: 0.45, bitrate: 5500000, resWeightMs: 1400 },
+      '1080p': { label: '1080p', tag: 'FHD', targetDim: 1920, sharpBoost: 0.65, bitrate: 9500000, resWeightMs: 2600 },
+      '2k': { label: '2K', tag: 'QHD', targetDim: 2560, sharpBoost: 0.85, bitrate: 13500000, resWeightMs: 4200 },
+      '4k': { label: '4K', tag: 'UHD', targetDim: 3840, sharpBoost: 1.05, bitrate: 18000000, resWeightMs: 6200 }
     };
 
     const toggleApiBtn = document.getElementById('toggleApiBtn');
@@ -1239,7 +1221,6 @@
         : `Video-Asli-${stamp}.${currentVideo.origExt}`;
     }
 
-    // Deteksi kekuatan sinyal jaringan untuk menyesuaikan tempo pemrosesan
     function detectSignalProfile(apiLatencyMs) {
       const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
       const effType = (conn && conn.effectiveType) ? conn.effectiveType.toUpperCase() : '';
@@ -1265,7 +1246,7 @@
       progressRingFill.style.strokeDashoffset = offset;
 
       if (val < 18) {
-        loadingStageText.textContent = `Menganalisis pencahayaan & sinyal (${presetLabel})...`;
+        loadingStageText.textContent = `Memindai garis tepi & sinyal (${presetLabel})...`;
       } else if (val < 52) {
         loadingStageText.textContent = `Merender ulang ke ${presetLabel} (${selectedFps} FPS)...`;
       } else if (val < 86) {
@@ -1306,8 +1287,9 @@
       return list.filter(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
     }
 
-    function sharpenFrameLight(ctx, w, h, strength) {
-      if (strength <= 0.25 || w * h > 1600000) return;
+    // Penajaman detail per-frame tanpa efek silau
+    function sharpenFrameCrisp(ctx, w, h, strength) {
+      if (strength <= 0.15 || w * h > 1600000) return;
       const imgData = ctx.getImageData(0, 0, w, h);
       const data = imgData.data;
       const copy = new Uint8ClampedArray(data);
@@ -1321,7 +1303,8 @@
             const p = i + c;
             const avg = (copy[p - 4] + copy[p + 4] + copy[p - stride] + copy[p + stride]) >> 2;
             let diff = copy[p] - avg;
-            if (diff < -8) diff = -8;
+            if (diff > 24) diff = 24 + (diff - 24) * 0.35;
+            if (diff < -24) diff = -24 + (diff + 24) * 0.35;
             const val = copy[p] + diff * strength;
             data[p] = val < 0 ? 0 : (val > 255 ? 255 : val);
           }
@@ -1336,7 +1319,6 @@
         hiddenSourceVideo.removeAttribute('src');
         hiddenSourceVideo.load();
 
-        // Selalu muted = true agar Chrome Android tidak memblokir play() otomatis
         hiddenSourceVideo.muted = true;
         hiddenSourceVideo.defaultMuted = true;
         hiddenSourceVideo.playsInline = true;
@@ -1442,6 +1424,10 @@
             } catch (e) {}
           }, Math.round(duration * 1000 + 8000));
 
+          const safeBrightness = Math.max(99, Math.min(101, Number(params.brightness) || 100));
+          const safeContrast = Math.max(101, Math.min(104, Number(params.contrast) || 103));
+          const safeSaturate = Math.max(100, Math.min(104, Number(params.saturate) || 102));
+
           let rafId = null;
 
           function drawFrame() {
@@ -1450,11 +1436,11 @@
             vCtx.save();
             vCtx.imageSmoothingEnabled = true;
             vCtx.imageSmoothingQuality = 'high';
-            vCtx.filter = `brightness(${params.brightness}%) contrast(${params.contrast}%) saturate(${params.saturate}%)`;
+            vCtx.filter = `brightness(${safeBrightness}%) contrast(${safeContrast}%) saturate(${safeSaturate}%)`;
             vCtx.drawImage(hiddenSourceVideo, 0, 0, outW, outH);
             vCtx.restore();
 
-            sharpenFrameLight(vCtx, outW, outH, sharpBoost);
+            sharpenFrameCrisp(vCtx, outW, outH, sharpBoost);
 
             const ratio = Math.min(0.99, hiddenSourceVideo.currentTime / duration);
             const pct = 14 + ratio * 70;
@@ -1524,16 +1510,16 @@
       isProcessing = true;
       runHdVideoBtn.disabled = true;
       runHdVideoBtnLabel.textContent = `Memproses ${preset.label} ${preset.tag}...`;
-      loadingHeadlineText.textContent = `MENG-HD-KAN VIDEO KE ${preset.label} ${preset.tag}`;
+      loadingHeadlineText.textContent = `MEMPERTAJAM VIDEO KE ${preset.label} ${preset.tag}`;
 
       stageVideoPlayer.pause();
       setVideoProgress(1, preset.label);
       hdLoadingOverlay.classList.add('show');
 
       let params = {
-        brightness: 108,
-        contrast: 106,
-        saturate: 116
+        brightness: 100,
+        contrast: 103,
+        saturate: 102
       };
 
       const tStartApi = performance.now();
@@ -1545,7 +1531,7 @@
       try {
         await animateProgressSmoothly(1, 8, 350, preset.label);
         const model = modelInput.value.trim() || DEFAULT_MODEL;
-        const promptText = `Video target=${preset.label} ${selectedFps}fps. Berikan parameter warna cerah jernih tanpa menggelapkan bayangan. Balas HANYA JSON valid: {"brightness": angka 105-115, "contrast": angka 102-108, "saturate": angka 110-120}.`;
+        const promptText = `Video target=${preset.label} ${selectedFps}fps. Berikan parameter penajaman detail HD murni TANPA menaikkan kecerahan (brightness wajib 100). Balas HANYA JSON valid: {"brightness": 100, "contrast": angka 101-104, "saturate": angka 100-104}.`;
         const data = await callVercelAI({
           model,
           messages: [{ role: 'user', content: promptText }],
@@ -1556,7 +1542,7 @@
         const jsonMatch = rawContent.match(/\{[\s\S]*\}/);
         if (jsonMatch) {
           const parsed = JSON.parse(jsonMatch[0]);
-          params = { ...params, ...parsed };
+          params = { ...params, ...parsed, brightness: 100 };
         }
       } catch (err) {
         apiLatencyMs = 1500;
@@ -1569,7 +1555,6 @@
         await animateProgressSmoothly(8, 14, 300, preset.label);
         const result = await renderEnhancedVideoWithFallback(currentVideo.originalUrl, preset, selectedFps, params);
 
-        // Waktu penyempurnaan akhir menyesuaikan bobot resolusi & kekuatan sinyal (tidak buru-buru)
         const finishingMs = Math.round(preset.resWeightMs * signal.factor);
         await animateProgressSmoothly(84, 100, finishingMs, preset.label);
 
