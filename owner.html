@@ -68,7 +68,7 @@
       font-size: 0.84rem; font-weight: 900; cursor: pointer;
     }
     .sec-btn {
-      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-subtle);
+      flex: 1; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-subtle);
       color: var(--platinum); padding: 11px 14px; border-radius: 12px;
       font-size: 0.8rem; font-weight: 700; cursor: pointer; text-decoration: none; text-align: center;
     }
@@ -86,12 +86,12 @@
   <div class="container">
     <header>
       <span class="brand-title">ULTRA-HD STUDIO</span>
-      <span class="owner-badge">REDIS CONNECTED</span>
+      <span class="owner-badge">OWNER CONTROL</span>
     </header>
 
     <section class="card">
       <h2>Pengaturan Server Global (Upstash Redis)</h2>
-      <p class="desc">Perubahan API Key, Model AI, dan PIN di sini langsung tersimpan ke database Redis dan berlaku untuk semua pengguna.</p>
+      <p class="desc">Atur API Key, Model AI, dan PIN masuk untuk semua pengguna.</p>
 
       <div class="input-group">
         <label>API Key Hemat Token</label>
@@ -124,10 +124,20 @@
     </section>
 
     <section class="card">
-      <h2>Kontrol Limit Perangkat di Server</h2>
-      <p class="desc">Setiap perangkat dibatasi <strong>3× HD Foto</strong> dan <strong>2× HD Video</strong> di Redis.</p>
-      <div class="status-box" id="deviceQuotaStatus">Memuat data perangkat dari server...</div>
-      <button class="sec-btn warn" id="resetDeviceLimitBtn" type="button">Reset Limit Perangkat Ini di Database</button>
+      <h2>Kelola Limit Akun Pengguna</h2>
+      <p class="desc">Masukkan username akun untuk mengecek sisa kuota (3× HD Foto & 2× HD Video) atau mereset ulang kuotanya.</p>
+
+      <div class="input-group">
+        <label>Username Akun</label>
+        <input type="text" id="targetAccountInput" placeholder="Masukkan username akun..." />
+      </div>
+
+      <div class="btn-row">
+        <button class="sec-btn" id="checkAccountBtn" type="button">Cek Kuota Akun</button>
+        <button class="sec-btn warn" id="resetAccountLimitBtn" type="button">Reset Kuota (3 Foto & 2 Video)</button>
+      </div>
+
+      <div class="status-box" id="accountQuotaStatus">Masukkan username untuk melihat status limit akun.</div>
 
       <div class="nav-links">
         <a class="sec-btn" href="index.html">Buka Potret</a>
@@ -144,38 +154,11 @@
     const saveConfigBtn = document.getElementById('saveConfigBtn');
     const testApiBtn = document.getElementById('testApiBtn');
     const ownerStatus = document.getElementById('ownerStatus');
-    const deviceQuotaStatus = document.getElementById('deviceQuotaStatus');
-    const resetDeviceLimitBtn = document.getElementById('resetDeviceLimitBtn');
 
-    function getDeviceFingerprint() {
-      let canvasSig = '';
-      try {
-        const c = document.createElement('canvas');
-        const g = c.getContext('2d');
-        g.textBaseline = 'top';
-        g.font = '14px Arial';
-        g.fillText('UltraHD-Device-ID', 2, 2);
-        canvasSig = c.toDataURL().slice(-32);
-      } catch (e) {}
-
-      const raw = [
-        navigator.userAgent,
-        navigator.language,
-        screen.width + 'x' + screen.height,
-        window.devicePixelRatio || 1,
-        navigator.hardwareConcurrency || 0,
-        navigator.deviceMemory || 0,
-        Intl.DateTimeFormat().resolvedOptions().timeZone || '',
-        canvasSig
-      ].join('|');
-
-      let hash = 2166136261;
-      for (let i = 0; i < raw.length; i++) {
-        hash ^= raw.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-      return 'DEV-' + (hash >>> 0).toString(16).toUpperCase().padStart(8, '0');
-    }
+    const targetAccountInput = document.getElementById('targetAccountInput');
+    const checkAccountBtn = document.getElementById('checkAccountBtn');
+    const resetAccountLimitBtn = document.getElementById('resetAccountLimitBtn');
+    const accountQuotaStatus = document.getElementById('accountQuotaStatus');
 
     function normalizeApiKey(raw) {
       let k = (raw || '').trim();
@@ -183,33 +166,68 @@
       return k;
     }
 
-    async function loadAllFromServer() {
-      const fp = getDeviceFingerprint();
-      try {
-        const [cfgRes, limRes] = await Promise.all([
-          fetch('/api/config'),
-          fetch(`/api/limit?deviceId=${encodeURIComponent(fp)}`)
-        ]);
-        if (cfgRes.ok) {
-          const cfg = await cfgRes.json();
-          apiKeyInput.value = cfg.apiKey || '';
-          modelInput.value = cfg.model || 'blenger/deepseek-v4.1-flash';
-          mainPinField.value = cfg.mainPin || 'kenzz2026';
-          ownerStatus.style.color = '#34d399';
-          ownerStatus.textContent = 'Terhubung ke Upstash Redis (ultrahd-db).';
-        } else {
-          throw new Error('Gagal memuat /api/config');
-        }
+    async function loadConfigFromServer() {
+      const savedUser = localStorage.getItem('uhd_account_user');
+      if (savedUser) targetAccountInput.value = savedUser;
 
-        if (limRes.ok) {
-          const lim = await limRes.json();
-          deviceQuotaStatus.innerHTML = `ID Perangkat: <strong>${fp}</strong><br/>Sisa HD Foto: <strong>${lim.remPhoto}/3</strong> • Sisa HD Video: <strong>${lim.remVideo}/2</strong>`;
-        }
+      try {
+        const cfgRes = await fetch('/api/config');
+        if (!cfgRes.ok) throw new Error('Gagal memuat /api/config');
+        const cfg = await cfgRes.json();
+        apiKeyInput.value = cfg.apiKey || '';
+        modelInput.value = cfg.model || 'blenger/deepseek-v4.1-flash';
+        mainPinField.value = cfg.mainPin || 'kenzz2026';
+        ownerStatus.style.color = '#34d399';
+        ownerStatus.textContent = 'Terhubung ke Upstash Redis (ultrahd-db).';
+
+        if (savedUser) checkAccountQuota();
       } catch (err) {
         ownerStatus.style.color = '#f87171';
-        ownerStatus.textContent = `Koneksi Redis belum aktif: ${err.message}. Pastikan api/config.js sudah di-deploy.`;
+        ownerStatus.textContent = `Koneksi Redis belum aktif: ${err.message}`;
       }
     }
+
+    async function checkAccountQuota() {
+      const user = targetAccountInput.value.trim().toLowerCase();
+      if (!user) {
+        accountQuotaStatus.textContent = 'Masukkan username terlebih dahulu.';
+        return;
+      }
+      try {
+        const res = await fetch(`/api/limit?username=${encodeURIComponent(user)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Akun tidak ditemukan');
+        accountQuotaStatus.style.color = '#e2e8f0';
+        accountQuotaStatus.innerHTML = `Akun: <strong>@${data.username}</strong><br/>Sisa HD Foto: <strong>${data.remPhoto}/3</strong> • Sisa HD Video: <strong>${data.remVideo}/2</strong>`;
+      } catch (err) {
+        accountQuotaStatus.style.color = '#f87171';
+        accountQuotaStatus.textContent = err.message;
+      }
+    }
+
+    checkAccountBtn.addEventListener('click', checkAccountQuota);
+
+    resetAccountLimitBtn.addEventListener('click', async () => {
+      const user = targetAccountInput.value.trim().toLowerCase();
+      if (!user) {
+        accountQuotaStatus.textContent = 'Masukkan username terlebih dahulu.';
+        return;
+      }
+      try {
+        const res = await fetch('/api/limit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'reset', username: user })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gagal reset akun');
+        accountQuotaStatus.style.color = '#34d399';
+        accountQuotaStatus.innerHTML = `Kuota akun <strong>@${data.username}</strong> berhasil direset menjadi <strong>3/3 HD Foto</strong> & <strong>2/2 HD Video</strong>.`;
+      } catch (err) {
+        accountQuotaStatus.style.color = '#f87171';
+        accountQuotaStatus.textContent = err.message;
+      }
+    });
 
     saveConfigBtn.addEventListener('click', async () => {
       const cleanKey = normalizeApiKey(apiKeyInput.value);
@@ -231,24 +249,6 @@
       } catch (err) {
         ownerStatus.style.color = '#f87171';
         ownerStatus.textContent = `Gagal menyimpan: ${err.message}`;
-      }
-    });
-
-    resetDeviceLimitBtn.addEventListener('click', async () => {
-      const fp = getDeviceFingerprint();
-      try {
-        const res = await fetch('/api/limit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'reset', deviceId: fp })
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        await loadAllFromServer();
-        ownerStatus.style.color = '#34d399';
-        ownerStatus.textContent = `Limit perangkat ${fp} berhasil direset di Redis menjadi 3/3 Foto & 2/2 Video.`;
-      } catch (err) {
-        ownerStatus.style.color = '#f87171';
-        ownerStatus.textContent = `Gagal reset limit: ${err.message}`;
       }
     });
 
@@ -284,7 +284,7 @@
       }
     });
 
-    window.addEventListener('DOMContentLoaded', loadAllFromServer);
+    window.addEventListener('DOMContentLoaded', loadConfigFromServer);
   </script>
 </body>
 </html>
