@@ -1,12 +1,19 @@
-import crypto from 'crypto';
-
-function getTodayWIB() {
-  return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
-}
-
 export default async function handler(req, res) {
   const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
   const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
+
+  const defaultConfig = {
+    apiKey: 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno',
+    model: 'blenger/deepseek-v4.1-flash',
+    mainPin: 'kenzz2026',
+    dailyLimit: 5,
+    siteOpen: true,
+    maintenanceMsg: 'Website sedang dalam pemeliharaan oleh Owner. Silakan kembali beberapa saat lagi.',
+    announcement: '',
+    enablePotret: true,
+    enableHdPhoto: true,
+    enableHdVideo: true
+  };
 
   const redisCmd = async (commandArray) => {
     const r = await fetch(`${REDIS_URL}`, {
@@ -20,80 +27,41 @@ export default async function handler(req, res) {
     return r.json();
   };
 
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-
   try {
-    const { action, username, password } = req.body || {};
-    const cleanUser = (username || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
-    const cleanPass = (password || '').trim();
-
-    if (cleanUser.length < 3) {
-      return res.status(400).json({ error: 'Username minimal 3 karakter (huruf/angka).' });
-    }
-    if (cleanPass.length < 4) {
-      return res.status(400).json({ error: 'Password minimal 4 karakter.' });
-    }
-
-    const passHash = crypto.createHash('sha256').update(cleanPass).digest('hex');
-    const accountKey = `uhd:account:${cleanUser}`;
-    const existing = await redisCmd(['GET', accountKey]);
-    const todayWIB = getTodayWIB();
-
-    if (action === 'register') {
-      if (existing.result) {
-        return res.status(409).json({ error: 'Username sudah terdaftar. Silakan gunakan menu Masuk.' });
+    if (req.method === 'GET') {
+      const data = await redisCmd(['GET', 'uhd:global_config']);
+      if (!data.result) {
+        return res.status(200).json(defaultConfig);
       }
-      const newAccount = {
-        username: cleanUser,
-        passHash,
-        usedPhoto: 0,
-        usedVideo: 0,
-        lastResetDate: todayWIB,
-        createdAt: new Date().toISOString()
+      const parsed = JSON.parse(data.result);
+      return res.status(200).json({ ...defaultConfig, ...parsed });
+    }
+
+    if (req.method === 'POST') {
+      const currentRaw = await redisCmd(['GET', 'uhd:global_config']);
+      const current = currentRaw.result ? JSON.parse(currentRaw.result) : defaultConfig;
+      const body = req.body || {};
+
+      const updated = {
+        ...defaultConfig,
+        ...current,
+        apiKey: typeof body.apiKey === 'string' ? body.apiKey.trim() : current.apiKey,
+        model: typeof body.model === 'string' && body.model.trim() ? body.model.trim() : current.model,
+        mainPin: typeof body.mainPin === 'string' && body.mainPin.trim() ? body.mainPin.trim() : current.mainPin,
+        dailyLimit: body.dailyLimit !== undefined ? Math.max(1, Math.min(50, Number(body.dailyLimit) || 5)) : current.dailyLimit,
+        siteOpen: typeof body.siteOpen === 'boolean' ? body.siteOpen : current.siteOpen,
+        maintenanceMsg: typeof body.maintenanceMsg === 'string' ? body.maintenanceMsg.trim() : current.maintenanceMsg,
+        announcement: typeof body.announcement === 'string' ? body.announcement.trim() : current.announcement,
+        enablePotret: typeof body.enablePotret === 'boolean' ? body.enablePotret : current.enablePotret,
+        enableHdPhoto: typeof body.enableHdPhoto === 'boolean' ? body.enableHdPhoto : current.enableHdPhoto,
+        enableHdVideo: typeof body.enableHdVideo === 'boolean' ? body.enableHdVideo : current.enableHdVideo
       };
-      await Promise.all([
-        redisCmd(['SET', accountKey, JSON.stringify(newAccount)]),
-        redisCmd(['SADD', 'uhd:accounts_list', cleanUser])
-      ]);
-      return res.status(200).json({
-        ok: true,
-        username: cleanUser,
-        remPhoto: 5,
-        remVideo: 5
-      });
+
+      await redisCmd(['SET', 'uhd:global_config', JSON.stringify(updated)]);
+      return res.status(200).json({ ok: true, config: updated });
     }
 
-    if (action === 'login') {
-      if (!existing.result) {
-        return res.status(404).json({ error: 'Akun tidak ditemukan. Silakan Daftar terlebih dahulu.' });
-      }
-      const acc = JSON.parse(existing.result);
-      if (acc.passHash !== passHash) {
-        return res.status(401).json({ error: 'Password salah.' });
-      }
-
-      if (acc.lastResetDate !== todayWIB) {
-        acc.usedPhoto = 0;
-        acc.usedVideo = 0;
-        acc.lastResetDate = todayWIB;
-      }
-
-      await Promise.all([
-        redisCmd(['SET', accountKey, JSON.stringify(acc)]),
-        redisCmd(['SADD', 'uhd:accounts_list', acc.username])
-      ]);
-
-      return res.status(200).json({
-        ok: true,
-        username: acc.username,
-        remPhoto: Math.max(0, 5 - (acc.usedPhoto || 0)),
-        remVideo: Math.max(0, 5 - (acc.usedVideo || 0))
-      });
-    }
-
-    return res.status(400).json({ error: 'Action tidak valid' });
+    return res.status(405).json({ error: 'Method not allowed' });
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
