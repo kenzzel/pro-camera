@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#040609" />
+  <link rel="manifest" href="manifest.json" />
   <title>HD Foto — Ultra-HD Studio by kenzz</title>
   <style>
     :root {
       --bg-obsidian: #040609;
-      --glass-panel: rgba(14, 18, 27, 0.84);
+      --glass-panel: rgba(14, 18, 27, 0.86);
       --cyan: #00f0ff;
       --indigo: #6366f1;
       --platinum: #f8fafc;
@@ -28,7 +30,7 @@
         radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.08), transparent 38%),
         radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.09), transparent 42%);
       color: var(--platinum); min-height: 100vh;
-      display: flex; flex-direction: column; align-items: center; padding: 14px 14px 32px;
+      display: flex; flex-direction: column; align-items: center; padding: 14px 14px 36px;
     }
 
     .announcement-bar {
@@ -92,9 +94,9 @@
     }
     .page-tab-link.disabled-tab { opacity: 0.35; pointer-events: none; text-decoration: line-through; }
 
-    .hd-container { width: 100%; max-width: 820px; display: flex; flex-direction: column; align-items: center; }
+    .hd-container { width: 100%; max-width: 820px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
     .account-limit-banner {
-      width: 100%; margin-bottom: 12px; padding: 11px 14px; border-radius: 14px;
+      width: 100%; padding: 11px 14px; border-radius: 14px;
       background: rgba(0, 240, 255, 0.07); border: 1px solid rgba(0, 240, 255, 0.26);
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       font-size: 0.76rem; font-weight: 700; color: #e2e8f0;
@@ -109,7 +111,7 @@
       width: 100%; background: linear-gradient(135deg, rgba(0, 240, 255, 0.12), rgba(99, 102, 241, 0.15));
       border: 1.5px solid rgba(0, 240, 255, 0.38); color: var(--platinum);
       padding: 13px 16px; border-radius: 14px; font-size: 0.85rem; font-weight: 700;
-      cursor: pointer; margin-bottom: 14px;
+      cursor: pointer;
     }
     .upload-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .upload-btn.hidden { display: none; }
@@ -126,19 +128,68 @@
       border-radius: 22px; overflow: hidden; display: none; flex-direction: column;
     }
     .stage-card.show { display: flex; }
+
+    /* Before/After Comparison Stage */
     .preview-box {
       position: relative; width: 100%; min-height: 280px; max-height: 62vh;
       background: #020305; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; user-select: none;
     }
     .preview-box img { max-width: 100%; max-height: 62vh; object-fit: contain; display: block; }
+    .before-overlay-img {
+      position: absolute; inset: 0; margin: auto;
+      pointer-events: none;
+    }
+    .compare-divider {
+      position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+      background: #00f0ff; box-shadow: 0 0 10px #00f0ff; z-index: 6; pointer-events: none;
+    }
+    .compare-handle {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      background: #00f0ff; color: #020617; font-size: 0.65rem; font-weight: 900;
+      padding: 5px 8px; border-radius: 999px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    }
+    .compare-range {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      opacity: 0; cursor: ew-resize; z-index: 10;
+    }
+
     .meta-badge {
-      position: absolute; top: 12px; left: 12px; background: rgba(9, 13, 22, 0.88);
+      position: absolute; top: 12px; left: 12px; z-index: 7; background: rgba(9, 13, 22, 0.88);
       border: 1px solid rgba(255, 255, 255, 0.24); color: #f8fafc;
       padding: 5px 10px; border-radius: 8px; font-size: 0.68rem; font-weight: 800;
     }
     .meta-badge.hd { background: linear-gradient(135deg, #00f0ff, #38bdf8); color: #020617; border-color: transparent; }
 
-    .stage-controls { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .stage-controls { padding: 15px; display: flex; flex-direction: column; gap: 11px; }
+
+    .preset-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    }
+    .preset-chip {
+      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-subtle);
+      color: var(--muted); padding: 8px 4px; border-radius: 10px;
+      font-size: 0.7rem; font-weight: 800; cursor: pointer; text-align: center;
+    }
+    .preset-chip.active {
+      border-color: var(--cyan); color: #ffffff; background: rgba(0, 240, 255, 0.14);
+    }
+
+    .options-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .wm-toggle-label {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: rgba(6, 9, 15, 0.85); border: 1px solid var(--border-subtle);
+      padding: 9px 11px; border-radius: 11px; font-size: 0.73rem; font-weight: 700;
+    }
+    .wm-toggle-label input { accent-color: #00f0ff; width: 16px; height: 16px; }
+    .field-select {
+      width: 100%; background: rgba(6, 9, 15, 0.92);
+      border: 1.5px solid var(--border-subtle); color: #ffffff;
+      padding: 8px 10px; border-radius: 11px; font-size: 0.74rem; outline: none;
+    }
+
     .status-banner {
       text-align: center; padding: 10px 12px; border-radius: 12px; font-size: 0.78rem; font-weight: 700;
       background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.14);
@@ -146,16 +197,48 @@
     .primary-action-btn {
       width: 100%; padding: 14px 18px; border-radius: 14px; border: none;
       background: linear-gradient(135deg, #00f0ff 0%, #3b82f6 55%, #6366f1 100%);
-      color: #020617; font-size: 0.94rem; font-weight: 900; cursor: pointer;
+      color: #020617; font-size: 0.92rem; font-weight: 900; cursor: pointer;
     }
     .primary-action-btn:disabled { opacity: 0.5; cursor: not-allowed; background: rgba(148, 163, 184, 0.25); color: #cbd5e1; }
-    .secondary-row { display: flex; gap: 9px; }
+    .secondary-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .sec-btn {
       flex: 1; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-subtle);
-      color: var(--platinum); padding: 10px 12px; border-radius: 11px;
-      font-size: 0.8rem; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none;
+      color: var(--platinum); padding: 10px 10px; border-radius: 11px;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none;
     }
     .sec-btn.danger { color: #fca5a5; border-color: rgba(248, 113, 113, 0.28); background: rgba(248, 113, 113, 0.07); }
+
+    .caption-card {
+      background: rgba(6, 9, 15, 0.9); border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .caption-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.75rem; font-weight: 800; color: var(--cyan);
+    }
+    .caption-list { display: flex; flex-direction: column; gap: 6px; }
+    .caption-item {
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-subtle);
+      padding: 8px 10px; border-radius: 9px; font-size: 0.74rem; color: #e2e8f0;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .copy-cap-btn {
+      background: rgba(0, 240, 255, 0.14); border: 1px solid rgba(0, 240, 255, 0.35);
+      color: var(--cyan); padding: 4px 8px; border-radius: 6px; font-size: 0.66rem; font-weight: 800;
+      cursor: pointer; flex-shrink: 0;
+    }
+
+    .history-card {
+      width: 100%; background: var(--glass-panel); border: 1.5px solid var(--border-subtle);
+      border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .history-card h3 { font-size: 0.82rem; font-weight: 800; color: #ffffff; }
+    .history-strip { display: flex; gap: 9px; overflow-x: auto; padding-bottom: 4px; }
+    .history-thumb {
+      width: 68px; height: 68px; border-radius: 10px; object-fit: cover; flex-shrink: 0;
+      border: 1.5px solid var(--border-subtle); cursor: pointer;
+    }
+
     .hidden { display: none !important; }
     canvas { display: none; }
   </style>
@@ -207,27 +290,84 @@
     </div>
 
     <div class="stage-card" id="stageCard">
-      <div class="preview-box">
-        <img id="stagePhotoImg" alt="Pratinjau Foto HD" />
+      <div class="preview-box" id="previewBox">
+        <img id="stagePhotoImg" alt="Hasil Foto HD" />
+        <img id="beforeOverlayImg" class="before-overlay-img hidden" alt="Foto Asli" />
+        <div class="compare-divider hidden" id="compareDivider">
+          <span class="compare-handle">ASLI | HD</span>
+        </div>
+        <input type="range" min="0" max="100" value="50" class="compare-range hidden" id="compareRange" />
         <span class="meta-badge" id="photoMetaBadge">ASLI</span>
       </div>
+
       <div class="stage-controls">
+        <div class="preset-strip">
+          <button class="preset-chip active" data-preset="crisp" type="button">Natural Crisp</button>
+          <button class="preset-chip" data-preset="warm" type="button">Warm Film</button>
+          <button class="preset-chip" data-preset="night" type="button">Night Clear</button>
+          <button class="preset-chip" data-preset="bw" type="button">B&W Studio</button>
+        </div>
+
+        <div class="options-row">
+          <label class="wm-toggle-label">
+            <span>Watermark Studio</span>
+            <input type="checkbox" id="watermarkToggle" />
+          </label>
+          <select class="field-select" id="exportFormatSelect">
+            <option value="image/jpeg|1.0|jpg">JPG Kualitas 100%</option>
+            <option value="image/jpeg|0.88|jpg">JPG Ringan (88%)</option>
+            <option value="image/png|1.0|png">PNG Tanpa Kompresi</option>
+            <option value="image/webp|0.92|webp">WebP Hemat Kuota</option>
+          </select>
+        </div>
+
         <div class="status-banner" id="photoStatusText">Foto siap dipertajam ke Ultra-HD.</div>
         <button class="primary-action-btn" id="enhancePhotoBtn" type="button">Tingkatkan ke Ultra-HD 4K</button>
+
         <div class="secondary-row">
+          <button class="sec-btn hidden" id="genCaptionBtn" type="button">Buat Caption AI</button>
           <a class="sec-btn" id="downloadPhotoBtn" href="#" download="UltraHD-Foto.jpg">Unduh Foto</a>
           <button class="sec-btn danger" id="deletePhotoBtn" type="button">Hapus Foto</button>
         </div>
+
+        <div class="caption-card hidden" id="captionCard">
+          <div class="caption-header">
+            <span>Rekomendasi Caption & Hashtag AI</span>
+            <span id="captionLoadingTag"></span>
+          </div>
+          <div class="caption-list" id="captionList"></div>
+        </div>
       </div>
     </div>
+
+    <section class="history-card hidden" id="sessionHistoryCard">
+      <h3>Riwayat Hasil HD Foto Sesi Ini</h3>
+      <div class="history-strip" id="sessionHistoryStrip"></div>
+    </section>
   </main>
 
   <canvas id="hdCanvas"></canvas>
 
   <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
     let maxPhotoLimit = 5;
     let activeUsername = localStorage.getItem('uhd_account_user') || '';
     let remainingPhotoLimit = 5;
+    let selectedPreset = 'crisp';
+    let isEnhancedReady = false;
+    let isCooldown = false;
+    let sessionPhotos = [];
+
+    const PRESET_FILTERS = {
+      crisp: { filter: 'brightness(100%) contrast(104%) saturate(103%)', label: 'Natural Crisp' },
+      warm: { filter: 'brightness(100%) contrast(105%) saturate(112%) sepia(14%)', label: 'Warm Film' },
+      night: { filter: 'brightness(100%) contrast(108%) saturate(106%)', label: 'Night Clear' },
+      bw: { filter: 'brightness(100%) contrast(114%) grayscale(100%)', label: 'B&W Studio' }
+    };
+
     let globalConfig = {
       apiKey: 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno',
       model: 'blenger/deepseek-v4.1-flash',
@@ -237,7 +377,8 @@
       announcement: '',
       enablePotret: true,
       enableHdPhoto: true,
-      enableHdVideo: true
+      enableHdVideo: true,
+      defaultWatermark: 'Ultra-HD by kenzz'
     };
 
     const maintenanceOverlay = document.getElementById('maintenanceOverlay');
@@ -260,15 +401,44 @@
     const emptyState = document.getElementById('emptyState');
     const stageCard = document.getElementById('stageCard');
     const stagePhotoImg = document.getElementById('stagePhotoImg');
+    const beforeOverlayImg = document.getElementById('beforeOverlayImg');
+    const compareDivider = document.getElementById('compareDivider');
+    const compareRange = document.getElementById('compareRange');
     const photoMetaBadge = document.getElementById('photoMetaBadge');
     const photoStatusText = document.getElementById('photoStatusText');
     const enhancePhotoBtn = document.getElementById('enhancePhotoBtn');
+    const genCaptionBtn = document.getElementById('genCaptionBtn');
     const downloadPhotoBtn = document.getElementById('downloadPhotoBtn');
     const deletePhotoBtn = document.getElementById('deletePhotoBtn');
+    const watermarkToggle = document.getElementById('watermarkToggle');
+    const exportFormatSelect = document.getElementById('exportFormatSelect');
+
+    const captionCard = document.getElementById('captionCard');
+    const captionLoadingTag = document.getElementById('captionLoadingTag');
+    const captionList = document.getElementById('captionList');
+    const sessionHistoryCard = document.getElementById('sessionHistoryCard');
+    const sessionHistoryStrip = document.getElementById('sessionHistoryStrip');
+
     const hdCanvas = document.getElementById('hdCanvas');
     const ctx = hdCanvas.getContext('2d', { willReadFrequently: true });
 
     let sourceImage = null;
+    let originalDataUrl = '';
+
+    document.querySelectorAll('.preset-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedPreset = btn.dataset.preset;
+      });
+    });
+
+    function updateCompareSlider(val) {
+      const pct = Math.max(0, Math.min(100, Number(val)));
+      beforeOverlayImg.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+      compareDivider.style.left = `${pct}%`;
+    }
+    compareRange.addEventListener('input', (e) => updateCompareSlider(e.target.value));
 
     function applyOwnerGlobalControls() {
       if (globalConfig.siteOpen === false) {
@@ -336,7 +506,7 @@
         enhancePhotoBtn.disabled = true;
         enhancePhotoBtn.textContent = `Limit Hari Ini Habis (0/${maxPhotoLimit} • Reset 00:00)`;
         emptyTitle.textContent = `Limit Harian Sudah Habis (0/${maxPhotoLimit})`;
-        emptyDesc.textContent = `Akun @${activeUsername} telah memakai seluruh jatah ${maxPhotoLimit}× HD Foto hari ini. Kuota akan otomatis kembali menjadi ${maxPhotoLimit} pada pukul 00:00.`;
+        emptyDesc.textContent = `Akun @${activeUsername} telah memakai seluruh jatah HD Foto hari ini. Kuota akan otomatis kembali pada pukul 00:00.`;
       } else {
         headerLimitPill.classList.remove('exhausted');
         accountLimitBanner.classList.remove('exhausted');
@@ -401,6 +571,52 @@
       ctx.putImageData(imgData, 0, 0);
     }
 
+    function drawStudioWatermark(ctx, w, h) {
+      if (!watermarkToggle.checked) return;
+      const baseText = globalConfig.defaultWatermark || 'Ultra-HD by kenzz';
+      const label = activeUsername ? `${baseText} • @${activeUsername}` : baseText;
+      const fontSize = Math.max(16, Math.round(w * 0.022));
+      ctx.save();
+      ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+      ctx.shadowBlur = 6;
+      ctx.textAlign = 'right';
+      ctx.fillText(label, w - Math.round(w * 0.03), h - Math.round(h * 0.025));
+      ctx.restore();
+    }
+
+    function updateExportDownloadLink() {
+      if (!isEnhancedReady) return;
+      const [mime, qStr, ext] = exportFormatSelect.value.split('|');
+      const quality = parseFloat(qStr) || 0.96;
+      const dataUrl = hdCanvas.toDataURL(mime, quality);
+      stagePhotoImg.src = dataUrl;
+      const stamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
+      downloadPhotoBtn.href = dataUrl;
+      downloadPhotoBtn.download = `UltraHD-Foto-${stamp}.${ext}`;
+      return dataUrl;
+    }
+
+    exportFormatSelect.addEventListener('change', updateExportDownloadLink);
+
+    function addPhotoToHistory(dataUrl) {
+      sessionPhotos.unshift(dataUrl);
+      if (sessionPhotos.length > 5) sessionPhotos.pop();
+      sessionHistoryCard.classList.remove('hidden');
+      sessionHistoryStrip.innerHTML = sessionPhotos.map((src, idx) =>
+        `<img class="history-thumb" src="${src}" data-idx="${idx}" alt="Riwayat ${idx + 1}" />`
+      ).join('');
+      sessionHistoryStrip.querySelectorAll('.history-thumb').forEach(img => {
+        img.addEventListener('click', () => {
+          const src = sessionPhotos[Number(img.dataset.idx)];
+          if (!src) return;
+          stagePhotoImg.src = src;
+          downloadPhotoBtn.href = src;
+        });
+      });
+    }
+
     uploadPhotoBtn.addEventListener('click', () => {
       if (remainingPhotoLimit <= 0) return;
       photoFileInput.click();
@@ -416,11 +632,20 @@
         const img = new Image();
         img.onload = () => {
           sourceImage = img;
-          stagePhotoImg.src = ev.target.result;
+          originalDataUrl = ev.target.result;
+          isEnhancedReady = false;
+
+          stagePhotoImg.src = originalDataUrl;
+          beforeOverlayImg.classList.add('hidden');
+          compareDivider.classList.add('hidden');
+          compareRange.classList.add('hidden');
+          genCaptionBtn.classList.add('hidden');
+          captionCard.classList.add('hidden');
+
           photoMetaBadge.textContent = `ASLI • ${img.naturalWidth}×${img.naturalHeight}`;
           photoMetaBadge.classList.remove('hd');
-          photoStatusText.textContent = `Terdeteksi Asli (${img.naturalWidth}×${img.naturalHeight}). Siap dipertajam ke Ultra-HD.`;
-          downloadPhotoBtn.href = ev.target.result;
+          photoStatusText.textContent = `Terdeteksi Asli (${img.naturalWidth}×${img.naturalHeight}). Pilih preset lalu ketuk Tingkatkan.`;
+          downloadPhotoBtn.href = originalDataUrl;
           downloadPhotoBtn.download = 'Foto-Asli.jpg';
 
           uploadPhotoBtn.classList.add('hidden');
@@ -435,36 +660,19 @@
     });
 
     enhancePhotoBtn.addEventListener('click', async () => {
-      if (!sourceImage) return;
+      if (!sourceImage || isCooldown) return;
       if (remainingPhotoLimit <= 0) {
         photoStatusText.textContent = `Limit harian HD Foto akun @${activeUsername} habis (0/${maxPhotoLimit}). Reset pukul 00:00.`;
         renderLimitUI();
         return;
       }
 
+      isCooldown = true;
+      setTimeout(() => { isCooldown = false; }, 3500);
+
       enhancePhotoBtn.disabled = true;
       enhancePhotoBtn.textContent = 'Mempertajam Foto ke Ultra-HD...';
-      photoStatusText.textContent = 'Menganalisis tekstur & melakukan upscaling 2×...';
-
-      let contrast = 104;
-      let saturate = 103;
-      try {
-        const data = await callVercelAI({
-          model: globalConfig.model,
-          messages: [{
-            role: 'user',
-            content: 'Upscale foto ke Ultra-HD 4K tanpa mengubah kecerahan (brightness wajib 100). Balas JSON saja: {"contrast": 104, "saturate": 103}'
-          }],
-          max_tokens: 60
-        });
-        const raw = data.choices?.[0]?.message?.content || '';
-        const match = raw.match(/\{[\s\S]*\}/);
-        if (match) {
-          const parsed = JSON.parse(match[0]);
-          contrast = Math.max(101, Math.min(106, Number(parsed.contrast) || 104));
-          saturate = Math.max(100, Math.min(106, Number(parsed.saturate) || 103));
-        }
-      } catch (e) {}
+      photoStatusText.textContent = `Menganalisis tekstur & menerapkan preset ${PRESET_FILTERS[selectedPreset].label}...`;
 
       const scale = sourceImage.naturalWidth < 1800 ? 2 : 1.5;
       const outW = Math.min(3840, Math.round(sourceImage.naturalWidth * scale));
@@ -476,11 +684,12 @@
       ctx.save();
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
-      ctx.filter = `brightness(100%) contrast(${contrast}%) saturate(${saturate}%)`;
+      ctx.filter = PRESET_FILTERS[selectedPreset].filter;
       ctx.drawImage(sourceImage, 0, 0, outW, outH);
       ctx.restore();
 
-      sharpenImage(ctx, outW, outH, 0.55);
+      sharpenImage(ctx, outW, outH, 0.58);
+      drawStudioWatermark(ctx, outW, outH);
 
       try {
         await consumeAccountPhotoLimit();
@@ -489,23 +698,72 @@
         return;
       }
 
-      const hdDataUrl = hdCanvas.toDataURL('image/jpeg', 0.96);
-      stagePhotoImg.src = hdDataUrl;
+      isEnhancedReady = true;
+      const hdDataUrl = updateExportDownloadLink();
+      addPhotoToHistory(hdDataUrl);
+
+      // Aktifkan Slider Before / After
+      beforeOverlayImg.src = originalDataUrl;
+      beforeOverlayImg.classList.remove('hidden');
+      compareDivider.classList.remove('hidden');
+      compareRange.classList.remove('hidden');
+      compareRange.value = 50;
+      updateCompareSlider(50);
+
+      genCaptionBtn.classList.remove('hidden');
       photoMetaBadge.textContent = `ULTRA-HD • ${outW}×${outH}`;
       photoMetaBadge.classList.add('hd');
 
       photoStatusText.textContent = remainingPhotoLimit > 0
-        ? `Berhasil dipertajam (${outW}×${outH})! Sisa limit hari ini: ${remainingPhotoLimit}/${maxPhotoLimit}.`
-        : `Berhasil dipertajam (${outW}×${outH})! Limit hari ini habis (0/${maxPhotoLimit}), kembali menjadi ${maxPhotoLimit} pukul 00:00.`;
+        ? `Selesai (${outW}×${outH})! Geser garis di foto untuk membandingkan Asli vs HD. Sisa limit: ${remainingPhotoLimit}/${maxPhotoLimit}.`
+        : `Selesai (${outW}×${outH})! Limit hari ini habis (0/${maxPhotoLimit}), reset pukul 00:00.`;
+    });
 
-      const stamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
-      downloadPhotoBtn.href = hdDataUrl;
-      downloadPhotoBtn.download = `UltraHD-Foto-${stamp}.jpg`;
+    genCaptionBtn.addEventListener('click', async () => {
+      genCaptionBtn.disabled = true;
+      captionCard.classList.remove('hidden');
+      captionLoadingTag.textContent = 'Menulis...';
+      captionList.innerHTML = '';
+
+      try {
+        const data = await callVercelAI({
+          model: globalConfig.model,
+          messages: [{
+            role: 'user',
+            content: `Buatkan 3 caption foto estetik singkat beserta hashtag untuk hasil foto Ultra-HD gaya "${PRESET_FILTERS[selectedPreset].label}". Balas JSON array string saja.`
+          }],
+          max_tokens: 180
+        });
+        const raw = data.choices?.[0]?.message?.content || '';
+        const match = raw.match(/\[[\s\S]*\]/);
+        const captions = match ? JSON.parse(match[0]) : [
+          'Kejernihan Ultra-HD dalam setiap sudut frame. #UltraHDStudio #4KPhoto',
+          'Detail tajam yang menghidupkan kembali momen berharga. #UltraHD #Photography',
+          'Crystal clear clarity, elevated to perfection. #4KEnhance #StudioVibes'
+        ];
+        captionLoadingTag.textContent = 'Siap Salin';
+        captionList.innerHTML = captions.map(c => `
+          <div class="caption-item">
+            <span>${c}</span>
+            <button class="copy-cap-btn" type="button" onclick="navigator.clipboard.writeText(${JSON.stringify(c)}); this.textContent='Tersalin!'">Salin</button>
+          </div>
+        `).join('');
+      } catch (err) {
+        captionLoadingTag.textContent = 'Selesai';
+        captionList.innerHTML = `<div class="caption-item"><span>Detail tajam Ultra-HD 4K. #UltraHDStudio</span></div>`;
+      } finally {
+        genCaptionBtn.disabled = false;
+      }
     });
 
     deletePhotoBtn.addEventListener('click', () => {
       sourceImage = null;
+      isEnhancedReady = false;
       stagePhotoImg.removeAttribute('src');
+      beforeOverlayImg.classList.add('hidden');
+      compareDivider.classList.add('hidden');
+      compareRange.classList.add('hidden');
+      captionCard.classList.add('hidden');
       stageCard.classList.remove('show');
       emptyState.style.display = 'flex';
       uploadPhotoBtn.classList.remove('hidden');
