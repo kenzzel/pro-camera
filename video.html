@@ -414,6 +414,7 @@
       background: #020305;
       display: block;
       margin: auto;
+      cursor: pointer;
     }
 
     .video-meta-badge {
@@ -438,6 +439,60 @@
       color: #020617;
       border-color: transparent;
       box-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
+    }
+
+    /* Kontrol Minimalis Kustom: Hanya Play/Stop & Replay (Tanpa Timeline/Detik & Tanpa Skip Maju) */
+    .custom-video-controls {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(6, 10, 18, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 6px 10px;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+    }
+
+    .vid-ctrl-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+
+    .vid-ctrl-btn:hover {
+      background: rgba(0, 240, 255, 0.18);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .vid-ctrl-btn:active {
+      transform: scale(0.95);
+    }
+
+    .vid-ctrl-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     .hd-loading-overlay {
@@ -913,8 +968,26 @@
     <!-- Panggung Studio HD Video -->
     <div class="studio-stage-card" id="studioStageCard">
       <div class="video-stage-preview" id="videoStagePreview">
-        <video id="stageVideoPlayer" controls playsinline preload="metadata"></video>
+        <!-- Tanpa atribut controls bawaan browser (hilangkan detik, seeker bar, dan tombol skip maju) -->
+        <video id="stageVideoPlayer" playsinline preload="metadata"></video>
         <span class="video-meta-badge" id="videoMetaBadge">MENDETEKSI...</span>
+
+        <!-- Hanya tombol Play/Stop dan Replay -->
+        <div class="custom-video-controls" id="customVideoControls">
+          <button class="vid-ctrl-btn" id="videoPlayStopBtn" type="button" aria-label="Putar atau Stop Video">
+            <svg id="playStopIcon" viewBox="0 0 24 24">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span id="playStopLabel">Play</span>
+          </button>
+          <button class="vid-ctrl-btn" id="videoReplayBtn" type="button" aria-label="Ulangi Video">
+            <svg viewBox="0 0 24 24">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+            <span>Replay</span>
+          </button>
+        </div>
 
         <div class="hd-loading-overlay" id="hdLoadingOverlay">
           <div class="laser-beam"></div>
@@ -1005,7 +1078,7 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
           </svg>
-          <span id="runHdVideoBtnLabel">HD-kan Video (720p HD)</span>
+          <span id="runHdVideoBtnLabel">Tingkatkan (720p HD)</span>
         </button>
 
         <div class="secondary-actions">
@@ -1069,6 +1142,11 @@
     const stageStatusText = document.getElementById('stageStatusText');
     const stepLadderHint = document.getElementById('stepLadderHint');
 
+    const videoPlayStopBtn = document.getElementById('videoPlayStopBtn');
+    const playStopIcon = document.getElementById('playStopIcon');
+    const playStopLabel = document.getElementById('playStopLabel');
+    const videoReplayBtn = document.getElementById('videoReplayBtn');
+
     const resCardBtns = document.querySelectorAll('.res-card-btn');
     const runHdVideoBtn = document.getElementById('runHdVideoBtn');
     const runHdVideoBtnLabel = document.getElementById('runHdVideoBtnLabel');
@@ -1091,15 +1169,48 @@
     let selectedResKey = '720p';
     let currentVideo = null;
 
-    function getSafeDuration(rawDur, fallbackDur = 0) {
-      if (typeof rawDur === 'number' && Number.isFinite(rawDur) && rawDur > 0) {
-        return rawDur;
+    function syncPlayStopButtonUI() {
+      if (stageVideoPlayer.paused || stageVideoPlayer.ended) {
+        playStopIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+        playStopLabel.textContent = 'Play';
+      } else {
+        playStopIcon.innerHTML = '<rect x="6" y="6" width="12" height="12" rx="1.5"></rect>';
+        playStopLabel.textContent = 'Stop';
       }
-      if (typeof fallbackDur === 'number' && Number.isFinite(fallbackDur) && fallbackDur > 0) {
-        return fallbackDur;
-      }
-      return 0;
     }
+
+    function togglePlayStopVideo() {
+      if (!stageVideoPlayer.src) return;
+      if (stageVideoPlayer.paused || stageVideoPlayer.ended) {
+        stageVideoPlayer.play().catch(() => {});
+      } else {
+        stageVideoPlayer.pause();
+      }
+      syncPlayStopButtonUI();
+    }
+
+    videoPlayStopBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      togglePlayStopVideo();
+    });
+
+    stageVideoPlayer.addEventListener('click', () => {
+      togglePlayStopVideo();
+    });
+
+    videoReplayBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!stageVideoPlayer.src) return;
+      try {
+        stageVideoPlayer.currentTime = 0;
+      } catch (err) {}
+      stageVideoPlayer.play().catch(() => {});
+      syncPlayStopButtonUI();
+    });
+
+    stageVideoPlayer.addEventListener('play', syncPlayStopButtonUI);
+    stageVideoPlayer.addEventListener('pause', syncPlayStopButtonUI);
+    stageVideoPlayer.addEventListener('ended', syncPlayStopButtonUI);
 
     function classifyVideoResolution(w, h) {
       if (!w || !h) return { shortName: 'SD', fullName: 'SD', rank: 480, dims: '' };
@@ -1274,7 +1385,6 @@
         origExt,
         outExt: origExt,
         origDurationSec: 0,
-        durationSec: 0,
         statusText: 'Mendeteksi resolusi video asli...'
       };
 
@@ -1289,14 +1399,14 @@
         videoStagePreview.style.aspectRatio = `${vw} / ${vh}`;
       }
 
+      syncPlayStopButtonUI();
+
       if (!currentVideo) return;
 
-      // Blob WebM hasil MediaRecorder sering mengembalikan duration = Infinity; warisi durasi asli jika Infinity
-      const validDur = getSafeDuration(stageVideoPlayer.duration, currentVideo.origDurationSec);
-      if (!currentVideo.isHD && validDur > 0) {
-        currentVideo.origDurationSec = validDur;
+      const rawDur = stageVideoPlayer.duration;
+      if (!currentVideo.isHD && Number.isFinite(rawDur) && rawDur > 0) {
+        currentVideo.origDurationSec = rawDur;
       }
-      currentVideo.durationSec = validDur;
 
       if (!currentVideo.isHD && vw > 0 && vh > 0) {
         currentVideo.origWidth = vw;
@@ -1309,8 +1419,8 @@
         videoMetaBadge.classList.remove('hd');
 
         const nextKey = getNextAllowedStepKey(currentVideo.origInfo.rank);
-        if (validDur > MAX_VIDEO_SECONDS) {
-          currentVideo.statusText = `Terdeteksi ${currentVideo.origInfo.fullName} (${Math.ceil(validDur)} dtk). Maksimal 1 menit (60 dtk).`;
+        if (currentVideo.origDurationSec > MAX_VIDEO_SECONDS) {
+          currentVideo.statusText = `Video melebihi batas maksimal 1 menit (${Math.ceil(currentVideo.origDurationSec)} dtk).`;
         } else if (!nextKey) {
           currentVideo.statusText = `Video asli sudah ${currentVideo.origInfo.fullName} (${vw}×${vh}) — resolusi maksimal.`;
         } else {
@@ -1388,6 +1498,7 @@
         videoStagePreview.style.aspectRatio = '1 / 1';
         stageVideoPlayer.pause();
         stageVideoPlayer.removeAttribute('src');
+        syncPlayStopButtonUI();
         return;
       }
 
@@ -1400,6 +1511,7 @@
         stageVideoPlayer.src = activeSrc;
       }
 
+      syncPlayStopButtonUI();
       syncStepLadderUI();
       stageStatusText.textContent = currentVideo.statusText;
       stageStatusBox.classList.toggle('enhanced', currentVideo.isHD);
@@ -1547,7 +1659,7 @@
       return { outW, outH };
     }
 
-    function attemptVideoEncode(sourceUrl, targetLong, targetShort, fps, bitrate, sharpBoost, params, withAudio, activePreset, knownDurationSec) {
+    function attemptVideoEncode(sourceUrl, targetLong, targetShort, fps, bitrate, sharpBoost, params, withAudio, activePreset, origDurationSec) {
       return new Promise((resolve, reject) => {
         hiddenSourceVideo.pause();
         hiddenSourceVideo.removeAttribute('src');
@@ -1578,8 +1690,12 @@
         hiddenSourceVideo.onerror = () => failOnce(new Error('Sumber video gagal didekode'));
 
         hiddenSourceVideo.onloadedmetadata = () => {
-          const validDuration = getSafeDuration(hiddenSourceVideo.duration, knownDurationSec);
-          if (validDuration > MAX_VIDEO_SECONDS) {
+          const metaDur = hiddenSourceVideo.duration;
+          const effectiveDur = (Number.isFinite(metaDur) && metaDur > 0)
+            ? metaDur
+            : ((Number.isFinite(origDurationSec) && origDurationSec > 0) ? origDurationSec : 10);
+
+          if (Number.isFinite(origDurationSec) && origDurationSec > MAX_VIDEO_SECONDS) {
             return failOnce(new Error('DURATION_OVER_1_MIN'));
           }
 
@@ -1651,10 +1767,10 @@
             const outExt = finalMime.includes('mp4') ? 'mp4' : 'webm';
             const blob = new Blob(chunks, { type: finalMime });
             const url = URL.createObjectURL(blob);
-            resolve({ url, outExt, width: outW, height: outH, fps, durationSec: validDuration });
+            resolve({ url, outExt, width: outW, height: outH, fps });
           };
 
-          const duration = Math.max(0.25, Math.min(60, validDuration || 10));
+          const duration = Math.max(0.25, Math.min(60, effectiveDur));
           safetyTimer = setTimeout(() => {
             try {
               if (recorder && recorder.state !== 'inactive') recorder.stop();
@@ -1722,7 +1838,7 @@
       });
     }
 
-    async function renderEnhancedVideoWithFallback(sourceUrl, preset, params, knownDurationSec) {
+    async function renderEnhancedVideoWithFallback(sourceUrl, preset, params, origDurationSec) {
       const plans = [
         { longDim: preset.targetLong, shortDim: preset.targetShort, fps: preset.fps, bitrate: preset.bitrate, sharp: preset.sharpBoost, audio: true },
         { longDim: preset.targetLong, shortDim: preset.targetShort, fps: Math.min(preset.fps, 60), bitrate: Math.round(preset.bitrate * 0.85), sharp: preset.sharpBoost, audio: false },
@@ -1742,7 +1858,7 @@
             params,
             plan.audio,
             preset,
-            knownDurationSec
+            origDurationSec
           );
         } catch (err) {
           if (err && err.message === 'DURATION_OVER_1_MIN') {
@@ -1757,9 +1873,9 @@
     runHdVideoBtn.addEventListener('click', async () => {
       if (!currentVideo || isProcessing) return;
 
-      const knownDur = getSafeDuration(currentVideo.durationSec, currentVideo.origDurationSec);
-      if (knownDur > MAX_VIDEO_SECONDS) {
-        currentVideo.statusText = `Durasi video ${Math.ceil(knownDur)} detik. Maksimal panjang video 1 menit (60 detik).`;
+      const origDur = Number(currentVideo.origDurationSec) || 0;
+      if (Number.isFinite(origDur) && origDur > MAX_VIDEO_SECONDS) {
+        currentVideo.statusText = `Video melebihi batas maksimal 1 menit (${Math.ceil(origDur)} dtk).`;
         renderVideoPage();
         return;
       }
@@ -1783,6 +1899,7 @@
       loadingHeadlineText.textContent = `MENINGKATKAN ${fromShort} → ${preset.label} ${preset.tag}`;
 
       stageVideoPlayer.pause();
+      syncPlayStopButtonUI();
       setVideoProgress(1, preset);
       hdLoadingOverlay.classList.add('show');
 
@@ -1823,7 +1940,7 @@
 
       try {
         await animateProgressSmoothly(8, 14, 300, preset);
-        const result = await renderEnhancedVideoWithFallback(inputVideoUrl, preset, params, knownDur);
+        const result = await renderEnhancedVideoWithFallback(inputVideoUrl, preset, params, origDur);
 
         const finishingMs = Math.round(preset.resWeightMs * signal.factor);
         await animateProgressSmoothly(84, 100, finishingMs, preset);
@@ -1844,7 +1961,6 @@
         currentVideo.isHD = true;
         currentVideo.resLabel = actualOut.fullName;
         currentVideo.fps = preset.fps;
-        currentVideo.durationSec = getSafeDuration(result.durationSec, knownDur);
 
         if (nextAfterKey) {
           const nextAfterPreset = RES_PRESETS[nextAfterKey];
