@@ -92,6 +92,18 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
 
+    .pin-badge {
+      align-self: center;
+      background: rgba(0, 240, 255, 0.12);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: var(--cyan);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+
     .auth-tabs {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
       background: rgba(6, 9, 15, 0.8); padding: 5px; border-radius: 12px;
@@ -279,11 +291,27 @@
     </div>
     <div class="header-actions">
       <button class="install-pwa-btn hidden" id="installPwaBtn" type="button">Install App</button>
-      <span class="account-pill" id="headerAccountPill">TAMU</span>
+      <span class="account-pill" id="headerAccountPill">TERKUNCI</span>
     </div>
   </header>
 
-  <section class="auth-card" id="authGateCard">
+  <!-- GERBANG PIN AKSES STUDIO -->
+  <section class="auth-card" id="pinGateCard">
+    <span class="pin-badge">KEAMANAN STUDIO</span>
+    <h2>Masukkan PIN Akses Studio</h2>
+    <p>Masukkan PIN akses resmi dari Owner untuk membuka halaman login & layanan Ultra-HD Studio.</p>
+
+    <div class="field-group">
+      <label>PIN Akses</label>
+      <input type="password" class="field-input" id="studioPinInput" placeholder="Masukkan PIN akses studio..." autocomplete="off" />
+    </div>
+
+    <button class="shutter-btn" id="verifyPinBtn" type="button" style="width: 100%;">Buka Akses Studio</button>
+    <div class="auth-msg" id="pinErrorMsg"></div>
+  </section>
+
+  <!-- GERBANG AKUN (MUNCUL SETELAH PIN VALID) -->
+  <section class="auth-card hidden" id="authGateCard">
     <div class="auth-tabs">
       <button class="auth-tab-btn active" id="tabLoginBtn" type="button">Masuk Akun</button>
       <button class="auth-tab-btn" id="tabRegisterBtn" type="button">Daftar Baru</button>
@@ -426,6 +454,7 @@
     let globalConfig = {
       apiKey: 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno',
       model: 'blenger/deepseek-v4.1-flash',
+      mainPin: 'kenzz2026',
       dailyLimit: 5,
       siteOpen: true,
       maintenanceMsg: 'Website sedang dalam pemeliharaan oleh Owner.',
@@ -458,6 +487,11 @@
     const potretDisabledMsg = document.getElementById('potretDisabledMsg');
 
     const headerAccountPill = document.getElementById('headerAccountPill');
+    const pinGateCard = document.getElementById('pinGateCard');
+    const studioPinInput = document.getElementById('studioPinInput');
+    const verifyPinBtn = document.getElementById('verifyPinBtn');
+    const pinErrorMsg = document.getElementById('pinErrorMsg');
+
     const authGateCard = document.getElementById('authGateCard');
     const mainAppShell = document.getElementById('mainAppShell');
     const tabLoginBtn = document.getElementById('tabLoginBtn');
@@ -582,6 +616,38 @@
       } catch (e) {}
     }
 
+    // LOGIKA VERIFIKASI PIN AKSES STUDIO
+    function unlockPinGate() {
+      sessionStorage.setItem('uhd_pin_unlocked', 'true');
+      pinGateCard.classList.add('hidden');
+      authGateCard.classList.remove('hidden');
+      headerAccountPill.textContent = 'TAMU';
+    }
+
+    function handleVerifyPin() {
+      pinErrorMsg.textContent = '';
+      const enteredPin = studioPinInput.value.trim();
+      const validPin = (globalConfig.mainPin || 'kenzz2026').trim();
+
+      if (!enteredPin) {
+        pinErrorMsg.textContent = 'Silakan masukkan PIN akses terlebih dahulu.';
+        return;
+      }
+      if (enteredPin !== validPin) {
+        pinErrorMsg.textContent = 'PIN akses salah! Hubungi Owner untuk mendapatkan PIN.';
+        studioPinInput.value = '';
+        studioPinInput.focus();
+        return;
+      }
+
+      unlockPinGate();
+    }
+
+    verifyPinBtn.addEventListener('click', handleVerifyPin);
+    studioPinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleVerifyPin();
+    });
+
     async function handleAuthSubmit() {
       authErrorMsg.textContent = '';
       submitAuthBtn.disabled = true;
@@ -619,6 +685,7 @@
       const lim = dailyLimit || globalConfig.dailyLimit || 5;
       headerAccountPill.textContent = `@${username}`;
       loggedInInfo.textContent = `Akun: @${username} • Kuota: ${remPhoto}/${lim} Foto, ${remVideo}/${lim} Video`;
+      pinGateCard.classList.add('hidden');
       authGateCard.classList.add('hidden');
       mainAppShell.classList.remove('hidden');
       if (globalConfig.enablePotret !== false) {
@@ -628,10 +695,14 @@
 
     logoutBtn.addEventListener('click', () => {
       localStorage.removeItem('uhd_account_user');
+      sessionStorage.removeItem('uhd_pin_unlocked');
       if (activeStream) activeStream.getTracks().forEach(t => t.stop());
-      headerAccountPill.textContent = 'TAMU';
+      headerAccountPill.textContent = 'TERKUNCI';
+      studioPinInput.value = '';
+      pinErrorMsg.textContent = '';
       mainAppShell.classList.add('hidden');
-      authGateCard.classList.remove('hidden');
+      authGateCard.classList.add('hidden');
+      pinGateCard.classList.remove('hidden');
     });
 
     redeemVoucherBtn.addEventListener('click', async () => {
@@ -854,17 +925,25 @@
 
     window.addEventListener('DOMContentLoaded', async () => {
       await fetchServerConfig();
+
+      const isPinUnlocked = sessionStorage.getItem('uhd_pin_unlocked') === 'true';
       const savedUser = localStorage.getItem('uhd_account_user');
+
       if (savedUser) {
         try {
           const res = await fetch(`/api/limit?username=${encodeURIComponent(savedUser)}`);
           if (res.ok) {
             const lim = await res.json();
+            sessionStorage.setItem('uhd_pin_unlocked', 'true');
             enterStudio(savedUser, lim.remPhoto, lim.remVideo, lim.dailyLimit);
             return;
           }
         } catch (e) {}
         localStorage.removeItem('uhd_account_user');
+      }
+
+      if (isPinUnlocked) {
+        unlockPinGate();
       }
     });
   </script>
