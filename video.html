@@ -374,7 +374,7 @@
     .video-empty-state p {
       font-size: 0.8rem;
       color: var(--muted);
-      max-width: 330px;
+      max-width: 340px;
       line-height: 1.45;
     }
 
@@ -419,6 +419,20 @@
       object-fit: contain;
       background: #020305;
       display: block;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Decoder berada tepat di dalam viewport agar Chrome Android selalu merender frame video */
+    .viewport-decoder-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0.005;
+      pointer-events: none;
+      z-index: 1;
     }
 
     .video-meta-badge {
@@ -754,17 +768,6 @@
       background: rgba(248, 113, 113, 0.07);
     }
 
-    .hidden-decoder-box {
-      position: fixed;
-      left: -9999px;
-      top: 0;
-      width: 2px;
-      height: 2px;
-      opacity: 0.01;
-      pointer-events: none;
-      overflow: hidden;
-    }
-
     canvas {
       display: none;
     }
@@ -877,13 +880,15 @@
         </svg>
       </div>
       <h3>Belum Ada Video Dipilih</h3>
-      <p>Ketuk <strong>Pilih Video dari Galeri HP</strong> di atas untuk mempertajam detail video ke 720p, 1080p, 2K, atau 4K tanpa mengubah pencahayaan asli.</p>
+      <p>Ketuk <strong>Pilih Video dari Galeri HP</strong> di atas untuk mempertajam detail video (durasi maksimal <strong>1 menit</strong>) ke 720p, 1080p, 2K, atau 4K.</p>
     </div>
 
     <!-- Panggung Studio HD Video -->
     <div class="studio-stage-card" id="studioStageCard">
       <div class="video-stage-preview">
         <video id="stageVideoPlayer" controls playsinline preload="metadata"></video>
+        <!-- Decoder ditempatkan dalam viewport agar Chrome Android aktif merender frame -->
+        <video id="hiddenSourceVideo" class="viewport-decoder-video" playsinline muted preload="auto"></video>
         <span class="video-meta-badge" id="videoMetaBadge">ASLI</span>
 
         <div class="hd-loading-overlay" id="hdLoadingOverlay">
@@ -1004,15 +1009,13 @@
     </div>
   </main>
 
-  <div class="hidden-decoder-box" aria-hidden="true">
-    <video id="hiddenSourceVideo" playsinline muted preload="auto"></video>
-  </div>
   <canvas id="videoCanvas"></canvas>
 
   <script>
     const DEFAULT_API_KEY = 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno';
     const DEFAULT_MODEL = 'blenger/deepseek-v4.1-flash';
     const RING_CIRCUMFERENCE = 2 * Math.PI * 48;
+    const MAX_VIDEO_SECONDS = 60.5; // Maksimal 1 menit (60 detik)
 
     const RES_PRESETS = {
       '720p': { label: '720p', tag: 'HD', targetDim: 1280, sharpBoost: 0.45, bitrate: 5500000, resWeightMs: 1400 },
@@ -1144,11 +1147,23 @@
         fps: 60,
         origExt,
         outExt: origExt,
+        durationSec: 0,
         statusText: 'Video siap ditingkatkan. Pilih resolusi di bawah.'
       };
 
       videoFileInput.value = '';
       renderVideoPage();
+    });
+
+    stageVideoPlayer.addEventListener('loadedmetadata', () => {
+      if (!currentVideo) return;
+      const dur = stageVideoPlayer.duration || 0;
+      currentVideo.durationSec = dur;
+      if (dur > MAX_VIDEO_SECONDS) {
+        stageStatusText.textContent = `Durasi video ${Math.ceil(dur)} detik (maksimal 1 menit / 60 detik).`;
+      } else if (!currentVideo.isHD && dur > 0) {
+        stageStatusText.textContent = `Video siap (${Math.round(dur)} detik). Pilih resolusi di bawah.`;
+      }
     });
 
     function updateActionButtonLabel() {
@@ -1287,7 +1302,6 @@
       return list.filter(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
     }
 
-    // Penajaman detail per-frame tanpa efek silau
     function sharpenFrameCrisp(ctx, w, h, strength) {
       if (strength <= 0.15 || w * h > 1600000) return;
       const imgData = ctx.getImageData(0, 0, w, h);
@@ -1326,9 +1340,11 @@
 
         let settled = false;
         let safetyTimer = null;
+        let progressMonitor = null;
 
         const cleanup = () => {
           if (safetyTimer) clearTimeout(safetyTimer);
+          if (progressMonitor) clearInterval(progressMonitor);
           hiddenSourceVideo.onloadedmetadata = null;
           hiddenSourceVideo.onended = null;
           hiddenSourceVideo.onerror = null;
@@ -1344,6 +1360,11 @@
         hiddenSourceVideo.onerror = () => failOnce(new Error('Sumber video gagal didekode'));
 
         hiddenSourceVideo.onloadedmetadata = () => {
+          const rawDuration = hiddenSourceVideo.duration || 1;
+          if (rawDuration > MAX_VIDEO_SECONDS) {
+            return failOnce(new Error('DURATION_OVER_1_MIN'));
+          }
+
           const srcW = hiddenSourceVideo.videoWidth || 1280;
           const srcH = hiddenSourceVideo.videoHeight || 720;
           const longest = Math.max(srcW, srcH);
@@ -1354,6 +1375,9 @@
 
           videoCanvas.width = outW;
           videoCanvas.height = outH;
+
+          // Gambar frame pertama langsung agar track stream tidak kosong
+          vCtx.drawImage(hiddenSourceVideo, 0, 0, outW, outH);
 
           const canvasStream = videoCanvas.captureStream(fps);
           const combinedStream = new MediaStream();
@@ -1417,22 +1441,19 @@
             resolve({ url, outExt, width: outW, height: outH });
           };
 
-          const duration = Math.max(0.25, hiddenSourceVideo.duration || 1);
+          const duration = Math.max(0.25, Math.min(60, rawDuration));
+          // Batas waktu dinamis mendukung penuh hingga 1 menit (60 detik + 25 detik buffer)
           safetyTimer = setTimeout(() => {
             try {
               if (recorder && recorder.state !== 'inactive') recorder.stop();
             } catch (e) {}
-          }, Math.round(duration * 1000 + 8000));
+          }, Math.round(duration * 1000 + 25000));
 
           const safeBrightness = Math.max(99, Math.min(101, Number(params.brightness) || 100));
           const safeContrast = Math.max(101, Math.min(104, Number(params.contrast) || 103));
           const safeSaturate = Math.max(100, Math.min(104, Number(params.saturate) || 102));
 
-          let rafId = null;
-
-          function drawFrame() {
-            if (settled || hiddenSourceVideo.paused || hiddenSourceVideo.ended) return;
-
+          function paintCurrentFrame() {
             vCtx.save();
             vCtx.imageSmoothingEnabled = true;
             vCtx.imageSmoothingQuality = 'high';
@@ -1445,28 +1466,40 @@
             const ratio = Math.min(0.99, hiddenSourceVideo.currentTime / duration);
             const pct = 14 + ratio * 70;
             setVideoProgress(pct, RES_PRESETS[selectedResKey].label);
+          }
 
-            rafId = requestAnimationFrame(drawFrame);
+          function onVideoFrame() {
+            if (settled || hiddenSourceVideo.paused || hiddenSourceVideo.ended) return;
+            paintCurrentFrame();
+            if (hiddenSourceVideo.requestVideoFrameCallback) {
+              hiddenSourceVideo.requestVideoFrameCallback(onVideoFrame);
+            } else {
+              requestAnimationFrame(onVideoFrame);
+            }
           }
 
           hiddenSourceVideo.onended = () => {
-            if (rafId) cancelAnimationFrame(rafId);
+            paintCurrentFrame();
             setTimeout(() => {
               try {
                 if (recorder.state !== 'inactive') recorder.stop();
               } catch (e) {}
-            }, 180);
+            }, 220);
           };
 
           try {
-            recorder.start(250);
+            recorder.start(300);
           } catch (err) {
             return failOnce(err);
           }
 
           hiddenSourceVideo.currentTime = 0;
           hiddenSourceVideo.play().then(() => {
-            drawFrame();
+            if (hiddenSourceVideo.requestVideoFrameCallback) {
+              hiddenSourceVideo.requestVideoFrameCallback(onVideoFrame);
+            } else {
+              requestAnimationFrame(onVideoFrame);
+            }
           }).catch(err => {
             try {
               if (recorder.state !== 'inactive') recorder.stop();
@@ -1497,6 +1530,9 @@
             plan.audio
           );
         } catch (err) {
+          if (err && err.message === 'DURATION_OVER_1_MIN') {
+            throw err;
+          }
           lastErr = err;
         }
       }
@@ -1505,6 +1541,12 @@
 
     runHdVideoBtn.addEventListener('click', async () => {
       if (!currentVideo || isProcessing) return;
+
+      if (currentVideo.durationSec > MAX_VIDEO_SECONDS) {
+        currentVideo.statusText = `Durasi video ${Math.ceil(currentVideo.durationSec)} detik. Maksimal panjang video 1 menit (60 detik).`;
+        renderVideoPage();
+        return;
+      }
 
       const preset = RES_PRESETS[selectedResKey] || RES_PRESETS['1080p'];
       isProcessing = true;
@@ -1571,7 +1613,11 @@
 
         await new Promise(r => setTimeout(r, 260));
       } catch (err) {
-        currentVideo.statusText = 'Gagal memproses video. Pastikan video berdurasi pendek atau format MP4.';
+        if (err && err.message === 'DURATION_OVER_1_MIN') {
+          currentVideo.statusText = 'Durasi video melebihi 1 menit. Gunakan video maksimal 1 menit (60 detik).';
+        } else {
+          currentVideo.statusText = 'Gagal memproses video. Coba unggah ulang video (maksimal 1 menit).';
+        }
       }
 
       hdLoadingOverlay.classList.remove('show');
