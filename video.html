@@ -950,7 +950,7 @@
         </div>
 
         <div class="step-ladder-hint" id="stepLadderHint">
-          <span>Tahap bertingkat: 720p 30fps → 1080p 60fps → 2K 60fps → 4K 120fps</span>
+          <span>Tahap bertingkat: 720p → 1080p → 2K → 4K</span>
         </div>
 
         <div class="res-selector-grid" id="resSelectorGrid">
@@ -1005,7 +1005,7 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
           </svg>
-          <span id="runHdVideoBtnLabel">HD-kan Video (720p HD • 30 FPS)</span>
+          <span id="runHdVideoBtnLabel">HD-kan Video (720p HD)</span>
         </button>
 
         <div class="secondary-actions">
@@ -1043,7 +1043,6 @@
 
     const LADDER_ORDER = ['720p', '1080p', '2k', '4k'];
 
-    // Tiap resolusi sudah digabung langsung dengan paket FPS-nya masing-masing
     const RES_PRESETS = {
       '720p': { key: '720p', rank: 720, label: '720p', tag: 'HD', fps: 30, targetLong: 1280, targetShort: 720, sharpBoost: 0.45, bitrate: 6000000, resWeightMs: 1400 },
       '1080p': { key: '1080p', rank: 1080, label: '1080p', tag: 'FHD', fps: 60, targetLong: 1920, targetShort: 1080, sharpBoost: 0.65, bitrate: 10500000, resWeightMs: 2600 },
@@ -1162,7 +1161,7 @@
       });
 
       if (!nextAllowedKey) {
-        stepLadderHint.textContent = 'Resolusi maksimal 4K UHD • 120 FPS sudah tercapai.';
+        stepLadderHint.textContent = 'Resolusi maksimal 4K UHD sudah tercapai.';
       } else {
         const currentLabel = currentVideo && (currentVideo.outInfo || currentVideo.origInfo)
           ? (currentVideo.outInfo || currentVideo.origInfo).shortName
@@ -1171,8 +1170,8 @@
         const nextIdx = LADDER_ORDER.indexOf(nextAllowedKey);
         const afterPreset = nextIdx < LADDER_ORDER.length - 1 ? RES_PRESETS[LADDER_ORDER[nextIdx + 1]] : null;
         stepLadderHint.textContent = afterPreset
-          ? `Tahap saat ini: ${currentLabel} → ${nextPreset.label} ${nextPreset.fps}fps (buka ${afterPreset.label} ${afterPreset.fps}fps setelah ini)`
-          : `Tahap akhir: ${currentLabel} → ${nextPreset.label} ${nextPreset.tag} (${nextPreset.fps} FPS)`;
+          ? `Tahap saat ini: ${currentLabel} → ${nextPreset.label} (buka ${afterPreset.label} setelah ini)`
+          : `Tahap akhir: ${currentLabel} → ${nextPreset.label} ${nextPreset.tag}`;
       }
     }
 
@@ -1300,7 +1299,7 @@
           currentVideo.statusText = `Video asli sudah ${currentVideo.origInfo.fullName} (${vw}×${vh}) — resolusi maksimal.`;
         } else {
           const nextPreset = RES_PRESETS[nextKey];
-          currentVideo.statusText = `Terdeteksi Asli: ${currentVideo.origInfo.fullName} (${vw}×${vh}). Tahap berikut: ${nextPreset.label} ${nextPreset.fps} FPS.`;
+          currentVideo.statusText = `Terdeteksi Asli: ${currentVideo.origInfo.fullName} (${vw}×${vh}). Tahap berikut: ${nextPreset.label} ${nextPreset.tag}.`;
         }
         stageStatusText.textContent = currentVideo.statusText;
         updateActionButtonLabel();
@@ -1311,14 +1310,14 @@
 
         const origLabel = currentVideo.origInfo ? currentVideo.origInfo.shortName : 'Asli';
         const nextKey = getNextAllowedStepKey(actualOut.rank);
-        videoMetaBadge.textContent = `${actualOut.fullName} (${vw}×${vh}) • ${currentVideo.fps} FPS`;
+        videoMetaBadge.textContent = `${actualOut.fullName} (${vw}×${vh})`;
         videoMetaBadge.classList.add('hd');
 
         if (nextKey) {
           const nextPreset = RES_PRESETS[nextKey];
-          currentVideo.statusText = `Berhasil: ${origLabel} → ${actualOut.fullName} (${currentVideo.fps} FPS). Siap lanjut ke ${nextPreset.label} ${nextPreset.fps} FPS!`;
+          currentVideo.statusText = `Berhasil: ${origLabel} → ${actualOut.fullName}. Siap lanjut ke ${nextPreset.label} ${nextPreset.tag}!`;
         } else {
-          currentVideo.statusText = `Selesai: ${origLabel} → ${actualOut.fullName} (${vw}×${vh} • ${currentVideo.fps} FPS) — Maksimal!`;
+          currentVideo.statusText = `Selesai: ${origLabel} → ${actualOut.fullName} (${vw}×${vh}) — Maksimal!`;
         }
         stageStatusText.textContent = currentVideo.statusText;
         updateActionButtonLabel();
@@ -1333,13 +1332,13 @@
 
       if (!nextKey) {
         runHdVideoBtn.disabled = true;
-        runHdVideoBtnLabel.textContent = `Sudah Resolusi Maksimal (${fromShort || '4K UHD'} • 120 FPS)`;
+        runHdVideoBtnLabel.textContent = `Sudah Resolusi Maksimal (${fromShort || '4K UHD'})`;
         return;
       }
 
       runHdVideoBtn.disabled = false;
       const preset = RES_PRESETS[nextKey];
-      runHdVideoBtnLabel.textContent = `Tingkatkan (${fromShort ? fromShort + ' → ' : ''}${preset.label} ${preset.tag} • ${preset.fps} FPS)`;
+      runHdVideoBtnLabel.textContent = `Tingkatkan (${fromShort ? fromShort + ' → ' : ''}${preset.label} ${preset.tag})`;
     }
 
     resCardBtns.forEach(btn => {
@@ -1353,14 +1352,14 @@
         if (!clickedPreset) return;
 
         if (currentRank >= clickedPreset.rank) {
-          stageStatusText.textContent = `Video sudah berada di ${clickedPreset.label} ${clickedPreset.tag} (${clickedPreset.fps} FPS) atau lebih tinggi.`;
+          stageStatusText.textContent = `Video sudah berada di ${clickedPreset.label} ${clickedPreset.tag} atau lebih tinggi.`;
           return;
         }
 
         if (clickedKey !== nextKey && nextKey) {
           const requiredIdx = LADDER_ORDER.indexOf(clickedKey) - 1;
           const prevPreset = RES_PRESETS[LADDER_ORDER[Math.max(0, requiredIdx)]];
-          stageStatusText.textContent = `Harus bertahap satu per satu: tingkatkan ke ${prevPreset.label} (${prevPreset.fps} FPS) dulu sebelum ke ${clickedPreset.label} (${clickedPreset.fps} FPS).`;
+          stageStatusText.textContent = `Harus bertahap satu per satu: tingkatkan ke ${prevPreset.label} ${prevPreset.tag} dulu sebelum ke ${clickedPreset.label} ${clickedPreset.tag}.`;
         }
       });
     });
@@ -1392,7 +1391,7 @@
 
       if (currentVideo.isHD) {
         const outDims = currentVideo.outWidth && currentVideo.outHeight ? ` (${currentVideo.outWidth}×${currentVideo.outHeight})` : '';
-        videoMetaBadge.textContent = `${currentVideo.resLabel}${outDims} • ${currentVideo.fps} FPS`;
+        videoMetaBadge.textContent = `${currentVideo.resLabel}${outDims}`;
         videoMetaBadge.classList.add('hd');
       } else if (currentVideo.origInfo) {
         videoMetaBadge.textContent = `ASLI • ${currentVideo.origInfo.fullName} (${currentVideo.origInfo.dims})`;
@@ -1407,7 +1406,7 @@
       const stamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
       stageDownloadBtn.href = activeSrc;
       stageDownloadBtn.download = currentVideo.isHD
-        ? `UltraHD-${currentVideo.resLabel.replace(/\s+/g, '')}-${currentVideo.fps}FPS-${stamp}.${currentVideo.outExt}`
+        ? `UltraHD-${currentVideo.resLabel.replace(/\s+/g, '')}-${stamp}.${currentVideo.outExt}`
         : `Video-Asli-${stamp}.${currentVideo.origExt}`;
     }
 
@@ -1441,13 +1440,13 @@
       if (val < 18) {
         loadingStageText.textContent = `Menganalisis frame ${fromShort}...`;
       } else if (val < 52) {
-        loadingStageText.textContent = `Upscaling ${fromShort} → ${preset.label} (${preset.fps} FPS)...`;
+        loadingStageText.textContent = `Upscaling ${fromShort} → ${preset.label} ${preset.tag}...`;
       } else if (val < 86) {
         loadingStageText.textContent = `Mempertajam detail & tekstur ${preset.label}...`;
       } else if (val < 100) {
         loadingStageText.textContent = 'Menyempurnakan encoding akhir...';
       } else {
-        loadingStageText.textContent = `Selesai! ${fromShort} → ${preset.label} (${preset.fps} FPS)...`;
+        loadingStageText.textContent = `Selesai! ${fromShort} → ${preset.label} ${preset.tag}...`;
       }
     }
 
@@ -1750,7 +1749,7 @@
       const currentRank = getCurrentVideoRank();
       const nextAllowedKey = getNextAllowedStepKey(currentRank);
       if (!nextAllowedKey) {
-        currentVideo.statusText = 'Video sudah berada di resolusi maksimal 4K UHD (120 FPS).';
+        currentVideo.statusText = 'Video sudah berada di resolusi maksimal 4K UHD.';
         renderVideoPage();
         return;
       }
@@ -1762,8 +1761,8 @@
 
       isProcessing = true;
       runHdVideoBtn.disabled = true;
-      runHdVideoBtnLabel.textContent = `Memproses ${fromShort} → ${preset.label} ${preset.fps} FPS...`;
-      loadingHeadlineText.textContent = `MENINGKATKAN ${fromShort} → ${preset.label} ${preset.fps} FPS`;
+      runHdVideoBtnLabel.textContent = `Memproses ${fromShort} → ${preset.label} ${preset.tag}...`;
+      loadingHeadlineText.textContent = `MENINGKATKAN ${fromShort} → ${preset.label} ${preset.tag}`;
 
       stageVideoPlayer.pause();
       setVideoProgress(1, preset);
@@ -1779,7 +1778,7 @@
       let apiLatencyMs = 600;
 
       const initialSignal = detectSignalProfile(apiLatencyMs);
-      loadingSignalText.textContent = `${initialSignal.label} • ${fromShort} → ${preset.label} ${preset.fps} FPS`;
+      loadingSignalText.textContent = `${initialSignal.label} • ${fromShort} → ${preset.label} ${preset.tag}`;
 
       try {
         await animateProgressSmoothly(1, 8, 350, preset);
@@ -1802,7 +1801,7 @@
       }
 
       const signal = detectSignalProfile(apiLatencyMs);
-      loadingSignalText.textContent = `${signal.label} • Kalibrasi ${fromShort} → ${preset.label} ${preset.fps} FPS`;
+      loadingSignalText.textContent = `${signal.label} • Kalibrasi ${fromShort} → ${preset.label} ${preset.tag}`;
 
       try {
         await animateProgressSmoothly(8, 14, 300, preset);
@@ -1830,9 +1829,9 @@
 
         if (nextAfterKey) {
           const nextAfterPreset = RES_PRESETS[nextAfterKey];
-          currentVideo.statusText = `Berhasil: ${origLabel} → ${actualOut.fullName} (${preset.fps} FPS). Siap lanjut ke ${nextAfterPreset.label} ${nextAfterPreset.fps} FPS!`;
+          currentVideo.statusText = `Berhasil: ${origLabel} → ${actualOut.fullName}. Siap lanjut ke ${nextAfterPreset.label} ${nextAfterPreset.tag}!`;
         } else {
-          currentVideo.statusText = `Selesai: ${origLabel} → ${actualOut.fullName} (${result.width}×${result.height} • ${preset.fps} FPS) — Maksimal!`;
+          currentVideo.statusText = `Selesai: ${origLabel} → ${actualOut.fullName} (${result.width}×${result.height}) — Maksimal!`;
         }
 
         await new Promise(r => setTimeout(r, 260));
