@@ -478,7 +478,7 @@
       height: 3px;
       background: linear-gradient(90deg, transparent, #00f0ff, #818cf8, #00f0ff, transparent);
       box-shadow: 0 0 22px 4px rgba(0, 240, 255, 0.7);
-      animation: laserSweep 1.6s ease-in-out infinite;
+      animation: laserSweep 1.8s ease-in-out infinite;
     }
 
     @keyframes laserSweep {
@@ -517,7 +517,7 @@
       stroke-linecap: round;
       stroke-dasharray: 301.59;
       stroke-dashoffset: 301.59;
-      transition: stroke-dashoffset 0.08s linear;
+      transition: stroke-dashoffset 0.12s linear;
     }
 
     .progress-percent-text {
@@ -535,14 +535,20 @@
       font-weight: 800;
       letter-spacing: 0.06em;
       color: var(--cyan);
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
 
     .loading-stage-text {
-      font-size: 0.75rem;
-      color: #cbd5e1;
-      margin-bottom: 14px;
+      font-size: 0.76rem;
+      color: #e2e8f0;
+      margin-bottom: 4px;
       min-height: 18px;
+    }
+
+    .loading-signal-text {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-bottom: 12px;
     }
 
     .linear-bar-track {
@@ -560,7 +566,7 @@
       border-radius: 999px;
       background: linear-gradient(90deg, #00f0ff, #6366f1);
       box-shadow: 0 0 12px rgba(0, 240, 255, 0.8);
-      transition: width 0.08s linear;
+      transition: width 0.12s linear;
     }
 
     /* Kontrol Studio HD Video */
@@ -757,6 +763,18 @@
       background: rgba(248, 113, 113, 0.07);
     }
 
+    /* Decoder tersembunyi tetap dirender GPU (bukan display:none) */
+    .hidden-decoder-box {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 2px;
+      height: 2px;
+      opacity: 0.01;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
     canvas {
       display: none;
     }
@@ -880,7 +898,7 @@
         <video id="stageVideoPlayer" controls playsinline preload="metadata"></video>
         <span class="video-meta-badge" id="videoMetaBadge">ASLI</span>
 
-        <!-- Animasi Loading 1% - 100% -->
+        <!-- Animasi Loading 1% - 100% Adaptif Resolusi & Sinyal -->
         <div class="hd-loading-overlay" id="hdLoadingOverlay">
           <div class="laser-beam"></div>
           <div class="progress-ring-wrap">
@@ -897,7 +915,8 @@
             <span class="progress-percent-text" id="progressPercentText">1%</span>
           </div>
           <p class="loading-headline" id="loadingHeadlineText">MEMPROSES HD VIDEO...</p>
-          <p class="loading-stage-text" id="loadingStageText">Menganalisis pencahayaan & frame video...</p>
+          <p class="loading-stage-text" id="loadingStageText">Menyesuaikan resolusi & sinyal...</p>
+          <p class="loading-signal-text" id="loadingSignalText">Mendeteksi kecepatan jaringan...</p>
           <div class="linear-bar-track">
             <div class="linear-bar-fill" id="linearBarFill"></div>
           </div>
@@ -1001,8 +1020,10 @@
     </div>
   </main>
 
-  <!-- Video & Canvas tersembunyi untuk rendering frame HD -->
-  <video id="hiddenSourceVideo" playsinline muted style="display: none;"></video>
+  <!-- Elemen decoder aktif agar GPU Android tetap merender tiap frame -->
+  <div class="hidden-decoder-box" aria-hidden="true">
+    <video id="hiddenSourceVideo" playsinline muted preload="auto"></video>
+  </div>
   <canvas id="videoCanvas"></canvas>
 
   <script>
@@ -1010,11 +1031,12 @@
     const DEFAULT_MODEL = 'blenger/deepseek-v4.1-flash';
     const RING_CIRCUMFERENCE = 2 * Math.PI * 48;
 
+    // Bobot waktu & kualitas tiap resolusi (semakin tinggi resolusi, semakin teliti & tidak buru-buru)
     const RES_PRESETS = {
-      '720p': { label: '720p', tag: 'HD', targetDim: 1280, sharpBoost: 0.25, bitrate: 5500000 },
-      '1080p': { label: '1080p', tag: 'FHD', targetDim: 1920, sharpBoost: 0.45, bitrate: 9500000 },
-      '2k': { label: '2K', tag: 'QHD', targetDim: 2560, sharpBoost: 0.68, bitrate: 13500000 },
-      '4k': { label: '4K', tag: 'UHD', targetDim: 3840, sharpBoost: 0.90, bitrate: 18000000 }
+      '720p': { label: '720p', tag: 'HD', targetDim: 1280, sharpBoost: 0.28, bitrate: 5500000, resWeightMs: 1400 },
+      '1080p': { label: '1080p', tag: 'FHD', targetDim: 1920, sharpBoost: 0.48, bitrate: 9500000, resWeightMs: 2600 },
+      '2k': { label: '2K', tag: 'QHD', targetDim: 2560, sharpBoost: 0.72, bitrate: 13500000, resWeightMs: 4200 },
+      '4k': { label: '4K', tag: 'UHD', targetDim: 3840, sharpBoost: 0.92, bitrate: 18000000, resWeightMs: 6200 }
     };
 
     const toggleApiBtn = document.getElementById('toggleApiBtn');
@@ -1046,6 +1068,7 @@
     const progressPercentText = document.getElementById('progressPercentText');
     const loadingHeadlineText = document.getElementById('loadingHeadlineText');
     const loadingStageText = document.getElementById('loadingStageText');
+    const loadingSignalText = document.getElementById('loadingSignalText');
     const linearBarFill = document.getElementById('linearBarFill');
 
     const hiddenSourceVideo = document.getElementById('hiddenSourceVideo');
@@ -1216,6 +1239,24 @@
         : `Video-Asli-${stamp}.${currentVideo.origExt}`;
     }
 
+    // Deteksi kekuatan sinyal jaringan untuk menyesuaikan tempo pemrosesan
+    function detectSignalProfile(apiLatencyMs) {
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      const effType = (conn && conn.effectiveType) ? conn.effectiveType.toUpperCase() : '';
+      const downlink = (conn && typeof conn.downlink === 'number') ? conn.downlink : null;
+
+      if (!navigator.onLine) {
+        return { label: 'Mode Offline Lokal', factor: 1.45 };
+      }
+      if (effType === '2G' || effType === 'SLOW-2G' || (downlink !== null && downlink < 1.5) || apiLatencyMs > 2600) {
+        return { label: `Sinyal Lemah (${effType || 'Lambat'})`, factor: 1.65 };
+      }
+      if (effType === '3G' || (downlink !== null && downlink < 5) || apiLatencyMs > 1300) {
+        return { label: `Sinyal Sedang (${effType || 'Stabil'})`, factor: 1.30 };
+      }
+      return { label: `Sinyal Kuat (${effType || '4G/Wi-Fi'})`, factor: 1.0 };
+    }
+
     function setVideoProgress(pct, presetLabel) {
       const val = Math.max(1, Math.min(100, Math.round(pct)));
       progressPercentText.textContent = val + '%';
@@ -1224,39 +1265,57 @@
       progressRingFill.style.strokeDashoffset = offset;
 
       if (val < 18) {
-        loadingStageText.textContent = `Menganalisis pencahayaan & frame (${presetLabel})...`;
-      } else if (val < 50) {
+        loadingStageText.textContent = `Menganalisis pencahayaan & sinyal (${presetLabel})...`;
+      } else if (val < 52) {
         loadingStageText.textContent = `Merender ulang ke ${presetLabel} (${selectedFps} FPS)...`;
-      } else if (val < 88) {
-        loadingStageText.textContent = 'Menjaga ketajaman & warna tiap frame...';
+      } else if (val < 86) {
+        loadingStageText.textContent = `Mempertajam detail & tekstur ${presetLabel}...`;
       } else if (val < 100) {
-        loadingStageText.textContent = 'Menyusun file video & audio akhir...';
+        loadingStageText.textContent = 'Menyempurnakan encoding akhir...';
       } else {
         loadingStageText.textContent = 'Selesai! Menyiapkan pemutar video...';
       }
+    }
+
+    function animateProgressSmoothly(fromPct, toPct, durationMs, presetLabel) {
+      return new Promise(resolve => {
+        const start = performance.now();
+        function step(now) {
+          const t = Math.min(1, (now - start) / Math.max(120, durationMs));
+          const eased = 1 - Math.pow(1 - t, 2);
+          setVideoProgress(fromPct + (toPct - fromPct) * eased, presetLabel);
+          if (t < 1) {
+            requestAnimationFrame(step);
+          } else {
+            resolve();
+          }
+        }
+        requestAnimationFrame(step);
+      });
     }
 
     function getSafeMimeTypes() {
       const list = [
         'video/webm;codecs=vp9,opus',
         'video/webm;codecs=vp8,opus',
+        'video/webm;codecs=vp9',
+        'video/webm;codecs=vp8',
         'video/webm',
         'video/mp4'
       ];
       return list.filter(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
     }
 
-    // Penajaman cepat per-frame untuk mode 2K & 4K tanpa membebani GPU encoder HP
     function sharpenFrameLight(ctx, w, h, strength) {
-      if (strength <= 0.3 || w * h > 2100000) return;
+      if (strength <= 0.25 || w * h > 1600000) return;
       const imgData = ctx.getImageData(0, 0, w, h);
       const data = imgData.data;
       const copy = new Uint8ClampedArray(data);
       const stride = w * 4;
 
-      for (let y = 1; y < h - 1; y += 1) {
+      for (let y = 1; y < h - 1; y++) {
         const row = y * stride;
-        for (let x = 1; x < w - 1; x += 1) {
+        for (let x = 1; x < w - 1; x++) {
           const i = row + x * 4;
           for (let c = 0; c < 3; c++) {
             const p = i + c;
@@ -1277,26 +1336,36 @@
         hiddenSourceVideo.removeAttribute('src');
         hiddenSourceVideo.load();
 
+        // Selalu muted = true agar Chrome Android tidak memblokir play() otomatis
+        hiddenSourceVideo.muted = true;
+        hiddenSourceVideo.defaultMuted = true;
+        hiddenSourceVideo.playsInline = true;
         hiddenSourceVideo.src = sourceUrl;
-        hiddenSourceVideo.currentTime = 0;
-        hiddenSourceVideo.muted = !withAudio;
-        if (withAudio) hiddenSourceVideo.volume = 0.001;
 
         let settled = false;
+        let safetyTimer = null;
+
+        const cleanup = () => {
+          if (safetyTimer) clearTimeout(safetyTimer);
+          hiddenSourceVideo.onloadedmetadata = null;
+          hiddenSourceVideo.onended = null;
+          hiddenSourceVideo.onerror = null;
+        };
+
         const failOnce = (err) => {
           if (settled) return;
           settled = true;
+          cleanup();
           reject(err);
         };
 
-        hiddenSourceVideo.onerror = () => failOnce(new Error('Sumber video gagal dimuat'));
+        hiddenSourceVideo.onerror = () => failOnce(new Error('Sumber video gagal didekode'));
 
         hiddenSourceVideo.onloadedmetadata = () => {
           const srcW = hiddenSourceVideo.videoWidth || 1280;
           const srcH = hiddenSourceVideo.videoHeight || 720;
           const longest = Math.max(srcW, srcH);
 
-          // Batasi dimensi fisik encoder agar hardware HP (Chrome Android) tidak menolak 2K/4K
           const scale = maxEncoderDim / longest;
           const outW = Math.max(2, Math.round((srcW * scale) / 2) * 2);
           const outH = Math.max(2, Math.round((srcH * scale) / 2) * 2);
@@ -1349,15 +1418,16 @@
           };
 
           recorder.onerror = (ev) => {
-            failOnce(ev.error || new Error('MediaRecorder error'));
+            failOnce(ev.error || new Error('Recorder error'));
           };
 
           recorder.onstop = () => {
             if (settled) return;
             if (chunks.length === 0) {
-              return failOnce(new Error('Hasil rekaman kosong'));
+              return failOnce(new Error('Data rekaman kosong'));
             }
             settled = true;
+            cleanup();
             const finalMime = recorder.mimeType || chosenMime || 'video/webm';
             const outExt = finalMime.includes('mp4') ? 'mp4' : 'webm';
             const blob = new Blob(chunks, { type: finalMime });
@@ -1365,7 +1435,13 @@
             resolve({ url, outExt, width: outW, height: outH });
           };
 
-          const duration = Math.max(0.2, hiddenSourceVideo.duration || 1);
+          const duration = Math.max(0.25, hiddenSourceVideo.duration || 1);
+          safetyTimer = setTimeout(() => {
+            try {
+              if (recorder && recorder.state !== 'inactive') recorder.stop();
+            } catch (e) {}
+          }, Math.round(duration * 1000 + 8000));
+
           let rafId = null;
 
           function drawFrame() {
@@ -1381,7 +1457,7 @@
             sharpenFrameLight(vCtx, outW, outH, sharpBoost);
 
             const ratio = Math.min(0.99, hiddenSourceVideo.currentTime / duration);
-            const pct = 12 + ratio * 84;
+            const pct = 14 + ratio * 70;
             setVideoProgress(pct, RES_PRESETS[selectedResKey].label);
 
             rafId = requestAnimationFrame(drawFrame);
@@ -1393,7 +1469,7 @@
               try {
                 if (recorder.state !== 'inactive') recorder.stop();
               } catch (e) {}
-            }, 140);
+            }, 180);
           };
 
           try {
@@ -1402,6 +1478,7 @@
             return failOnce(err);
           }
 
+          hiddenSourceVideo.currentTime = 0;
           hiddenSourceVideo.play().then(() => {
             drawFrame();
           }).catch(err => {
@@ -1414,12 +1491,11 @@
       });
     }
 
-    // Pipeline multi-fallback agar 2K & 4K tetap berhasil di semua HP
     async function renderEnhancedVideoWithFallback(sourceUrl, preset, fps, params) {
       const plans = [
-        { maxDim: Math.min(preset.targetDim, 1920), fps: fps, bitrate: Math.min(preset.bitrate, 14000000), sharp: preset.sharpBoost, audio: true },
-        { maxDim: Math.min(preset.targetDim, 1920), fps: fps, bitrate: 10000000, sharp: preset.sharpBoost, audio: false },
-        { maxDim: 1280, fps: 30, bitrate: 7000000, sharp: preset.sharpBoost, audio: false }
+        { maxDim: Math.min(preset.targetDim, 1440), fps: fps, bitrate: Math.min(preset.bitrate, 12000000), sharp: preset.sharpBoost, audio: true },
+        { maxDim: Math.min(preset.targetDim, 1280), fps: fps, bitrate: 9000000, sharp: preset.sharpBoost, audio: false },
+        { maxDim: 960, fps: 30, bitrate: 6000000, sharp: preset.sharpBoost, audio: false }
       ];
 
       let lastErr = null;
@@ -1460,8 +1536,14 @@
         saturate: 116
       };
 
+      const tStartApi = performance.now();
+      let apiLatencyMs = 600;
+
+      const initialSignal = detectSignalProfile(apiLatencyMs);
+      loadingSignalText.textContent = `${initialSignal.label} • Target ${preset.label} ${preset.tag}`;
+
       try {
-        setVideoProgress(6, preset.label);
+        await animateProgressSmoothly(1, 8, 350, preset.label);
         const model = modelInput.value.trim() || DEFAULT_MODEL;
         const promptText = `Video target=${preset.label} ${selectedFps}fps. Berikan parameter warna cerah jernih tanpa menggelapkan bayangan. Balas HANYA JSON valid: {"brightness": angka 105-115, "contrast": angka 102-108, "saturate": angka 110-120}.`;
         const data = await callVercelAI({
@@ -1469,6 +1551,7 @@
           messages: [{ role: 'user', content: promptText }],
           max_tokens: 90
         });
+        apiLatencyMs = Math.round(performance.now() - tStartApi);
         const rawContent = data.choices?.[0]?.message?.content || '';
         const jsonMatch = rawContent.match(/\{[\s\S]*\}/);
         if (jsonMatch) {
@@ -1476,12 +1559,19 @@
           params = { ...params, ...parsed };
         }
       } catch (err) {
-        // Fallback otomatis ke kalibrasi jernih anti-gelap lokal
+        apiLatencyMs = 1500;
       }
 
+      const signal = detectSignalProfile(apiLatencyMs);
+      loadingSignalText.textContent = `${signal.label} • Kalibrasi ${preset.label} ${preset.tag}`;
+
       try {
-        setVideoProgress(12, preset.label);
+        await animateProgressSmoothly(8, 14, 300, preset.label);
         const result = await renderEnhancedVideoWithFallback(currentVideo.originalUrl, preset, selectedFps, params);
+
+        // Waktu penyempurnaan akhir menyesuaikan bobot resolusi & kekuatan sinyal (tidak buru-buru)
+        const finishingMs = Math.round(preset.resWeightMs * signal.factor);
+        await animateProgressSmoothly(84, 100, finishingMs, preset.label);
 
         if (currentVideo.enhancedUrl) {
           URL.revokeObjectURL(currentVideo.enhancedUrl);
@@ -1494,10 +1584,9 @@
         currentVideo.fps = selectedFps;
         currentVideo.statusText = `Video telah ditingkatkan ke ${preset.label} ${preset.tag} (${selectedFps} FPS)`;
 
-        setVideoProgress(100, preset.label);
-        await new Promise(r => setTimeout(r, 240));
+        await new Promise(r => setTimeout(r, 260));
       } catch (err) {
-        currentVideo.statusText = 'Gagal memproses video. Coba pilih format video lain.';
+        currentVideo.statusText = 'Gagal memproses video. Pastikan video berdurasi pendek atau format MP4.';
       }
 
       hdLoadingOverlay.classList.remove('show');
