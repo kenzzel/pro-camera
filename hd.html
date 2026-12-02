@@ -50,7 +50,6 @@
       stroke-linejoin: round;
     }
 
-    /* Header Utama */
     header {
       width: 100%;
       max-width: 820px;
@@ -140,13 +139,12 @@
       box-shadow: 0 0 8px var(--cyan);
     }
 
-    /* Navigasi Antar File */
     .page-switcher {
       width: 100%;
       max-width: 820px;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
       padding: 6px;
       margin-bottom: 14px;
       background: var(--glass-panel);
@@ -161,17 +159,18 @@
       background: transparent;
       border: 1px solid transparent;
       color: var(--muted);
-      padding: 11px 14px;
+      padding: 10px 8px;
       border-radius: 12px;
-      font-size: 0.86rem;
+      font-size: 0.8rem;
       font-weight: 800;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.01em;
       text-decoration: none;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       transition: all 0.2s ease;
+      white-space: nowrap;
     }
 
     .page-tab-link:hover {
@@ -217,7 +216,6 @@
       box-shadow: 0 0 16px rgba(0, 240, 255, 0.18);
     }
 
-    /* Panel API */
     .api-panel {
       width: 100%;
       max-width: 820px;
@@ -292,7 +290,6 @@
       line-height: 1.4;
     }
 
-    /* Konten Utama HD Foto */
     .hd-container {
       width: 100%;
       max-width: 820px;
@@ -381,7 +378,6 @@
       line-height: 1.45;
     }
 
-    /* Panggung Studio HD */
     .studio-stage-card {
       width: 100%;
       background: var(--glass-panel);
@@ -516,7 +512,6 @@
       justify-content: center;
     }
 
-    /* Overlay Loading 1% - 100% */
     .hd-loading-overlay {
       position: absolute;
       inset: 0;
@@ -629,7 +624,6 @@
       transition: width 0.08s linear;
     }
 
-    /* Kontrol Studio & Status Banner Berborder Warna */
     .stage-controls {
       padding: 15px 16px 18px;
       display: flex;
@@ -788,7 +782,6 @@
       background: rgba(248, 113, 113, 0.07);
     }
 
-    /* Strip Daftar Foto Terpilih */
     .filmstrip-section {
       width: 100%;
       margin-top: 16px;
@@ -921,7 +914,7 @@
     </div>
   </header>
 
-  <!-- Navigasi 2 File Terpisah -->
+  <!-- Navigasi 3 File Terpisah -->
   <nav class="page-switcher" aria-label="Navigasi Halaman">
     <a class="page-tab-link" href="index.html">
       <svg class="icon-svg" viewBox="0 0 24 24">
@@ -937,7 +930,7 @@
       </svg>
       <span>HD Foto</span>
     </a>
-        <a class="page-tab-link" href="video.html">
+    <a class="page-tab-link" href="video.html">
       <svg class="icon-svg" viewBox="0 0 24 24">
         <polygon points="23 7 16 12 23 17 23 7"></polygon>
         <rect x="1" y="5" width="15" height="14" rx="2.5"></rect>
@@ -980,7 +973,6 @@
   <main class="hd-container">
     <input type="file" id="galleryFileInput" accept="image/*" multiple style="display: none;" />
 
-    <!-- Tombol Upload (Otomatis hilang saat foto sudah terunggah) -->
     <div class="hd-top-bar" id="hdTopBar">
       <button class="gallery-upload-btn" id="uploadGalleryBtn" type="button">
         <svg class="icon-svg" viewBox="0 0 24 24">
@@ -992,7 +984,6 @@
       </button>
     </div>
 
-    <!-- Tampilan Kosong Sebelum Pilih Foto dari Galeri -->
     <div class="hd-empty-state" id="hdEmptyState">
       <div class="empty-icon-circle">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1001,7 +992,7 @@
         </svg>
       </div>
       <h3>Belum Ada Foto Dipilih</h3>
-      <p>Ketuk <strong>Pilih Foto dari Galeri HP</strong> di atas untuk memasukkan foto yang ingin ditingkatkan resolusinya ke 720p, 1080p, 2K, atau 4K.</p>
+      <p>Ketuk <strong>Pilih Foto dari Galeri HP</strong> di atas untuk mempertajam detail foto ke 720p, 1080p, 2K, atau 4K tanpa mengubah pencahayaan asli.</p>
     </div>
 
     <!-- Panggung Studio HD -->
@@ -1023,7 +1014,6 @@
           </div>
         </div>
 
-        <!-- Animasi Loading 1% - 100% -->
         <div class="hd-loading-overlay" id="hdLoadingOverlay">
           <div class="laser-beam"></div>
           <div class="progress-ring-wrap">
@@ -1039,8 +1029,8 @@
             </svg>
             <span class="progress-percent-text" id="progressPercentText">1%</span>
           </div>
-          <p class="loading-headline" id="loadingHeadlineText">SEDANG MENG-HD-KAN...</p>
-          <p class="loading-stage-text" id="loadingStageText">Memindai pencahayaan & resolusi...</p>
+          <p class="loading-headline" id="loadingHeadlineText">MEMPERTAJAM DETAIL HD...</p>
+          <p class="loading-stage-text" id="loadingStageText">Memindai garis tepi & tekstur...</p>
           <div class="linear-bar-track">
             <div class="linear-bar-fill" id="linearBarFill"></div>
           </div>
@@ -1048,7 +1038,6 @@
       </div>
 
       <div class="stage-controls">
-        <!-- Kotak Status Berborder Warna -->
         <div class="status-banner-box" id="stageStatusBox">
           <svg class="icon-svg" viewBox="0 0 24 24">
             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
@@ -1057,7 +1046,6 @@
           <span id="stageStatusText">Foto siap ditingkatkan. Pilih resolusi di bawah.</span>
         </div>
 
-        <!-- Pemilih Resolusi 720p, 1080p, 2K, 4K -->
         <div class="res-selector-grid" id="resSelectorGrid">
           <button class="res-card-btn" data-res="720p" type="button">
             <svg class="res-logo" viewBox="0 0 24 24">
@@ -1126,7 +1114,6 @@
       </div>
     </div>
 
-    <!-- Daftar Thumbnail Foto -->
     <div class="filmstrip-section" id="filmstripSection" style="display: none;">
       <div class="filmstrip-header">
         <h3>Foto Terpilih (<span id="photoCount">0</span>)</h3>
@@ -1146,11 +1133,12 @@
     const DEFAULT_MODEL = 'blenger/deepseek-v4.1-flash';
     const RING_CIRCUMFERENCE = 2 * Math.PI * 48;
 
+    // Fokus pada ketajaman piksel & tekstur (sharpness & passes), tanpa menaikkan brightness
     const RES_PRESETS = {
-      '720p': { label: '720p', tag: 'HD', maxDim: 1280, sharpMult: 0.72 },
-      '1080p': { label: '1080p', tag: 'FHD', maxDim: 1920, sharpMult: 0.92 },
-      '2k': { label: '2K', tag: 'QHD', maxDim: 2560, sharpMult: 1.12 },
-      '4k': { label: '4K', tag: 'UHD', maxDim: 3840, sharpMult: 1.30 }
+      '720p': { label: '720p', tag: 'HD', maxDim: 1280, sharpStrength: 0.55, passes: 1, detailRadius: 1 },
+      '1080p': { label: '1080p', tag: 'FHD', maxDim: 1920, sharpStrength: 0.78, passes: 1, detailRadius: 1 },
+      '2k': { label: '2K', tag: 'QHD', maxDim: 2560, sharpStrength: 0.65, passes: 2, detailRadius: 1 },
+      '4k': { label: '4K', tag: 'UHD', maxDim: 3840, sharpStrength: 0.82, passes: 2, detailRadius: 2 }
     };
 
     const canvas = document.getElementById('canvas');
@@ -1286,7 +1274,7 @@
 
           URL.revokeObjectURL(objectUrl);
 
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.96);
           const timestamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
 
           resolve({
@@ -1355,7 +1343,6 @@
       });
     });
 
-    // Garis Tengah Wink Slider (0% - 100%)
     function setSliderPosition(percent) {
       const clamped = Math.max(0, Math.min(100, percent));
       winkDivider.style.left = clamped + '%';
@@ -1403,7 +1390,6 @@
         return;
       }
 
-      // Sembunyikan tombol "Pilih Foto dari Galeri HP" saat foto sudah terunggah
       hdTopBar.classList.add('hidden');
       hdEmptyState.style.display = 'none';
       studioStageCard.classList.add('show');
@@ -1469,15 +1455,15 @@
       progressRingFill.style.strokeDashoffset = offset;
 
       if (val < 25) {
-        loadingStageText.textContent = `Memindai pencahayaan & piksel (${presetLabel})...`;
-      } else if (val < 55) {
-        loadingStageText.textContent = 'Mengkalibrasi kecerahan & warna AI...';
-      } else if (val < 85) {
-        loadingStageText.textContent = `Rekonstruksi resolusi ${presetLabel}...`;
+        loadingStageText.textContent = `Memindai garis tepi & detail (${presetLabel})...`;
+      } else if (val < 58) {
+        loadingStageText.textContent = 'Mempertajam tekstur mikro tanpa mengubah cahaya...';
+      } else if (val < 88) {
+        loadingStageText.textContent = `Rekonstruksi resolusi tinggi ${presetLabel}...`;
       } else if (val < 100) {
         loadingStageText.textContent = 'Menyempurnakan ketajaman akhir...';
       } else {
-        loadingStageText.textContent = 'Selesai! Menyiapkan hasil...';
+        loadingStageText.textContent = 'Selesai! Menyiapkan hasil HD...';
       }
     }
 
@@ -1500,20 +1486,42 @@
       });
     }
 
-    function getImageStats(img) {
-      const sample = document.createElement('canvas');
-      sample.width = 48;
-      sample.height = 48;
-      const sCtx = sample.getContext('2d');
-      sCtx.drawImage(img, 0, 0, 48, 48);
-      const data = sCtx.getImageData(0, 0, 48, 48).data;
+    // Penajaman Multi-Pass HD: mempertahankan pencahayaan & warna asli, fokus mempertegas detail & tepi
+    function applyCrispHdSharpen(imgData, w, h, amount, radius) {
+      const data = imgData.data;
+      const copy = new Uint8ClampedArray(data);
+      const stride = w * 4;
+      const rOffset = radius * 4;
+      const rStride = radius * stride;
 
-      let lumSum = 0;
-      const pixels = data.length / 4;
-      for (let i = 0; i < data.length; i += 4) {
-        lumSum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+      for (let y = radius; y < h - radius; y++) {
+        const row = y * stride;
+        for (let x = radius; x < w - radius; x++) {
+          const i = row + x * 4;
+          for (let c = 0; c < 3; c++) {
+            const p = i + c;
+            // Rata-rata 8 tetangga (diagonal + ortogonal) untuk deteksi tepi halus bebas halo terang
+            const avg = (
+              copy[p - rOffset] +
+              copy[p + rOffset] +
+              copy[p - rStride] +
+              copy[p + rStride] +
+              copy[p - rStride - rOffset] +
+              copy[p - rStride + rOffset] +
+              copy[p + rStride - rOffset] +
+              copy[p + rStride + rOffset]
+            ) >> 3;
+
+            let diff = copy[p] - avg;
+            // Redam overshoot berlebih agar tidak muncul garis putih terang di tepi objek
+            if (diff > 28) diff = 28 + (diff - 28) * 0.35;
+            if (diff < -28) diff = -28 + (diff + 28) * 0.35;
+
+            const val = copy[p] + diff * amount;
+            data[p] = val < 0 ? 0 : (val > 255 ? 255 : val);
+          }
+        }
       }
-      return Math.round(lumSum / pixels);
     }
 
     function enhanceImageByPreset(img, params, preset) {
@@ -1525,37 +1533,30 @@
       canvas.width = w;
       canvas.height = h;
 
+      // Kunci brightness tetap 100% dan warna natural agar tidak terlihat silau/bercahaya
+      const safeBrightness = Math.max(99, Math.min(101, Number(params.brightness) || 100));
+      const safeContrast = Math.max(101, Math.min(104, Number(params.contrast) || 103));
+      const safeSaturate = Math.max(100, Math.min(104, Number(params.saturate) || 102));
+
       ctx.save();
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
-      ctx.filter = `brightness(${params.brightness}%) contrast(${params.contrast}%) saturate(${params.saturate}%)`;
+      ctx.filter = `brightness(${safeBrightness}%) contrast(${safeContrast}%) saturate(${safeSaturate}%)`;
       ctx.drawImage(img, 0, 0, w, h);
       ctx.restore();
 
       const imgData = ctx.getImageData(0, 0, w, h);
-      const data = imgData.data;
-      const copy = new Uint8ClampedArray(data);
-      const stride = w * 4;
-      const amount = params.sharpness * preset.sharpMult;
+      const sharpScale = Math.max(0.85, Math.min(1.2, Number(params.sharpness) || 1.0));
 
-      for (let y = 1; y < h - 1; y++) {
-        const row = y * stride;
-        for (let x = 1; x < w - 1; x++) {
-          const i = row + x * 4;
-          for (let c = 0; c < 3; c++) {
-            const p = i + c;
-            const avg = (copy[p - 4] + copy[p + 4] + copy[p - stride] + copy[p + stride]) >> 2;
-            let diff = copy[p] - avg;
-            if (diff < -10) diff = -10;
-            const val = copy[p] + diff * amount;
-            data[p] = val < 0 ? 0 : (val > 255 ? 255 : val);
-          }
-        }
+      for (let pass = 0; pass < preset.passes; pass++) {
+        const radius = pass === 0 ? 1 : preset.detailRadius;
+        const passStrength = preset.sharpStrength * sharpScale * (pass === 0 ? 1.0 : 0.65);
+        applyCrispHdSharpen(imgData, w, h, passStrength, radius);
       }
 
       ctx.putImageData(imgData, 0, 0);
       return {
-        dataUrl: canvas.toDataURL('image/jpeg', 0.95),
+        dataUrl: canvas.toDataURL('image/jpeg', 0.96),
         width: w,
         height: h
       };
@@ -1570,7 +1571,7 @@
       isProcessing = true;
       runHdBtn.disabled = true;
       runHdBtnLabel.textContent = `Memproses ${preset.label} ${preset.tag}...`;
-      loadingHeadlineText.textContent = `MENG-HD-KAN KE ${preset.label} ${preset.tag}`;
+      loadingHeadlineText.textContent = `MEMPERTAJAM KE ${preset.label} ${preset.tag}`;
       singleBadge.style.display = 'none';
       previewBox.classList.remove('compare-active');
       beforeImg.style.clipPath = 'inset(0 0% 0 0)';
@@ -1588,32 +1589,29 @@
 
       const img = new Image();
       img.onload = async () => {
-        const avgBrightness = getImageStats(img);
         const model = modelInput.value.trim() || DEFAULT_MODEL;
 
         let params = {
-          brightness: avgBrightness < 100 ? 114 : 107,
-          contrast: 105,
-          saturate: 116,
-          sharpness: 0.85
+          brightness: 100,
+          contrast: 103,
+          saturate: 102,
+          sharpness: 1.0
         };
 
         try {
-          const promptText = `Data kecerahan foto=${avgBrightness}/255, target=${preset.label}. Berikan parameter agar foto jernih, cerah tanpa menggelapkan bayangan, dan tajam. Balas HANYA JSON valid: {"brightness": angka 104-118, "contrast": angka 102-108, "saturate": angka 110-122, "sharpness": angka 0.6-1.0}.`;
+          const promptText = `Target resolusi=${preset.label}. Berikan parameter penajaman detail HD murni TANPA menaikkan kecerahan (brightness wajib 100). Balas HANYA JSON valid: {"brightness": 100, "contrast": angka 101-104, "saturate": angka 100-104, "sharpness": angka 0.9-1.15}.`;
           const data = await callVercelAI({
             model,
             messages: [{ role: 'user', content: promptText }],
-            max_tokens: 100
+            max_tokens: 90
           });
           const rawContent = data.choices?.[0]?.message?.content || '';
           const jsonMatch = rawContent.match(/\{[\s\S]*\}/);
           if (jsonMatch) {
             const aiParsed = JSON.parse(jsonMatch[0]);
-            params = { ...params, ...aiParsed };
+            params = { ...params, ...aiParsed, brightness: 100 };
           }
-        } catch (err) {
-          // Fallback otomatis ke kalibrasi anti-gelap lokal
-        }
+        } catch (err) {}
 
         clearInterval(driftTimer);
         await animateProgressRange(currentPct, 92, 260, preset.label);
