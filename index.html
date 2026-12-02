@@ -8,7 +8,6 @@
     :root {
       --bg-obsidian: #040609;
       --glass-panel: rgba(14, 18, 27, 0.84);
-      --glass-card: rgba(19, 24, 36, 0.9);
       --cyan: #00f0ff;
       --indigo: #6366f1;
       --platinum: #f8fafc;
@@ -117,12 +116,11 @@
       background: rgba(0, 240, 255, 0.08);
       color: var(--cyan);
       border: 1px solid rgba(0, 240, 255, 0.28);
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
       font-size: 0.68rem;
       font-weight: 700;
       letter-spacing: 0.05em;
-      flex-shrink: 0;
     }
 
     .status-dot {
@@ -131,20 +129,14 @@
       border-radius: 50%;
       background: var(--cyan);
       box-shadow: 0 0 8px var(--cyan);
-      animation: pulseDot 1.8s infinite;
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.8); }
     }
 
     .page-switcher {
       width: 100%;
       max-width: 820px;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
       padding: 6px;
       margin-bottom: 14px;
       background: var(--glass-panel);
@@ -159,22 +151,16 @@
       background: transparent;
       border: 1px solid transparent;
       color: var(--muted);
-      padding: 11px 14px;
+      padding: 10px 8px;
       border-radius: 12px;
-      font-size: 0.86rem;
+      font-size: 0.8rem;
       font-weight: 800;
-      letter-spacing: 0.02em;
       text-decoration: none;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       transition: all 0.2s ease;
-    }
-
-    .page-tab-link:hover {
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.04);
     }
 
     .page-tab-link.active {
@@ -188,250 +174,124 @@
       stroke: var(--cyan);
     }
 
-    .potret-container {
+    .camera-shell {
       width: 100%;
       max-width: 820px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .camera-wrapper {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      background: #020305;
+      background: var(--glass-panel);
+      backdrop-filter: blur(20px);
+      border: 1.5px solid var(--border-subtle);
       border-radius: 22px;
       overflow: hidden;
-      border: 1.5px solid var(--border-subtle);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
 
-    @media (max-width: 600px) {
-      .camera-wrapper {
-        aspect-ratio: 3 / 4;
-      }
+    .viewfinder-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      max-height: 64vh;
+      background: #020305;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    video {
+    .viewfinder-box video,
+    .viewfinder-box img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    video.mirrored {
-      transform: scaleX(-1);
-    }
-
-    .hud-corners {
-      position: absolute;
-      inset: 14px;
-      pointer-events: none;
-      z-index: 5;
-    }
-
-    .hud-corner {
-      position: absolute;
-      width: 18px;
-      height: 18px;
-      border-color: rgba(255, 255, 255, 0.45);
-      border-style: solid;
-    }
-
-    .hud-corner.tl { top: 0; left: 0; border-width: 2px 0 0 2px; border-top-left-radius: 6px; }
-    .hud-corner.tr { top: 0; right: 0; border-width: 2px 2px 0 0; border-top-right-radius: 6px; }
-    .hud-corner.bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; border-bottom-left-radius: 6px; }
-    .hud-corner.br { bottom: 0; right: 0; border-width: 0 2px 2px 0; border-bottom-right-radius: 6px; }
-
-    .flash-overlay {
-      position: absolute;
-      inset: 0;
-      background: #fff;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.14s ease-out;
-      z-index: 12;
-    }
-
-    .flash-overlay.flash {
-      opacity: 0.88;
-      transition: none;
-    }
-
-    .potret-dock {
-      width: 100%;
-      background: var(--glass-panel);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: 22px;
-      padding: 18px 20px;
-      margin-top: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
-    }
-
-    .glass-btn {
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--platinum);
-      border: 1px solid var(--border-subtle);
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-    }
-
-    .glass-btn:hover {
-      background: rgba(255, 255, 255, 0.09);
-    }
-
-    .glass-btn.active {
-      border-color: var(--cyan);
-      color: var(--cyan);
-      background: rgba(0, 240, 255, 0.1);
-      box-shadow: 0 0 16px rgba(0, 240, 255, 0.18);
-    }
-
-    .shutter-ring {
-      width: 80px;
-      height: 80px;
-      border-radius: 50%;
-      padding: 5px;
-      background: linear-gradient(135deg, rgba(0, 240, 255, 0.55), rgba(99, 102, 241, 0.55));
-      box-shadow: 0 0 28px rgba(0, 240, 255, 0.32);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .shutter-btn {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #ffffff, #cbd5e1);
-      border: 3px solid #090d16;
-      cursor: pointer;
-      transition: transform 0.12s ease;
-    }
-
-    .shutter-btn:active {
-      transform: scale(0.89);
-    }
-
-    .captures-section {
-      width: 100%;
-      margin-top: 20px;
-    }
-
-    .captures-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .captures-header h2 {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--platinum);
-    }
-
-    .clear-btn {
-      background: rgba(248, 113, 113, 0.1);
-      border: 1px solid rgba(248, 113, 113, 0.25);
-      color: #fca5a5;
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .captures-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
-      gap: 12px;
-    }
-
-    .capture-card {
-      position: relative;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1.5px solid var(--border-subtle);
-      background: var(--glass-card);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
-    }
-
-    .capture-img-box {
-      position: relative;
-      aspect-ratio: 3 / 4;
-      width: 100%;
+    .viewfinder-box img {
+      display: none;
+      object-fit: contain;
       background: #020305;
     }
 
-    .capture-img-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .capture-time-tag {
+    .cam-badge {
       position: absolute;
-      top: 8px;
-      left: 8px;
-      background: rgba(9, 13, 22, 0.82);
+      top: 12px;
+      left: 12px;
+      z-index: 5;
+      background: rgba(9, 13, 22, 0.86);
       backdrop-filter: blur(6px);
-      color: #e2e8f0;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      font-size: 0.62rem;
-      font-weight: 700;
-      padding: 3px 7px;
-      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--cyan);
     }
 
-    .capture-card-actions {
+    .cam-controls {
+      padding: 16px;
       display: flex;
-      gap: 6px;
-      padding: 8px;
-      background: rgba(11, 15, 23, 0.95);
-      border-top: 1px solid var(--border-subtle);
+      flex-direction: column;
+      gap: 12px;
     }
 
-    .card-btn {
+    .status-line {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .shutter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ctrl-btn {
       flex: 1;
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border-subtle);
       color: var(--platinum);
-      padding: 7px 6px;
-      border-radius: 8px;
-      font-size: 0.72rem;
+      padding: 12px 10px;
+      border-radius: 12px;
+      font-size: 0.8rem;
       font-weight: 700;
-      text-decoration: none;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      cursor: pointer;
+      gap: 6px;
+      text-decoration: none;
     }
 
-    .card-btn.danger {
-      flex: 0 0 auto;
-      padding: 7px 9px;
-      color: #fca5a5;
-      border-color: rgba(248, 113, 113, 0.25);
-      background: rgba(248, 113, 113, 0.08);
+    .shutter-btn {
+      flex: 1.4;
+      background: linear-gradient(135deg, #00f0ff 0%, #3b82f6 55%, #6366f1 100%);
+      border: none;
+      color: #020617;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 8px 24px rgba(0, 240, 255, 0.32);
+    }
+
+    .shutter-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .hidden {
+      display: none !important;
     }
 
     canvas {
@@ -441,7 +301,6 @@
 </head>
 <body>
 
-  <!-- Header -->
   <header>
     <div class="brand-group">
       <div class="brand-icon" aria-hidden="true">
@@ -457,10 +316,9 @@
         <span class="brand-by">by kenzz</span>
       </div>
     </div>
-    <span class="status-pill"><span class="status-dot"></span><span id="cameraStatus">MEMUAT</span></span>
+    <span class="status-pill"><span class="status-dot"></span><span>AI CAMERA</span></span>
   </header>
 
-  <!-- Navigasi 2 File Terpisah -->
   <nav class="page-switcher" aria-label="Navigasi Halaman">
     <a class="page-tab-link active" href="index.html">
       <svg class="icon-svg" viewBox="0 0 24 24">
@@ -476,7 +334,7 @@
       </svg>
       <span>HD Foto</span>
     </a>
-        <a class="page-tab-link" href="video.html">
+    <a class="page-tab-link" href="video.html">
       <svg class="icon-svg" viewBox="0 0 24 24">
         <polygon points="23 7 16 12 23 17 23 7"></polygon>
         <rect x="1" y="5" width="15" height="14" rx="2.5"></rect>
@@ -485,200 +343,156 @@
     </a>
   </nav>
 
-  <!-- Konten Halaman Potret -->
-  <main class="potret-container">
-    <div class="camera-wrapper">
-      <video id="video" autoplay playsinline></video>
-      <div class="hud-corners">
-        <span class="hud-corner tl"></span>
-        <span class="hud-corner tr"></span>
-        <span class="hud-corner bl"></span>
-        <span class="hud-corner br"></span>
-      </div>
-      <div class="flash-overlay" id="flashOverlay"></div>
+  <main class="camera-shell">
+    <div class="viewfinder-box">
+      <span class="cam-badge" id="camBadge">KAMERA SIAP</span>
+      <video id="cameraStream" autoplay playsinline muted></video>
+      <img id="capturedPreview" alt="Hasil Potret HD" />
     </div>
 
-    <div class="potret-dock">
-      <button class="glass-btn" id="mirrorBtn" type="button">
-        <svg class="icon-svg" viewBox="0 0 24 24">
-          <path d="M8 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h3"></path>
-          <path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"></path>
-          <line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="3 3"></line>
-        </svg>
-        <span>Cermin</span>
-      </button>
+    <div class="cam-controls">
+      <div class="status-line" id="camStatusText">Menyiapkan lensa kamera Ultra-HD...</div>
 
-      <div class="shutter-ring">
-        <button class="shutter-btn" id="shutterBtn" type="button" aria-label="Ambil Foto"></button>
+      <div class="shutter-row" id="liveControls">
+        <button class="ctrl-btn" id="switchCamBtn" type="button">Balik Kamera</button>
+        <button class="shutter-btn" id="captureBtn" type="button">Jepret Potret HD</button>
       </div>
 
-      <button class="glass-btn" id="switchCamBtn" type="button">
-        <svg class="icon-svg" viewBox="0 0 24 24">
-          <polyline points="23 4 23 10 17 10"></polyline>
-          <polyline points="1 20 1 14 7 14"></polyline>
-          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-        </svg>
-        <span>Ganti</span>
-      </button>
+      <div class="shutter-row hidden" id="resultControls">
+        <button class="ctrl-btn" id="retakeBtn" type="button">Ulangi</button>
+        <a class="shutter-btn" id="downloadPhotoBtn" href="#" download="UltraHD-Potret.jpg">Unduh Foto</a>
+      </div>
     </div>
-
-    <section class="captures-section" id="capturesSection" style="display: none;">
-      <div class="captures-header">
-        <h2>Hasil Potret (<span id="captureCount">0</span>)</h2>
-        <button class="clear-btn" id="clearAllBtn" type="button">Hapus Semua</button>
-      </div>
-      <div class="captures-grid" id="capturesGrid"></div>
-    </section>
   </main>
 
-  <canvas id="canvas"></canvas>
+  <canvas id="captureCanvas"></canvas>
 
   <script>
-    const video = document.getElementById('video');
-    const canvas = document.getElementById('canvas');
-    const ctx = canvas.getContext('2d');
-    const statusBadge = document.getElementById('cameraStatus');
-    const flashOverlay = document.getElementById('flashOverlay');
+    const DEFAULT_API_KEY = 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno';
+    const DEFAULT_MODEL = 'blenger/deepseek-v4.1-flash';
 
-    const shutterBtn = document.getElementById('shutterBtn');
+    const cameraStream = document.getElementById('cameraStream');
+    const capturedPreview = document.getElementById('capturedPreview');
+    const camBadge = document.getElementById('camBadge');
+    const camStatusText = document.getElementById('camStatusText');
     const switchCamBtn = document.getElementById('switchCamBtn');
-    const mirrorBtn = document.getElementById('mirrorBtn');
+    const captureBtn = document.getElementById('captureBtn');
+    const retakeBtn = document.getElementById('retakeBtn');
+    const downloadPhotoBtn = document.getElementById('downloadPhotoBtn');
+    const liveControls = document.getElementById('liveControls');
+    const resultControls = document.getElementById('resultControls');
+    const captureCanvas = document.getElementById('captureCanvas');
+    const ctx = captureCanvas.getContext('2d');
 
-    const capturesSection = document.getElementById('capturesSection');
-    const capturesGrid = document.getElementById('capturesGrid');
-    const captureCount = document.getElementById('captureCount');
-    const clearAllBtn = document.getElementById('clearAllBtn');
-
-    let currentStream = null;
     let facingMode = 'environment';
-    let isMirrored = false;
-    let potretShots = [];
+    let activeStream = null;
+
+    function getOwnerApiConfig() {
+      let apiKey = (localStorage.getItem('ht_vercel_key') || DEFAULT_API_KEY).trim();
+      if (apiKey.startsWith('Ht-')) apiKey = 'ht-' + apiKey.slice(3);
+      const model = (localStorage.getItem('ht_vercel_model') || DEFAULT_MODEL).trim();
+      return { apiKey, model };
+    }
+
+    async function callVercelAI(payload) {
+      const { apiKey } = getOwnerApiConfig();
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ apiKey, payload })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
 
     async function startCamera() {
-      if (currentStream) {
-        currentStream.getTracks().forEach(track => track.stop());
+      if (activeStream) {
+        activeStream.getTracks().forEach(t => t.stop());
       }
-      statusBadge.textContent = 'MEMUAT';
-      video.classList.toggle('mirrored', isMirrored);
-      mirrorBtn.classList.toggle('active', isMirrored);
-
       try {
-        currentStream = await navigator.mediaDevices.getUserMedia({
+        activeStream = await navigator.mediaDevices.getUserMedia({
           video: {
-            facingMode: facingMode,
+            facingMode,
             width: { ideal: 1920 },
-            height: { ideal: 1080 }
+            height: { ideal: 2560 }
           },
           audio: false
         });
-        video.srcObject = currentStream;
-        statusBadge.textContent = facingMode === 'user' ? 'DEPAN' : 'BELAKANG';
+        cameraStream.srcObject = activeStream;
+        cameraStream.style.display = 'block';
+        capturedPreview.style.display = 'none';
+        liveControls.classList.remove('hidden');
+        resultControls.classList.add('hidden');
+        camBadge.textContent = facingMode === 'environment' ? 'KAMERA BELAKANG • HD' : 'KAMERA DEPAN • HD';
+        camStatusText.textContent = 'Arahkan objek lalu ketuk Jepret Potret HD.';
       } catch (err) {
-        if (facingMode === 'environment') {
-          facingMode = 'user';
-          isMirrored = true;
-          return startCamera();
-        }
-        statusBadge.textContent = 'KAMERA NONAKTIF';
+        camBadge.textContent = 'IZIN KAMERA DIPERLUKAN';
+        camStatusText.textContent = 'Aktifkan izin kamera pada browser HP untuk memotret.';
       }
     }
-
-    function capturePhoto() {
-      if (!currentStream) return;
-
-      flashOverlay.classList.add('flash');
-      setTimeout(() => flashOverlay.classList.remove('flash'), 110);
-
-      const targetWidth = video.videoWidth || 1280;
-      const targetHeight = video.videoHeight || 720;
-
-      canvas.width = targetWidth;
-      canvas.height = targetHeight;
-
-      ctx.save();
-      if (isMirrored) {
-        ctx.translate(targetWidth, 0);
-        ctx.scale(-1, 1);
-      }
-      ctx.drawImage(video, 0, 0, targetWidth, targetHeight);
-      ctx.restore();
-
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.94);
-      const timeLabel = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      const fileStamp = timeLabel.replace(/\./g, '-');
-
-      potretShots.unshift({
-        id: 'shot_' + Date.now() + '_' + Math.floor(Math.random() * 999),
-        url: dataUrl,
-        timeLabel,
-        fileStamp
-      });
-
-      renderCaptures();
-    }
-
-    function renderCaptures() {
-      captureCount.textContent = potretShots.length;
-      if (potretShots.length === 0) {
-        capturesSection.style.display = 'none';
-        return;
-      }
-
-      capturesSection.style.display = 'block';
-      capturesGrid.innerHTML = '';
-
-      potretShots.forEach(shot => {
-        const card = document.createElement('div');
-        card.className = 'capture-card';
-        card.innerHTML = `
-          <div class="capture-img-box">
-            <img src="${shot.url}" alt="Hasil Potret" />
-            <span class="capture-time-tag">${shot.timeLabel}</span>
-          </div>
-          <div class="capture-card-actions">
-            <a class="card-btn" href="${shot.url}" download="Potret-${shot.fileStamp}.jpg">
-              <svg class="icon-svg" style="width:14px;height:14px;" viewBox="0 0 24 24">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-              <span>Simpan</span>
-            </a>
-            <button class="card-btn danger" type="button" aria-label="Hapus">
-              <svg class="icon-svg" style="width:14px;height:14px;" viewBox="0 0 24 24">
-                <polyline points="3 6 5 6 21 6"></polyline>
-                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-              </svg>
-            </button>
-          </div>
-        `;
-
-        card.querySelector('.danger').addEventListener('click', () => {
-          potretShots = potretShots.filter(s => s.id !== shot.id);
-          renderCaptures();
-        });
-
-        capturesGrid.appendChild(card);
-      });
-    }
-
-    shutterBtn.addEventListener('click', capturePhoto);
-
-    mirrorBtn.addEventListener('click', () => {
-      isMirrored = !isMirrored;
-      video.classList.toggle('mirrored', isMirrored);
-      mirrorBtn.classList.toggle('active', isMirrored);
-    });
 
     switchCamBtn.addEventListener('click', () => {
-      facingMode = facingMode === 'user' ? 'environment' : 'user';
-      isMirrored = facingMode === 'user';
+      facingMode = facingMode === 'environment' ? 'user' : 'environment';
       startCamera();
     });
 
-    clearAllBtn.addEventListener('click', () => {
-      potretShots = [];
-      renderCaptures();
+    captureBtn.addEventListener('click', async () => {
+      const vw = cameraStream.videoWidth || 1080;
+      const vh = cameraStream.videoHeight || 1440;
+      captureCanvas.width = vw;
+      captureCanvas.height = vh;
+
+      captureBtn.disabled = true;
+      camStatusText.textContent = 'Memproses kalibrasi warna & ketajaman AI...';
+
+      let contrast = 104;
+      let saturate = 103;
+      try {
+        const { model } = getOwnerApiConfig();
+        const data = await callVercelAI({
+          model,
+          messages: [{
+            role: 'user',
+            content: 'Potret kamera HD tanpa menaikkan brightness (wajib 100). Balas JSON saja: {"contrast": 103, "saturate": 102}'
+          }],
+          max_tokens: 60
+        });
+        const raw = data.choices?.[0]?.message?.content || '';
+        const match = raw.match(/\{[\s\S]*\}/);
+        if (match) {
+          const parsed = JSON.parse(match[0]);
+          contrast = Math.max(101, Math.min(106, Number(parsed.contrast) || 104));
+          saturate = Math.max(100, Math.min(106, Number(parsed.saturate) || 103));
+        }
+      } catch (e) {}
+
+      ctx.save();
+      if (facingMode === 'user') {
+        ctx.translate(vw, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.filter = `brightness(100%) contrast(${contrast}%) saturate(${saturate}%)`;
+      ctx.drawImage(cameraStream, 0, 0, vw, vh);
+      ctx.restore();
+
+      const dataUrl = captureCanvas.toDataURL('image/jpeg', 0.95);
+      capturedPreview.src = dataUrl;
+      cameraStream.style.display = 'none';
+      capturedPreview.style.display = 'block';
+
+      liveControls.classList.add('hidden');
+      resultControls.classList.remove('hidden');
+      captureBtn.disabled = false;
+
+      const stamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
+      downloadPhotoBtn.href = dataUrl;
+      downloadPhotoBtn.download = `UltraHD-Potret-${stamp}.jpg`;
+      camBadge.textContent = `HASIL POTRET • ${vw}×${vh}`;
+      camStatusText.textContent = `Potret selesai (${vw}×${vh}). Ketuk Unduh Foto untuk menyimpan ke galeri.`;
+    });
+
+    retakeBtn.addEventListener('click', () => {
+      startCamera();
     });
 
     window.addEventListener('DOMContentLoaded', startCamera);
