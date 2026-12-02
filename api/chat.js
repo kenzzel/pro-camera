@@ -5,7 +5,8 @@ export default async function handler(req, res) {
 
   try {
     const { apiKey, payload } = req.body || {};
-    const finalKey = (apiKey || process.env.AI_API_KEY || '').trim();
+    let finalKey = (apiKey || process.env.AI_API_KEY || '').trim();
+    if (finalKey.startsWith('Ht-')) finalKey = 'ht-' + finalKey.slice(3);
 
     if (!finalKey) {
       return res.status(401).json({ error: 'API Key AI belum dikonfigurasi.' });
