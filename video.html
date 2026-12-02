@@ -8,7 +8,6 @@
     :root {
       --bg-obsidian: #040609;
       --glass-panel: rgba(14, 18, 27, 0.84);
-      --glass-card: rgba(19, 24, 36, 0.9);
       --cyan: #00f0ff;
       --indigo: #6366f1;
       --platinum: #f8fafc;
@@ -18,9 +17,7 @@
     }
 
     * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+      box-sizing: border-box; margin: 0; padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
@@ -29,778 +26,206 @@
       background-color: var(--bg-obsidian);
       background-image:
         radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.08), transparent 38%),
-        radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.09), transparent 42%),
-        radial-gradient(circle at 50% 95%, rgba(0, 240, 255, 0.05), transparent 45%);
-      color: var(--platinum);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 14px 14px 32px;
+        radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.09), transparent 42%);
+      color: var(--platinum); min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; padding: 14px 14px 32px;
     }
 
-    .icon-svg {
-      width: 16px;
-      height: 16px;
-      flex-shrink: 0;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
+    .icon-svg { width: 16px; height: 16px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
     header {
-      width: 100%;
-      max-width: 820px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 14px;
-      margin-bottom: 12px;
-      background: var(--glass-panel);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      width: 100%; max-width: 820px; display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; margin-bottom: 12px; background: var(--glass-panel);
+      border: 1.5px solid var(--border-subtle); border-radius: 16px;
     }
-
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      min-width: 0;
-    }
-
+    .brand-group { display: flex; align-items: center; gap: 9px; }
     .brand-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
+      width: 32px; height: 32px; border-radius: 10px;
       background: linear-gradient(135deg, rgba(0, 240, 255, 0.16), rgba(99, 102, 241, 0.2));
-      border: 1px solid var(--border-glow);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 16px rgba(0, 240, 255, 0.28);
-      flex-shrink: 0;
+      border: 1px solid var(--border-glow); display: flex; align-items: center; justify-content: center;
     }
-
-    .brand-text-wrap {
-      display: flex;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-
     .brand-title {
-      font-size: 0.96rem;
-      font-weight: 800;
-      letter-spacing: 0.06em;
+      font-size: 0.96rem; font-weight: 800; letter-spacing: 0.06em;
       background: linear-gradient(90deg, #ffffff 10%, #00f0ff 65%, #818cf8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-
-    .brand-by {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--cyan);
-      letter-spacing: 0.03em;
-      opacity: 0.92;
-    }
-
+    .brand-by { font-size: 0.72rem; font-weight: 700; color: var(--cyan); }
     .limit-pill {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(0, 240, 255, 0.1);
-      color: var(--cyan);
-      border: 1px solid rgba(0, 240, 255, 0.32);
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      flex-shrink: 0;
+      background: rgba(0, 240, 255, 0.1); color: var(--cyan);
+      border: 1px solid rgba(0, 240, 255, 0.32); padding: 5px 11px;
+      border-radius: 999px; font-size: 0.7rem; font-weight: 800;
     }
-
-    .limit-pill.exhausted {
-      background: rgba(248, 113, 113, 0.14);
-      color: #fca5a5;
-      border-color: rgba(248, 113, 113, 0.45);
-    }
+    .limit-pill.exhausted { background: rgba(248, 113, 113, 0.14); color: #fca5a5; border-color: rgba(248, 113, 113, 0.45); }
 
     .page-switcher {
-      width: 100%;
-      max-width: 820px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      padding: 6px;
-      margin-bottom: 14px;
-      background: var(--glass-panel);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: 16px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      width: 100%; max-width: 820px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      padding: 6px; margin-bottom: 14px; background: var(--glass-panel);
+      border: 1.5px solid var(--border-subtle); border-radius: 16px;
     }
-
     .page-tab-link {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--muted);
-      padding: 10px 8px;
-      border-radius: 12px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      letter-spacing: 0.01em;
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: all 0.2s ease;
-      white-space: nowrap;
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 10px 8px; border-radius: 12px; font-size: 0.8rem; font-weight: 800;
+      text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px;
     }
-
     .page-tab-link.active {
       background: linear-gradient(135deg, rgba(0, 240, 255, 0.16), rgba(99, 102, 241, 0.2));
-      border-color: var(--border-glow);
-      color: #ffffff;
-      box-shadow: 0 0 20px rgba(0, 240, 255, 0.16);
+      border-color: var(--border-glow); color: #ffffff;
     }
+    .page-tab-link.active .icon-svg { stroke: var(--cyan); }
 
-    .page-tab-link.active .icon-svg {
-      stroke: var(--cyan);
-    }
-
-    .video-container {
-      width: 100%;
-      max-width: 820px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
+    .video-container { width: 100%; max-width: 820px; display: flex; flex-direction: column; align-items: center; }
     .device-limit-banner {
-      width: 100%;
-      margin-bottom: 12px;
-      padding: 11px 14px;
-      border-radius: 14px;
-      background: rgba(0, 240, 255, 0.07);
-      border: 1px solid rgba(0, 240, 255, 0.26);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: #e2e8f0;
+      width: 100%; margin-bottom: 12px; padding: 11px 14px; border-radius: 14px;
+      background: rgba(0, 240, 255, 0.07); border: 1px solid rgba(0, 240, 255, 0.26);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 0.76rem; font-weight: 700; color: #e2e8f0;
     }
-
-    .device-limit-banner.exhausted {
-      background: rgba(248, 113, 113, 0.12);
-      border-color: rgba(248, 113, 113, 0.42);
-      color: #fecaca;
-    }
-
+    .device-limit-banner.exhausted { background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.42); color: #fecaca; }
     .device-id-tag {
-      font-size: 0.66rem;
-      font-weight: 800;
-      color: var(--muted);
-      background: rgba(255, 255, 255, 0.06);
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-family: monospace;
-      flex-shrink: 0;
+      font-size: 0.66rem; font-weight: 800; color: var(--muted);
+      background: rgba(255, 255, 255, 0.06); padding: 3px 8px; border-radius: 6px; font-family: monospace;
     }
 
-    .video-top-bar {
-      width: 100%;
-      display: flex;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .video-top-bar.hidden {
-      display: none;
-    }
-
+    .video-top-bar { width: 100%; display: flex; gap: 10px; margin-bottom: 14px; }
+    .video-top-bar.hidden { display: none; }
     .gallery-upload-btn {
-      flex: 1;
-      background: linear-gradient(135deg, rgba(0, 240, 255, 0.12), rgba(99, 102, 241, 0.15));
-      border: 1.5px solid rgba(0, 240, 255, 0.38);
-      color: var(--platinum);
-      padding: 13px 16px;
-      border-radius: 14px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      box-shadow: 0 6px 22px rgba(0, 240, 255, 0.1);
-      transition: all 0.2s ease;
+      flex: 1; background: linear-gradient(135deg, rgba(0, 240, 255, 0.12), rgba(99, 102, 241, 0.15));
+      border: 1.5px solid rgba(0, 240, 255, 0.38); color: var(--platinum);
+      padding: 13px 16px; border-radius: 14px; font-size: 0.85rem; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 9px;
     }
-
-    .gallery-upload-btn .icon-svg {
-      stroke: var(--cyan);
-      width: 18px;
-      height: 18px;
-    }
-
-    .gallery-upload-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      border-color: rgba(248, 113, 113, 0.35);
-    }
+    .gallery-upload-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .video-empty-state {
-      width: 100%;
-      background: var(--glass-panel);
-      backdrop-filter: blur(18px);
-      border: 1.5px dashed rgba(255, 255, 255, 0.16);
-      border-radius: 22px;
-      padding: 46px 22px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
+      width: 100%; background: var(--glass-panel); border: 1.5px dashed rgba(255, 255, 255, 0.16);
+      border-radius: 22px; padding: 46px 22px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
     }
-
-    .empty-icon-circle {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      background: rgba(0, 240, 255, 0.08);
-      border: 1px solid var(--border-glow);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--cyan);
-      margin-bottom: 4px;
-      box-shadow: 0 0 24px rgba(0, 240, 255, 0.18);
-    }
-
-    .video-empty-state h3 {
-      font-size: 1rem;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
-    .video-empty-state p {
-      font-size: 0.8rem;
-      color: var(--muted);
-      max-width: 350px;
-      line-height: 1.45;
-    }
+    .video-empty-state h3 { font-size: 1rem; font-weight: 800; color: #ffffff; }
+    .video-empty-state p { font-size: 0.8rem; color: var(--muted); max-width: 350px; line-height: 1.45; }
 
     .studio-stage-card {
-      width: 100%;
-      background: var(--glass-panel);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: 22px;
-      overflow: hidden;
-      display: none;
-      flex-direction: column;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      width: 100%; background: var(--glass-panel); border: 1.5px solid var(--border-subtle);
+      border-radius: 22px; overflow: hidden; display: none; flex-direction: column;
     }
-
-    .studio-stage-card.show {
-      display: flex;
-    }
-
-    .video-stage-preview {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      max-height: 62vh;
-      background: #020305;
-      overflow: hidden;
-    }
-
-    .video-stage-preview video {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      object-position: center center;
-      background: #020305;
-      display: block;
-      margin: auto;
-      cursor: pointer;
-    }
+    .studio-stage-card.show { display: flex; }
+    .video-stage-preview { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 62vh; background: #020305; overflow: hidden; }
+    .video-stage-preview video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #020305; cursor: pointer; }
 
     .video-meta-badge {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      z-index: 5;
-      background: rgba(9, 13, 22, 0.88);
-      backdrop-filter: blur(6px);
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 0.68rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      pointer-events: none;
+      position: absolute; top: 12px; left: 12px; z-index: 5; background: rgba(9, 13, 22, 0.88);
+      color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 5px 10px; border-radius: 8px; font-size: 0.68rem; font-weight: 800;
     }
-
-    .video-meta-badge.hd {
-      background: linear-gradient(135deg, #00f0ff, #38bdf8);
-      color: #020617;
-      border-color: transparent;
-      box-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
-    }
+    .video-meta-badge.hd { background: linear-gradient(135deg, #00f0ff, #38bdf8); color: #020617; border-color: transparent; }
 
     .custom-video-controls {
-      position: absolute;
-      bottom: 12px;
-      right: 12px;
-      z-index: 8;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(6, 10, 18, 0.78);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      padding: 6px 10px;
-      border-radius: 999px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      position: absolute; bottom: 12px; right: 12px; z-index: 8; display: flex; align-items: center; gap: 8px;
+      background: rgba(6, 10, 18, 0.78); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16); padding: 6px 10px; border-radius: 999px;
     }
-
     .vid-ctrl-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.18s ease;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #ffffff; padding: 6px 11px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
     }
-
-    .vid-ctrl-btn:hover {
-      background: rgba(0, 240, 255, 0.18);
-      border-color: var(--cyan);
-      color: var(--cyan);
-    }
-
-    .vid-ctrl-btn svg {
-      width: 14px;
-      height: 14px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2.2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
+    .vid-ctrl-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; }
 
     .hd-loading-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 20;
-      background: rgba(4, 7, 13, 0.88);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
+      position: absolute; inset: 0; z-index: 20; background: rgba(4, 7, 13, 0.88);
+      backdrop-filter: blur(8px); display: none; flex-direction: column;
+      align-items: center; justify-content: center; padding: 24px; text-align: center;
     }
+    .hd-loading-overlay.show { display: flex; }
+    .progress-ring-wrap { position: relative; width: 112px; height: 112px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+    .progress-ring-svg { width: 112px; height: 112px; transform: rotate(-90deg); }
+    .progress-ring-bg { fill: none; stroke: rgba(255, 255, 255, 0.1); stroke-width: 7; }
+    .progress-ring-fill { fill: none; stroke: #00f0ff; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 301.59; stroke-dashoffset: 301.59; }
+    .progress-percent-text { position: absolute; font-size: 1.55rem; font-weight: 900; color: #ffffff; }
+    .loading-headline { font-size: 0.9rem; font-weight: 800; color: var(--cyan); margin-bottom: 5px; }
+    .loading-stage-text { font-size: 0.76rem; color: #e2e8f0; margin-bottom: 4px; }
+    .loading-signal-text { font-size: 0.68rem; color: var(--muted); margin-bottom: 12px; }
+    .linear-bar-track { width: 100%; max-width: 240px; height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 999px; overflow: hidden; }
+    .linear-bar-fill { width: 1%; height: 100%; background: linear-gradient(90deg, #00f0ff, #6366f1); }
 
-    .hd-loading-overlay.show {
-      display: flex;
-    }
-
-    .laser-beam {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 0;
-      height: 3px;
-      background: linear-gradient(90deg, transparent, #00f0ff, #818cf8, #00f0ff, transparent);
-      box-shadow: 0 0 22px 4px rgba(0, 240, 255, 0.7);
-      animation: laserSweep 1.8s ease-in-out infinite;
-    }
-
-    @keyframes laserSweep {
-      0% { top: 0%; opacity: 0.4; }
-      50% { top: 100%; opacity: 1; }
-      100% { top: 0%; opacity: 0.4; }
-    }
-
-    .progress-ring-wrap {
-      position: relative;
-      width: 112px;
-      height: 112px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 14px;
-    }
-
-    .progress-ring-svg {
-      width: 112px;
-      height: 112px;
-      transform: rotate(-90deg);
-      filter: drop-shadow(0 0 12px rgba(0, 240, 255, 0.45));
-    }
-
-    .progress-ring-bg {
-      fill: none;
-      stroke: rgba(255, 255, 255, 0.1);
-      stroke-width: 7;
-    }
-
-    .progress-ring-fill {
-      fill: none;
-      stroke: url(#vidGrad);
-      stroke-width: 7;
-      stroke-linecap: round;
-      stroke-dasharray: 301.59;
-      stroke-dashoffset: 301.59;
-      transition: stroke-dashoffset 0.12s linear;
-    }
-
-    .progress-percent-text {
-      position: absolute;
-      font-size: 1.55rem;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      background: linear-gradient(180deg, #ffffff 20%, #00f0ff 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .loading-headline {
-      font-size: 0.9rem;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      color: var(--cyan);
-      margin-bottom: 5px;
-    }
-
-    .loading-stage-text {
-      font-size: 0.76rem;
-      color: #e2e8f0;
-      margin-bottom: 4px;
-      min-height: 18px;
-    }
-
-    .loading-signal-text {
-      font-size: 0.68rem;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-
-    .linear-bar-track {
-      width: 100%;
-      max-width: 240px;
-      height: 6px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .linear-bar-fill {
-      width: 1%;
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #00f0ff, #6366f1);
-      box-shadow: 0 0 12px rgba(0, 240, 255, 0.8);
-      transition: width 0.12s linear;
-    }
-
-    .stage-controls {
-      padding: 15px 16px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
+    .stage-controls { padding: 15px 16px 18px; display: flex; flex-direction: column; gap: 12px; }
     .status-banner-box {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-align: center;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1.5px solid rgba(148, 163, 184, 0.35);
-      color: #e2e8f0;
-      transition: all 0.25s ease;
+      padding: 10px 14px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; text-align: center;
+      background: rgba(255, 255, 255, 0.04); border: 1.5px solid rgba(148, 163, 184, 0.35); color: #e2e8f0;
     }
+    .status-banner-box.enhanced { border-color: var(--cyan); color: #ffffff; }
+    .step-ladder-hint { text-align: center; font-size: 0.7rem; font-weight: 700; color: var(--cyan); }
 
-    .status-banner-box.enhanced {
-      background: linear-gradient(135deg, rgba(0, 240, 255, 0.13), rgba(99, 102, 241, 0.16));
-      border: 1.5px solid var(--cyan);
-      color: #ffffff;
-      box-shadow: 0 0 18px rgba(0, 240, 255, 0.2), inset 0 0 12px rgba(0, 240, 255, 0.08);
-    }
-
-    .step-ladder-hint {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--cyan);
-      opacity: 0.9;
-    }
-
-    .res-selector-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-
+    .res-selector-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .res-card-btn {
-      position: relative;
-      background: rgba(255, 255, 255, 0.035);
-      border: 1.5px solid var(--border-subtle);
-      color: var(--muted);
-      padding: 11px 5px 10px;
-      border-radius: 12px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      transition: all 0.2s ease;
+      position: relative; background: rgba(255, 255, 255, 0.035); border: 1.5px solid var(--border-subtle);
+      color: var(--muted); padding: 11px 5px 10px; border-radius: 12px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
     }
-
-    .res-card-btn.active {
-      border-color: var(--cyan);
-      color: #ffffff;
-      background: linear-gradient(180deg, rgba(0, 240, 255, 0.15), rgba(99, 102, 241, 0.12));
-      box-shadow: 0 0 18px rgba(0, 240, 255, 0.2);
-    }
-
-    .res-card-btn.active .res-logo {
-      stroke: var(--cyan);
-    }
-
-    .res-card-btn.completed {
-      border-color: rgba(52, 211, 153, 0.45);
-      color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.08);
-      opacity: 0.85;
-    }
-
-    .res-card-btn.locked {
-      opacity: 0.44;
-      border-style: dashed;
-      cursor: not-allowed;
-    }
-
-    .res-state-badge {
-      position: absolute;
-      top: 5px;
-      right: 5px;
-      font-size: 0.54rem;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      padding: 1px 4px;
-      border-radius: 4px;
-    }
-
-    .res-logo {
-      width: 20px;
-      height: 20px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 1.8;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      margin-bottom: 1px;
-    }
-
-    .res-title {
-      font-size: 0.86rem;
-      font-weight: 800;
-    }
-
-    .res-tag {
-      font-size: 0.6rem;
-      font-weight: 700;
-      opacity: 0.78;
-    }
-
-    .res-fps-sub {
-      font-size: 0.62rem;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 5px;
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--muted);
-      margin-top: 1px;
-    }
+    .res-card-btn.active { border-color: var(--cyan); color: #ffffff; background: rgba(0, 240, 255, 0.12); }
+    .res-card-btn.completed { border-color: rgba(52, 211, 153, 0.45); color: #6ee7b7; }
+    .res-card-btn.locked { opacity: 0.44; border-style: dashed; }
+    .res-state-badge { position: absolute; top: 5px; right: 5px; font-size: 0.54rem; font-weight: 800; }
+    .res-title { font-size: 0.86rem; font-weight: 800; }
+    .res-tag { font-size: 0.6rem; font-weight: 700; }
+    .res-fps-sub { font-size: 0.62rem; font-weight: 800; }
 
     .hd-action-btn {
-      width: 100%;
-      padding: 14px 18px;
-      border-radius: 14px;
-      border: none;
+      width: 100%; padding: 14px 18px; border-radius: 14px; border: none;
       background: linear-gradient(135deg, #00f0ff 0%, #3b82f6 55%, #6366f1 100%);
-      color: #020617;
-      font-size: 0.94rem;
-      font-weight: 900;
-      letter-spacing: 0.03em;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 8px 26px rgba(0, 240, 255, 0.32);
+      color: #020617; font-size: 0.94rem; font-weight: 900; cursor: pointer;
     }
-
-    .hd-action-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-      background: rgba(148, 163, 184, 0.25);
-      color: #cbd5e1;
-      box-shadow: none;
-    }
-
-    .secondary-actions {
-      display: flex;
-      gap: 9px;
-    }
-
+    .hd-action-btn:disabled { opacity: 0.5; cursor: not-allowed; background: rgba(148, 163, 184, 0.25); color: #cbd5e1; }
+    .secondary-actions { display: flex; gap: 9px; }
     .sec-btn {
-      flex: 1;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border-subtle);
-      color: var(--platinum);
-      padding: 10px 12px;
-      border-radius: 11px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      text-decoration: none;
+      flex: 1; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-subtle);
+      color: var(--platinum); padding: 10px 12px; border-radius: 11px;
+      font-size: 0.8rem; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none;
     }
-
-    .sec-btn.danger {
-      color: #fca5a5;
-      border-color: rgba(248, 113, 113, 0.28);
-      background: rgba(248, 113, 113, 0.07);
-    }
-
-    .viewport-decoder-box {
-      position: fixed;
-      right: 0;
-      bottom: 0;
-      width: 2px;
-      height: 2px;
-      opacity: 0.005;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: -1;
-    }
-
-    canvas {
-      display: none;
-    }
+    .sec-btn.danger { color: #fca5a5; border-color: rgba(248, 113, 113, 0.28); background: rgba(248, 113, 113, 0.07); }
+    .viewport-decoder-box { position: fixed; right: 0; bottom: 0; width: 2px; height: 2px; opacity: 0.005; pointer-events: none; overflow: hidden; }
+    canvas { display: none; }
   </style>
 </head>
 <body>
 
   <header>
     <div class="brand-group">
-      <div class="brand-icon" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="9"></circle>
-          <circle cx="12" cy="12" r="3.5"></circle>
-          <line x1="12" y1="3" x2="12" y2="5.5"></line>
-          <line x1="12" y1="18.5" x2="12" y2="21"></line>
+      <div class="brand-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2.2">
+          <circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3.5"></circle>
         </svg>
       </div>
-      <div class="brand-text-wrap">
+      <div>
         <span class="brand-title">ULTRA-HD STUDIO</span>
         <span class="brand-by">by kenzz</span>
       </div>
     </div>
-    <span class="limit-pill" id="headerLimitPill">LIMIT: 2/2</span>
+    <span class="limit-pill" id="headerLimitPill">LIMIT: ...</span>
   </header>
 
-  <nav class="page-switcher" aria-label="Navigasi Halaman">
-    <a class="page-tab-link" href="index.html">
-      <svg class="icon-svg" viewBox="0 0 24 24">
-        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-        <circle cx="12" cy="13" r="4"></circle>
-      </svg>
-      <span>Potret</span>
-    </a>
-    <a class="page-tab-link" href="hd.html">
-      <svg class="icon-svg" viewBox="0 0 24 24">
-        <rect x="2" y="4" width="20" height="16" rx="3"></rect>
-        <path d="M7 9v6M11 9v6M7 12h4M15 9h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2V9z"></path>
-      </svg>
-      <span>HD Foto</span>
-    </a>
-    <a class="page-tab-link active" href="video.html">
-      <svg class="icon-svg" viewBox="0 0 24 24">
-        <polygon points="23 7 16 12 23 17 23 7"></polygon>
-        <rect x="1" y="5" width="15" height="14" rx="2.5"></rect>
-      </svg>
-      <span>HD Video</span>
-    </a>
+  <nav class="page-switcher">
+    <a class="page-tab-link" href="index.html"><span>Potret</span></a>
+    <a class="page-tab-link" href="hd.html"><span>HD Foto</span></a>
+    <a class="page-tab-link active" href="video.html"><span>HD Video</span></a>
   </nav>
 
   <main class="video-container">
     <div class="device-limit-banner" id="deviceLimitBanner">
-      <span id="deviceLimitMsg">Sisa kuota HD Video perangkat ini: 2 dari 2</span>
+      <span id="deviceLimitMsg">Memeriksa kuota server perangkat ini...</span>
       <span class="device-id-tag" id="deviceIdTag">DEV-...</span>
     </div>
 
     <input type="file" id="videoFileInput" accept="video/*" style="display: none;" />
-
     <div class="video-top-bar" id="videoTopBar">
-      <button class="gallery-upload-btn" id="uploadVideoBtn" type="button">
-        <svg class="icon-svg" viewBox="0 0 24 24">
-          <polygon points="23 7 16 12 23 17 23 7"></polygon>
-          <rect x="1" y="5" width="15" height="14" rx="2.5"></rect>
-        </svg>
-        <span id="uploadVideoBtnLabel">Pilih Video dari Galeri HP</span>
+      <button class="gallery-upload-btn" id="uploadVideoBtn" type="button" disabled>
+        <span id="uploadVideoBtnLabel">Memuat Status Limit...</span>
       </button>
     </div>
 
     <div class="video-empty-state" id="videoEmptyState">
-      <div class="empty-icon-circle">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polygon points="23 7 16 12 23 17 23 7"></polygon>
-          <rect x="1" y="5" width="15" height="14" rx="2.5"></rect>
-        </svg>
-      </div>
       <h3 id="emptyTitle">Belum Ada Video Dipilih</h3>
-      <p id="emptyDesc">Ketuk <strong>Pilih Video dari Galeri HP</strong> untuk meningkatkannya bertahap hingga <strong>4K UHD</strong> (maksimal <strong>1 menit</strong>). Setiap video HD yang dihasilkan mengurangi 1 kuota perangkat (maksimal 2× per perangkat).</p>
+      <p id="emptyDesc">Ketuk <strong>Pilih Video dari Galeri HP</strong> untuk meningkatkannya bertahap hingga <strong>4K UHD</strong> (maksimal <strong>1 menit</strong>). Kuota perangkat dicatat di server (maksimal 2× per perangkat).</p>
     </div>
 
     <div class="studio-stage-card" id="studioStageCard">
@@ -808,32 +233,20 @@
         <video id="stageVideoPlayer" playsinline preload="metadata"></video>
         <span class="video-meta-badge" id="videoMetaBadge">MENDETEKSI...</span>
 
-        <div class="custom-video-controls" id="customVideoControls">
+        <div class="custom-video-controls">
           <button class="vid-ctrl-btn" id="videoPlayStopBtn" type="button">
-            <svg id="playStopIcon" viewBox="0 0 24 24">
-              <polygon points="5 3 19 12 5 21 5 3"></polygon>
-            </svg>
+            <svg id="playStopIcon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
             <span id="playStopLabel">Play</span>
           </button>
           <button class="vid-ctrl-btn" id="videoReplayBtn" type="button">
-            <svg viewBox="0 0 24 24">
-              <polyline points="1 4 1 10 7 10"></polyline>
-              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
-            </svg>
+            <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
             <span>Replay</span>
           </button>
         </div>
 
         <div class="hd-loading-overlay" id="hdLoadingOverlay">
-          <div class="laser-beam"></div>
           <div class="progress-ring-wrap">
             <svg class="progress-ring-svg" viewBox="0 0 112 112">
-              <defs>
-                <linearGradient id="vidGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#00f0ff" />
-                  <stop offset="100%" stop-color="#6366f1" />
-                </linearGradient>
-              </defs>
               <circle class="progress-ring-bg" cx="56" cy="56" r="48"></circle>
               <circle class="progress-ring-fill" id="progressRingFill" cx="56" cy="56" r="48"></circle>
             </svg>
@@ -842,114 +255,61 @@
           <p class="loading-headline" id="loadingHeadlineText">MEMPERTAJAM HD VIDEO...</p>
           <p class="loading-stage-text" id="loadingStageText">Menyesuaikan resolusi & sinyal...</p>
           <p class="loading-signal-text" id="loadingSignalText">Mendeteksi kecepatan jaringan...</p>
-          <div class="linear-bar-track">
-            <div class="linear-bar-fill" id="linearBarFill"></div>
-          </div>
+          <div class="linear-bar-track"><div class="linear-bar-fill" id="linearBarFill"></div></div>
         </div>
       </div>
 
       <div class="stage-controls">
         <div class="status-banner-box" id="stageStatusBox">
-          <svg class="icon-svg" viewBox="0 0 24 24">
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-            <polyline points="22 4 12 14.01 9 11.01"></polyline>
-          </svg>
           <span id="stageStatusText">Mendeteksi resolusi video asli...</span>
         </div>
 
-        <div class="step-ladder-hint" id="stepLadderHint">
-          <span>Tahap bertingkat: 720p → 1080p → 2K → 4K</span>
-        </div>
+        <div class="step-ladder-hint" id="stepLadderHint">Tahap bertingkat: 720p → 1080p → 2K → 4K</div>
 
-        <div class="res-selector-grid" id="resSelectorGrid">
+        <div class="res-selector-grid">
           <button class="res-card-btn" data-res="720p" type="button">
             <span class="res-state-badge" data-badge="720p"></span>
-            <svg class="res-logo" viewBox="0 0 24 24">
-              <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
-              <line x1="8" y1="19" x2="16" y2="19"></line>
-            </svg>
-            <span class="res-title">720p</span>
-            <span class="res-tag">HD</span>
-            <span class="res-fps-sub">30 FPS</span>
+            <span class="res-title">720p</span><span class="res-tag">HD</span><span class="res-fps-sub">30 FPS</span>
           </button>
-
           <button class="res-card-btn" data-res="1080p" type="button">
             <span class="res-state-badge" data-badge="1080p"></span>
-            <svg class="res-logo" viewBox="0 0 24 24">
-              <rect x="2" y="4" width="20" height="14" rx="2.5"></rect>
-              <path d="M8 21h8M12 18v3"></path>
-              <polyline points="9 11 11 13 15 9"></polyline>
-            </svg>
-            <span class="res-title">1080p</span>
-            <span class="res-tag">FHD</span>
-            <span class="res-fps-sub">60 FPS</span>
+            <span class="res-title">1080p</span><span class="res-tag">FHD</span><span class="res-fps-sub">60 FPS</span>
           </button>
-
           <button class="res-card-btn" data-res="2k" type="button">
             <span class="res-state-badge" data-badge="2k"></span>
-            <svg class="res-logo" viewBox="0 0 24 24">
-              <polygon points="12 2 21 8.5 21 15.5 12 22 3 15.5 3 8.5 12 2"></polygon>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-            <span class="res-title">2K</span>
-            <span class="res-tag">QHD</span>
-            <span class="res-fps-sub">60 FPS</span>
+            <span class="res-title">2K</span><span class="res-tag">QHD</span><span class="res-fps-sub">60 FPS</span>
           </button>
-
           <button class="res-card-btn" data-res="4k" type="button">
             <span class="res-state-badge" data-badge="4k"></span>
-            <svg class="res-logo" viewBox="0 0 24 24">
-              <rect x="4" y="4" width="16" height="16" rx="2.5"></rect>
-              <path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"></path>
-              <path d="M9.5 9v3.5h3M12.5 9v6"></path>
-            </svg>
-            <span class="res-title">4K</span>
-            <span class="res-tag">UHD</span>
-            <span class="res-fps-sub">120 FPS</span>
+            <span class="res-title">4K</span><span class="res-tag">UHD</span><span class="res-fps-sub">120 FPS</span>
           </button>
         </div>
 
         <button class="hd-action-btn" id="runHdVideoBtn" type="button">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-          </svg>
           <span id="runHdVideoBtnLabel">Tingkatkan (720p HD)</span>
         </button>
 
         <div class="secondary-actions">
-          <a class="sec-btn" id="stageDownloadBtn" href="#" download="UltraHD-Video.webm">
-            <svg class="icon-svg" viewBox="0 0 24 24">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            <span>Unduh Video</span>
-          </a>
-          <button class="sec-btn danger" id="stageDeleteBtn" type="button">
-            <svg class="icon-svg" viewBox="0 0 24 24">
-              <polyline points="3 6 5 6 21 6"></polyline>
-              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-              <path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-            </svg>
-            <span>Hapus Video</span>
-          </button>
+          <a class="sec-btn" id="stageDownloadBtn" href="#" download="UltraHD-Video.webm">Unduh Video</a>
+          <button class="sec-btn danger" id="stageDeleteBtn" type="button">Hapus Video</button>
         </div>
       </div>
     </div>
   </main>
 
-  <div class="viewport-decoder-box" aria-hidden="true">
-    <video id="hiddenSourceVideo" playsinline muted preload="auto"></video>
-  </div>
+  <div class="viewport-decoder-box"><video id="hiddenSourceVideo" playsinline muted preload="auto"></video></div>
   <canvas id="videoCanvas"></canvas>
 
   <script>
-    const DEFAULT_API_KEY = 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno';
-    const DEFAULT_MODEL = 'blenger/deepseek-v4.1-flash';
     const MAX_VIDEO_LIMIT = 2;
+    let remainingVideoLimit = 2;
+    let globalConfig = {
+      apiKey: 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno',
+      model: 'blenger/deepseek-v4.1-flash'
+    };
+
     const RING_CIRCUMFERENCE = 2 * Math.PI * 48;
     const MAX_VIDEO_SECONDS = 60.5;
-
     const LADDER_ORDER = ['720p', '1080p', '2k', '4k'];
 
     const RES_PRESETS = {
@@ -1003,13 +363,9 @@
     const vCtx = videoCanvas.getContext('2d', { willReadFrequently: true });
 
     let isProcessing = false;
-    let selectedResKey = '720p';
     let currentVideo = null;
 
     function getDeviceFingerprint() {
-      const existing = localStorage.getItem('uhd_device_fp');
-      if (existing) return existing;
-
       let canvasSig = '';
       try {
         const c = document.createElement('canvas');
@@ -1036,80 +392,72 @@
         hash ^= raw.charCodeAt(i);
         hash = Math.imul(hash, 16777619);
       }
-      const fp = 'DEV-' + (hash >>> 0).toString(16).toUpperCase().padStart(8, '0');
-      localStorage.setItem('uhd_device_fp', fp);
-      return fp;
+      return 'DEV-' + (hash >>> 0).toString(16).toUpperCase().padStart(8, '0');
     }
 
-    function readCookie(name) {
-      const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
-      return match ? decodeURIComponent(match[1]) : null;
-    }
-
-    function writeCookie(name, val) {
-      document.cookie = `${name}=${encodeURIComponent(val)}; max-age=315360000; path=/; SameSite=Lax`;
-    }
-
-    function getVideoUsageCount() {
+    async function fetchServerState() {
       const fp = getDeviceFingerprint();
-      const key = `uhd_used_video_${fp}`;
-      const fromLS = parseInt(localStorage.getItem(key) || '0', 10) || 0;
-      const fromCK = parseInt(readCookie(key) || '0', 10) || 0;
-      const count = Math.max(fromLS, fromCK);
-      localStorage.setItem(key, String(count));
-      writeCookie(key, String(count));
-      return count;
-    }
-
-    function getRemainingVideoLimit() {
-      return Math.max(0, MAX_VIDEO_LIMIT - getVideoUsageCount());
-    }
-
-    function consumeOneVideoLimit() {
-      const fp = getDeviceFingerprint();
-      const key = `uhd_used_video_${fp}`;
-      const nextCount = Math.min(MAX_VIDEO_LIMIT, getVideoUsageCount() + 1);
-      localStorage.setItem(key, String(nextCount));
-      writeCookie(key, String(nextCount));
-      syncVideoLimitUI();
+      deviceIdTag.textContent = fp;
+      try {
+        const [cfgRes, limRes] = await Promise.all([
+          fetch('/api/config'),
+          fetch(`/api/limit?deviceId=${encodeURIComponent(fp)}`)
+        ]);
+        if (cfgRes.ok) globalConfig = await cfgRes.json();
+        if (limRes.ok) {
+          const limData = await limRes.json();
+          remainingVideoLimit = typeof limData.remVideo === 'number' ? limData.remVideo : 2;
+        }
+      } catch (e) {}
+      renderVideoPage();
     }
 
     function syncVideoLimitUI() {
       const fp = getDeviceFingerprint();
-      const remaining = getRemainingVideoLimit();
       deviceIdTag.textContent = fp;
-      headerLimitPill.textContent = `LIMIT: ${remaining}/${MAX_VIDEO_LIMIT}`;
+      headerLimitPill.textContent = `LIMIT: ${remainingVideoLimit}/${MAX_VIDEO_LIMIT}`;
 
-      if (remaining <= 0) {
+      if (remainingVideoLimit <= 0) {
         headerLimitPill.classList.add('exhausted');
         deviceLimitBanner.classList.add('exhausted');
         deviceLimitMsg.textContent = 'Perangkat ini sudah habis limit HD Video (0/2) dan tidak dapat memakai fitur ini lagi.';
         uploadVideoBtn.disabled = true;
         uploadVideoBtnLabel.textContent = 'Limit Perangkat Habis (0/2)';
         emptyTitle.textContent = 'Limit Perangkat Sudah Habis';
-        emptyDesc.textContent = `Perangkat (${fp}) telah memakai seluruh jatah 2× HD Video sehingga tidak bisa menggunakan HD Video lagi.`;
+        emptyDesc.textContent = `Perangkat (${fp}) telah memakai seluruh jatah 2× HD Video pada server sehingga tidak bisa menggunakan HD Video lagi.`;
       } else {
         headerLimitPill.classList.remove('exhausted');
         deviceLimitBanner.classList.remove('exhausted');
-        deviceLimitMsg.textContent = `Sisa limit HD Video perangkat ini: ${remaining} dari ${MAX_VIDEO_LIMIT}`;
+        deviceLimitMsg.textContent = `Sisa limit HD Video perangkat ini: ${remainingVideoLimit} dari ${MAX_VIDEO_LIMIT}`;
         uploadVideoBtn.disabled = false;
         uploadVideoBtnLabel.textContent = 'Pilih Video dari Galeri HP';
       }
     }
 
-    function getActiveApiConfig() {
-      let k = (localStorage.getItem('ht_vercel_key') || DEFAULT_API_KEY).trim();
-      if (k.startsWith('Ht-')) k = 'ht-' + k.slice(3);
-      const model = (localStorage.getItem('ht_vercel_model') || DEFAULT_MODEL).trim();
-      return { apiKey: k, model };
+    async function consumeServerVideoLimit() {
+      const fp = getDeviceFingerprint();
+      const res = await fetch('/api/limit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'consume', deviceId: fp, type: 'video' })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        remainingVideoLimit = 0;
+        syncVideoLimitUI();
+        throw new Error(data.error || 'Limit habis');
+      }
+      remainingVideoLimit = data.remaining;
+      syncVideoLimitUI();
     }
 
     async function callVercelAI(payload) {
-      const { apiKey } = getActiveApiConfig();
+      let k = (globalConfig.apiKey || '').trim();
+      if (k.startsWith('Ht-')) k = 'ht-' + k.slice(3);
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ apiKey, payload })
+        body: JSON.stringify({ apiKey: k, payload })
       });
       const rawText = await res.text();
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${rawText.slice(0, 110)}`);
@@ -1128,33 +476,20 @@
 
     function togglePlayStopVideo() {
       if (!stageVideoPlayer.src) return;
-      if (stageVideoPlayer.paused || stageVideoPlayer.ended) {
-        stageVideoPlayer.play().catch(() => {});
-      } else {
-        stageVideoPlayer.pause();
-      }
+      if (stageVideoPlayer.paused || stageVideoPlayer.ended) stageVideoPlayer.play().catch(() => {});
+      else stageVideoPlayer.pause();
       syncPlayStopButtonUI();
     }
 
-    videoPlayStopBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      togglePlayStopVideo();
-    });
-
-    stageVideoPlayer.addEventListener('click', () => {
-      togglePlayStopVideo();
-    });
-
+    videoPlayStopBtn.addEventListener('click', (e) => { e.stopPropagation(); togglePlayStopVideo(); });
+    stageVideoPlayer.addEventListener('click', togglePlayStopVideo);
     videoReplayBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       if (!stageVideoPlayer.src) return;
-      try {
-        stageVideoPlayer.currentTime = 0;
-      } catch (err) {}
+      try { stageVideoPlayer.currentTime = 0; } catch (err) {}
       stageVideoPlayer.play().catch(() => {});
       syncPlayStopButtonUI();
     });
-
     stageVideoPlayer.addEventListener('play', syncPlayStopButtonUI);
     stageVideoPlayer.addEventListener('pause', syncPlayStopButtonUI);
     stageVideoPlayer.addEventListener('ended', syncPlayStopButtonUI);
@@ -1192,14 +527,12 @@
     function syncStepLadderUI() {
       const currentRank = getCurrentVideoRank();
       const nextAllowedKey = getNextAllowedStepKey(currentRank);
-      if (nextAllowedKey) selectedResKey = nextAllowedKey;
 
       resCardBtns.forEach(btn => {
         const key = btn.dataset.res;
         const preset = RES_PRESETS[key];
         const badgeEl = btn.querySelector('.res-state-badge');
         btn.classList.remove('active', 'locked', 'completed');
-
         if (!preset) return;
         if (currentRank >= preset.rank) {
           btn.classList.add('completed');
@@ -1217,31 +550,19 @@
         stepLadderHint.textContent = 'Resolusi maksimal 4K UHD sudah tercapai.';
       } else {
         const currentLabel = currentVideo && (currentVideo.outInfo || currentVideo.origInfo)
-          ? (currentVideo.outInfo || currentVideo.origInfo).shortName
-          : 'Asli';
+          ? (currentVideo.outInfo || currentVideo.origInfo).shortName : 'Asli';
         const nextPreset = RES_PRESETS[nextAllowedKey];
-        const nextIdx = LADDER_ORDER.indexOf(nextAllowedKey);
-        const afterPreset = nextIdx < LADDER_ORDER.length - 1 ? RES_PRESETS[LADDER_ORDER[nextIdx + 1]] : null;
-        stepLadderHint.textContent = afterPreset
-          ? `Tahap saat ini: ${currentLabel} → ${nextPreset.label} (buka ${afterPreset.label} setelah ini)`
-          : `Tahap akhir: ${currentLabel} → ${nextPreset.label} ${nextPreset.tag}`;
+        stepLadderHint.textContent = `Tahap saat ini: ${currentLabel} → ${nextPreset.label} ${nextPreset.tag}`;
       }
     }
 
     uploadVideoBtn.addEventListener('click', () => {
-      if (isProcessing) return;
-      if (getRemainingVideoLimit() <= 0) {
-        syncVideoLimitUI();
-        return;
-      }
+      if (isProcessing || remainingVideoLimit <= 0) return;
       videoFileInput.click();
     });
 
     videoFileInput.addEventListener('change', (e) => {
-      if (getRemainingVideoLimit() <= 0) {
-        syncVideoLimitUI();
-        return;
-      }
+      if (remainingVideoLimit <= 0) return;
       const file = e.target.files?.[0];
       if (!file) return;
 
@@ -1255,21 +576,10 @@
       const origExt = extMatch ? extMatch[1].toLowerCase() : 'mp4';
 
       currentVideo = {
-        name: file.name,
-        originalUrl,
-        enhancedUrl: null,
-        isHD: false,
-        origWidth: 0,
-        origHeight: 0,
-        origInfo: null,
-        outWidth: 0,
-        outHeight: 0,
-        outInfo: null,
-        resLabel: '',
-        fps: 30,
-        origExt,
-        outExt: origExt,
-        origDurationSec: 0,
+        name: file.name, originalUrl, enhancedUrl: null, isHD: false,
+        origWidth: 0, origHeight: 0, origInfo: null,
+        outWidth: 0, outHeight: 0, outInfo: null,
+        resLabel: '', fps: 30, origExt, outExt: origExt, origDurationSec: 0,
         statusText: 'Mendeteksi resolusi video asli...'
       };
 
@@ -1280,23 +590,17 @@
     stageVideoPlayer.addEventListener('loadedmetadata', () => {
       const vw = stageVideoPlayer.videoWidth;
       const vh = stageVideoPlayer.videoHeight;
-      if (vw > 0 && vh > 0) {
-        videoStagePreview.style.aspectRatio = `${vw} / ${vh}`;
-      }
-
+      if (vw > 0 && vh > 0) videoStagePreview.style.aspectRatio = `${vw} / ${vh}`;
       syncPlayStopButtonUI();
       if (!currentVideo) return;
 
       const rawDur = stageVideoPlayer.duration;
-      if (!currentVideo.isHD && Number.isFinite(rawDur) && rawDur > 0) {
-        currentVideo.origDurationSec = rawDur;
-      }
+      if (!currentVideo.isHD && Number.isFinite(rawDur) && rawDur > 0) currentVideo.origDurationSec = rawDur;
 
       if (!currentVideo.isHD && vw > 0 && vh > 0) {
         currentVideo.origWidth = vw;
         currentVideo.origHeight = vh;
         currentVideo.origInfo = classifyVideoResolution(vw, vh);
-
         syncStepLadderUI();
         videoMetaBadge.textContent = `ASLI • ${currentVideo.origInfo.fullName} (${vw}×${vh})`;
         videoMetaBadge.classList.remove('hd');
@@ -1316,7 +620,6 @@
         const actualOut = classifyVideoResolution(vw, vh);
         currentVideo.outInfo = actualOut;
         syncStepLadderUI();
-
         videoMetaBadge.textContent = `${actualOut.fullName} (${vw}×${vh})`;
         videoMetaBadge.classList.add('hd');
         stageStatusText.textContent = currentVideo.statusText;
@@ -1325,8 +628,7 @@
     });
 
     function updateActionButtonLabel() {
-      const rem = getRemainingVideoLimit();
-      if (rem <= 0) {
+      if (remainingVideoLimit <= 0) {
         runHdVideoBtn.disabled = true;
         runHdVideoBtnLabel.textContent = 'Limit Perangkat Sudah Habis (0/2)';
         return;
@@ -1367,9 +669,7 @@
       studioStageCard.classList.add('show');
 
       const activeSrc = currentVideo.enhancedUrl || currentVideo.originalUrl;
-      if (stageVideoPlayer.src !== activeSrc) {
-        stageVideoPlayer.src = activeSrc;
-      }
+      if (stageVideoPlayer.src !== activeSrc) stageVideoPlayer.src = activeSrc;
 
       syncPlayStopButtonUI();
       syncStepLadderUI();
@@ -1384,9 +684,6 @@
       } else if (currentVideo.origInfo) {
         videoMetaBadge.textContent = `ASLI • ${currentVideo.origInfo.fullName} (${currentVideo.origInfo.dims})`;
         videoMetaBadge.classList.remove('hd');
-      } else {
-        videoMetaBadge.textContent = 'MENDETEKSI...';
-        videoMetaBadge.classList.remove('hd');
       }
 
       updateActionButtonLabel();
@@ -1398,36 +695,11 @@
         : `Video-Asli-${stamp}.${currentVideo.origExt}`;
     }
 
-    function detectSignalProfile(apiLatencyMs) {
-      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-      const effType = (conn && conn.effectiveType) ? conn.effectiveType.toUpperCase() : '';
-      const downlink = (conn && typeof conn.downlink === 'number') ? conn.downlink : null;
-
-      if (!navigator.onLine) return { label: 'Mode Offline Lokal', factor: 1.45 };
-      if (effType === '2G' || effType === 'SLOW-2G' || (downlink !== null && downlink < 1.5) || apiLatencyMs > 2600) {
-        return { label: `Sinyal Lemah (${effType || 'Lambat'})`, factor: 1.65 };
-      }
-      if (effType === '3G' || (downlink !== null && downlink < 5) || apiLatencyMs > 1300) {
-        return { label: `Sinyal Sedang (${effType || 'Stabil'})`, factor: 1.30 };
-      }
-      return { label: `Sinyal Kuat (${effType || '4G/Wi-Fi'})`, factor: 1.0 };
-    }
-
     function setVideoProgress(pct, preset) {
       const val = Math.max(1, Math.min(100, Math.round(pct)));
       progressPercentText.textContent = val + '%';
       linearBarFill.style.width = val + '%';
-      const offset = RING_CIRCUMFERENCE - (val / 100) * RING_CIRCUMFERENCE;
-      progressRingFill.style.strokeDashoffset = offset;
-
-      const currentInfo = currentVideo ? (currentVideo.outInfo || currentVideo.origInfo) : null;
-      const fromShort = currentInfo ? currentInfo.shortName : 'Asli';
-
-      if (val < 18) loadingStageText.textContent = `Menganalisis frame ${fromShort}...`;
-      else if (val < 52) loadingStageText.textContent = `Upscaling ${fromShort} → ${preset.label} ${preset.tag}...`;
-      else if (val < 86) loadingStageText.textContent = `Mempertajam detail & tekstur ${preset.label}...`;
-      else if (val < 100) loadingStageText.textContent = 'Menyempurnakan encoding akhir...';
-      else loadingStageText.textContent = `Selesai! ${fromShort} → ${preset.label} ${preset.tag}...`;
+      progressRingFill.style.strokeDashoffset = RING_CIRCUMFERENCE - (val / 100) * RING_CIRCUMFERENCE;
     }
 
     function animateProgressSmoothly(fromPct, toPct, durationMs, preset) {
@@ -1445,15 +717,8 @@
     }
 
     function getSafeMimeTypes() {
-      const list = [
-        'video/webm;codecs=vp9,opus',
-        'video/webm;codecs=vp8,opus',
-        'video/webm;codecs=vp9',
-        'video/webm;codecs=vp8',
-        'video/webm',
-        'video/mp4'
-      ];
-      return list.filter(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+      return ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4']
+        .filter(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
     }
 
     function sharpenFrameCrisp(ctx, w, h, strength) {
@@ -1462,7 +727,6 @@
       const data = imgData.data;
       const copy = new Uint8ClampedArray(data);
       const stride = w * 4;
-
       for (let y = 1; y < h - 1; y++) {
         const row = y * stride;
         for (let x = 1; x < w - 1; x++) {
@@ -1470,9 +734,7 @@
           for (let c = 0; c < 3; c++) {
             const p = i + c;
             const avg = (copy[p - 4] + copy[p + 4] + copy[p - stride] + copy[p + stride]) >> 2;
-            let diff = copy[p] - avg;
-            if (diff > 24) diff = 24 + (diff - 24) * 0.35;
-            if (diff < -24) diff = -24 + (diff + 24) * 0.35;
+            const diff = copy[p] - avg;
             const val = copy[p] + diff * strength;
             data[p] = val < 0 ? 0 : (val > 255 ? 255 : val);
           }
@@ -1484,28 +746,17 @@
     function computeTargetDimensions(srcW, srcH, targetLong, targetShort) {
       const isLandscape = srcW >= srcH;
       const aspect = srcW / srcH;
-
       let outW, outH;
-      if (Math.abs(aspect - 1) < 0.08) {
-        outW = targetShort;
-        outH = targetShort;
-      } else if (isLandscape) {
-        outH = targetShort;
-        outW = Math.round(outH * aspect);
-      } else {
-        outW = targetShort;
-        outH = Math.round(outW / aspect);
-      }
+      if (Math.abs(aspect - 1) < 0.08) { outW = targetShort; outH = targetShort; }
+      else if (isLandscape) { outH = targetShort; outW = Math.round(outH * aspect); }
+      else { outW = targetShort; outH = Math.round(outW / aspect); }
 
       if (outW < srcW || outH < srcH) {
         const upScale = Math.max(srcW / outW, srcH / outH);
         outW = Math.round(outW * upScale);
         outH = Math.round(outH * upScale);
       }
-
-      outW = Math.max(2, Math.round(outW / 2) * 2);
-      outH = Math.max(2, Math.round(outH / 2) * 2);
-      return { outW, outH };
+      return { outW: Math.max(2, Math.round(outW / 2) * 2), outH: Math.max(2, Math.round(outH / 2) * 2) };
     }
 
     function attemptVideoEncode(sourceUrl, targetLong, targetShort, fps, bitrate, sharpBoost, params, withAudio, activePreset, origDurationSec) {
@@ -1513,40 +764,25 @@
         hiddenSourceVideo.pause();
         hiddenSourceVideo.removeAttribute('src');
         hiddenSourceVideo.load();
-
         hiddenSourceVideo.muted = true;
-        hiddenSourceVideo.defaultMuted = true;
         hiddenSourceVideo.playsInline = true;
         hiddenSourceVideo.src = sourceUrl;
 
         let settled = false;
         let safetyTimer = null;
-
         const cleanup = () => {
           if (safetyTimer) clearTimeout(safetyTimer);
           hiddenSourceVideo.onloadedmetadata = null;
           hiddenSourceVideo.onended = null;
           hiddenSourceVideo.onerror = null;
         };
+        const failOnce = (err) => { if (settled) return; settled = true; cleanup(); reject(err); };
 
-        const failOnce = (err) => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          reject(err);
-        };
-
-        hiddenSourceVideo.onerror = () => failOnce(new Error('Sumber video gagal didekode'));
-
+        hiddenSourceVideo.onerror = () => failOnce(new Error('Gagal dekode'));
         hiddenSourceVideo.onloadedmetadata = () => {
           const metaDur = hiddenSourceVideo.duration;
-          const effectiveDur = (Number.isFinite(metaDur) && metaDur > 0)
-            ? metaDur
-            : ((Number.isFinite(origDurationSec) && origDurationSec > 0) ? origDurationSec : 10);
-
-          if (Number.isFinite(origDurationSec) && origDurationSec > MAX_VIDEO_SECONDS) {
-            return failOnce(new Error('DURATION_OVER_1_MIN'));
-          }
+          const effectiveDur = (Number.isFinite(metaDur) && metaDur > 0) ? metaDur : (origDurationSec || 10);
+          if (Number.isFinite(origDurationSec) && origDurationSec > MAX_VIDEO_SECONDS) return failOnce(new Error('DURATION_OVER_1_MIN'));
 
           const srcW = hiddenSourceVideo.videoWidth || 854;
           const srcH = hiddenSourceVideo.videoHeight || 480;
@@ -1562,74 +798,42 @@
 
           if (withAudio) {
             try {
-              const mediaStream = hiddenSourceVideo.captureStream
-                ? hiddenSourceVideo.captureStream()
-                : (hiddenSourceVideo.mozCaptureStream ? hiddenSourceVideo.mozCaptureStream() : null);
-              if (mediaStream) mediaStream.getAudioTracks().forEach(t => combinedStream.addTrack(t));
+              const ms = hiddenSourceVideo.captureStream ? hiddenSourceVideo.captureStream() : null;
+              if (ms) ms.getAudioTracks().forEach(t => combinedStream.addTrack(t));
             } catch (err) {}
           }
 
-          const mimeCandidates = getSafeMimeTypes();
           let recorder = null;
           let chosenMime = '';
-
-          for (const mime of mimeCandidates) {
-            try {
-              recorder = new MediaRecorder(combinedStream, { mimeType: mime, videoBitsPerSecond: bitrate });
-              chosenMime = mime;
-              break;
-            } catch (e) {}
+          for (const mime of getSafeMimeTypes()) {
+            try { recorder = new MediaRecorder(combinedStream, { mimeType: mime, videoBitsPerSecond: bitrate }); chosenMime = mime; break; } catch (e) {}
           }
-
-          if (!recorder) {
-            try {
-              recorder = new MediaRecorder(combinedStream);
-              chosenMime = recorder.mimeType || 'video/webm';
-            } catch (err) {
-              return failOnce(err);
-            }
-          }
+          if (!recorder) recorder = new MediaRecorder(combinedStream);
 
           const chunks = [];
-          recorder.ondataavailable = (ev) => {
-            if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-          };
-
+          recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
           recorder.onerror = (ev) => failOnce(ev.error || new Error('Recorder error'));
-
           recorder.onstop = () => {
             if (settled) return;
-            if (chunks.length === 0) return failOnce(new Error('Data rekaman kosong'));
-            settled = true;
-            cleanup();
+            settled = true; cleanup();
             const finalMime = recorder.mimeType || chosenMime || 'video/webm';
             const outExt = finalMime.includes('mp4') ? 'mp4' : 'webm';
-            const blob = new Blob(chunks, { type: finalMime });
-            const url = URL.createObjectURL(blob);
+            const url = URL.createObjectURL(new Blob(chunks, { type: finalMime }));
             resolve({ url, outExt, width: outW, height: outH, fps });
           };
 
           const duration = Math.max(0.25, Math.min(60, effectiveDur));
-          safetyTimer = setTimeout(() => {
-            try { if (recorder && recorder.state !== 'inactive') recorder.stop(); } catch (e) {}
-          }, Math.round(duration * 1000 + 25000));
-
-          const safeBrightness = Math.max(99, Math.min(101, Number(params.brightness) || 100));
-          const safeContrast = Math.max(101, Math.min(104, Number(params.contrast) || 103));
-          const safeSaturate = Math.max(100, Math.min(104, Number(params.saturate) || 102));
+          safetyTimer = setTimeout(() => { try { if (recorder.state !== 'inactive') recorder.stop(); } catch (e) {} }, Math.round(duration * 1000 + 25000));
 
           function paintCurrentFrame() {
             vCtx.save();
             vCtx.imageSmoothingEnabled = true;
             vCtx.imageSmoothingQuality = 'high';
-            vCtx.filter = `brightness(${safeBrightness}%) contrast(${safeContrast}%) saturate(${safeSaturate}%)`;
+            vCtx.filter = `brightness(100%) contrast(${params.contrast || 103}%) saturate(${params.saturate || 102}%)`;
             vCtx.drawImage(hiddenSourceVideo, 0, 0, outW, outH);
             vCtx.restore();
-
             sharpenFrameCrisp(vCtx, outW, outH, sharpBoost);
-
-            const ratio = Math.min(0.99, hiddenSourceVideo.currentTime / duration);
-            setVideoProgress(14 + ratio * 70, activePreset);
+            setVideoProgress(14 + Math.min(0.99, hiddenSourceVideo.currentTime / duration) * 70, activePreset);
           }
 
           function onVideoFrame() {
@@ -1641,49 +845,23 @@
 
           hiddenSourceVideo.onended = () => {
             paintCurrentFrame();
-            setTimeout(() => {
-              try { if (recorder.state !== 'inactive') recorder.stop(); } catch (e) {}
-            }, 220);
+            setTimeout(() => { try { if (recorder.state !== 'inactive') recorder.stop(); } catch (e) {} }, 220);
           };
 
-          try { recorder.start(300); } catch (err) { return failOnce(err); }
-
+          recorder.start(300);
           hiddenSourceVideo.currentTime = 0;
           hiddenSourceVideo.play().then(() => {
             if (hiddenSourceVideo.requestVideoFrameCallback) hiddenSourceVideo.requestVideoFrameCallback(onVideoFrame);
             else requestAnimationFrame(onVideoFrame);
-          }).catch(err => {
-            try { if (recorder.state !== 'inactive') recorder.stop(); } catch (e) {}
-            failOnce(err);
-          });
+          }).catch(failOnce);
         };
       });
     }
 
-    async function renderEnhancedVideoWithFallback(sourceUrl, preset, params, origDurationSec) {
-      const plans = [
-        { longDim: preset.targetLong, shortDim: preset.targetShort, fps: preset.fps, bitrate: preset.bitrate, sharp: preset.sharpBoost, audio: true },
-        { longDim: preset.targetLong, shortDim: preset.targetShort, fps: Math.min(preset.fps, 60), bitrate: Math.round(preset.bitrate * 0.85), sharp: preset.sharpBoost, audio: false },
-        { longDim: Math.min(preset.targetLong, 1920), shortDim: Math.min(preset.targetShort, 1080), fps: 30, bitrate: 8000000, sharp: preset.sharpBoost, audio: false }
-      ];
-
-      let lastErr = null;
-      for (const plan of plans) {
-        try {
-          return await attemptVideoEncode(sourceUrl, plan.longDim, plan.shortDim, plan.fps, plan.bitrate, plan.sharp, params, plan.audio, preset, origDurationSec);
-        } catch (err) {
-          if (err && err.message === 'DURATION_OVER_1_MIN') throw err;
-          lastErr = err;
-        }
-      }
-      throw lastErr || new Error('Encoder tidak didukung');
-    }
-
     runHdVideoBtn.addEventListener('click', async () => {
       if (!currentVideo || isProcessing) return;
-
-      if (getRemainingVideoLimit() <= 0) {
-        currentVideo.statusText = 'Perangkat ini sudah habis limit HD Video (0/2) dan tidak dapat memproses lagi.';
+      if (remainingVideoLimit <= 0) {
+        currentVideo.statusText = 'Perangkat ini sudah habis limit HD Video (0/2).';
         renderVideoPage();
         return;
       }
@@ -1695,13 +873,8 @@
         return;
       }
 
-      const currentRank = getCurrentVideoRank();
-      const nextAllowedKey = getNextAllowedStepKey(currentRank);
-      if (!nextAllowedKey) {
-        currentVideo.statusText = 'Video sudah berada di resolusi maksimal 4K UHD.';
-        renderVideoPage();
-        return;
-      }
+      const nextAllowedKey = getNextAllowedStepKey(getCurrentVideoRank());
+      if (!nextAllowedKey) return;
 
       const preset = RES_PRESETS[nextAllowedKey];
       const currentInfo = currentVideo.outInfo || currentVideo.origInfo;
@@ -1710,53 +883,31 @@
 
       isProcessing = true;
       runHdVideoBtn.disabled = true;
-      runHdVideoBtnLabel.textContent = `Memproses ${fromShort} → ${preset.label} ${preset.tag}...`;
       loadingHeadlineText.textContent = `MENINGKATKAN ${fromShort} → ${preset.label} ${preset.tag}`;
-
       stageVideoPlayer.pause();
       syncPlayStopButtonUI();
       setVideoProgress(1, preset);
       hdLoadingOverlay.classList.add('show');
 
       let params = { brightness: 100, contrast: 103, saturate: 102 };
-      const tStartApi = performance.now();
-      let apiLatencyMs = 600;
-
-      const initialSignal = detectSignalProfile(apiLatencyMs);
-      loadingSignalText.textContent = `${initialSignal.label} • ${fromShort} → ${preset.label} ${preset.tag}`;
-
       try {
-        await animateProgressSmoothly(1, 8, 350, preset);
-        const { model } = getActiveApiConfig();
-        const promptText = `Video tahap=${fromShort} ke ${preset.label} ${preset.fps}fps. Berikan parameter penajaman detail HD murni TANPA menaikkan kecerahan (brightness wajib 100). Balas HANYA JSON valid: {"brightness": 100, "contrast": angka 101-104, "saturate": angka 100-104}.`;
+        await animateProgressSmoothly(1, 10, 350, preset);
         const data = await callVercelAI({
-          model,
-          messages: [{ role: 'user', content: promptText }],
-          max_tokens: 90
+          model: globalConfig.model,
+          messages: [{ role: 'user', content: `Video ${fromShort} ke ${preset.label}. Balas JSON saja: {"contrast": 103, "saturate": 102}` }],
+          max_tokens: 60
         });
-        apiLatencyMs = Math.round(performance.now() - tStartApi);
-        const rawContent = data.choices?.[0]?.message?.content || '';
-        const jsonMatch = rawContent.match(/\{[\s\S]*\}/);
-        if (jsonMatch) {
-          const parsed = JSON.parse(jsonMatch[0]);
-          params = { ...params, ...parsed, brightness: 100 };
-        }
-      } catch (err) {
-        apiLatencyMs = 1500;
-      }
-
-      const signal = detectSignalProfile(apiLatencyMs);
-      loadingSignalText.textContent = `${signal.label} • Kalibrasi ${fromShort} → ${preset.label} ${preset.tag}`;
+        const match = (data.choices?.[0]?.message?.content || '').match(/\{[\s\S]*\}/);
+        if (match) params = { ...params, ...JSON.parse(match[0]) };
+      } catch (e) {}
 
       try {
-        await animateProgressSmoothly(8, 14, 300, preset);
-        const result = await renderEnhancedVideoWithFallback(inputVideoUrl, preset, params, origDur);
+        const result = await attemptVideoEncode(inputVideoUrl, preset.targetLong, preset.targetShort, preset.fps, preset.bitrate, preset.sharpBoost, params, true, preset, origDur);
+        await animateProgressSmoothly(84, 100, 1200, preset);
 
-        const finishingMs = Math.round(preset.resWeightMs * signal.factor);
-        await animateProgressSmoothly(84, 100, finishingMs, preset);
+        await consumeServerVideoLimit();
 
         if (currentVideo.enhancedUrl) URL.revokeObjectURL(currentVideo.enhancedUrl);
-
         const actualOut = classifyVideoResolution(result.width, result.height);
         const origLabel = currentVideo.origInfo ? currentVideo.origInfo.shortName : fromShort;
 
@@ -1767,22 +918,14 @@
         currentVideo.outInfo = actualOut;
         currentVideo.isHD = true;
         currentVideo.resLabel = actualOut.fullName;
-        currentVideo.fps = preset.fps;
 
-        consumeOneVideoLimit();
-        const remAfter = getRemainingVideoLimit();
-
-        currentVideo.statusText = remAfter > 0
-          ? `Berhasil: ${origLabel} → ${actualOut.fullName}. Sisa limit perangkat: ${remAfter}× lagi.`
+        currentVideo.statusText = remainingVideoLimit > 0
+          ? `Berhasil: ${origLabel} → ${actualOut.fullName}. Sisa limit perangkat: ${remainingVideoLimit}× lagi.`
           : `Berhasil: ${origLabel} → ${actualOut.fullName}. Limit HD Video perangkat ini sudah habis (0/2)!`;
-
-        await new Promise(r => setTimeout(r, 260));
       } catch (err) {
-        if (err && err.message === 'DURATION_OVER_1_MIN') {
-          currentVideo.statusText = 'Durasi video melebihi 1 menit. Gunakan video maksimal 1 menit (60 detik).';
-        } else {
-          currentVideo.statusText = 'Gagal memproses video. Coba unggah ulang video (maksimal 1 menit).';
-        }
+        currentVideo.statusText = err.message === 'DURATION_OVER_1_MIN'
+          ? 'Durasi video melebihi 1 menit.'
+          : 'Gagal memproses video atau limit sudah habis.';
       }
 
       hdLoadingOverlay.classList.remove('show');
@@ -1800,9 +943,7 @@
       renderVideoPage();
     });
 
-    window.addEventListener('DOMContentLoaded', () => {
-      renderVideoPage();
-    });
+    window.addEventListener('DOMContentLoaded', fetchServerState);
   </script>
 </body>
 </html>
