@@ -1,5 +1,9 @@
 import crypto from 'crypto';
 
+function getTodayWIB() {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+}
+
 export default async function handler(req, res) {
   const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
   const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -35,6 +39,7 @@ export default async function handler(req, res) {
     const passHash = crypto.createHash('sha256').update(cleanPass).digest('hex');
     const accountKey = `uhd:account:${cleanUser}`;
     const existing = await redisCmd(['GET', accountKey]);
+    const todayWIB = getTodayWIB();
 
     if (action === 'register') {
       if (existing.result) {
@@ -45,14 +50,18 @@ export default async function handler(req, res) {
         passHash,
         usedPhoto: 0,
         usedVideo: 0,
+        lastResetDate: todayWIB,
         createdAt: new Date().toISOString()
       };
-      await redisCmd(['SET', accountKey, JSON.stringify(newAccount)]);
+      await Promise.all([
+        redisCmd(['SET', accountKey, JSON.stringify(newAccount)]),
+        redisCmd(['SADD', 'uhd:accounts_list', cleanUser])
+      ]);
       return res.status(200).json({
         ok: true,
         username: cleanUser,
-        remPhoto: 3,
-        remVideo: 2
+        remPhoto: 5,
+        remVideo: 5
       });
     }
 
@@ -64,11 +73,23 @@ export default async function handler(req, res) {
       if (acc.passHash !== passHash) {
         return res.status(401).json({ error: 'Password salah.' });
       }
+
+      if (acc.lastResetDate !== todayWIB) {
+        acc.usedPhoto = 0;
+        acc.usedVideo = 0;
+        acc.lastResetDate = todayWIB;
+      }
+
+      await Promise.all([
+        redisCmd(['SET', accountKey, JSON.stringify(acc)]),
+        redisCmd(['SADD', 'uhd:accounts_list', acc.username])
+      ]);
+
       return res.status(200).json({
         ok: true,
         username: acc.username,
-        remPhoto: Math.max(0, 3 - (acc.usedPhoto || 0)),
-        remVideo: Math.max(0, 2 - (acc.usedVideo || 0))
+        remPhoto: Math.max(0, 5 - (acc.usedPhoto || 0)),
+        remVideo: Math.max(0, 5 - (acc.usedVideo || 0))
       });
     }
 
