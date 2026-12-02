@@ -9,6 +9,9 @@
       --bg-obsidian: #040609;
       --glass-panel: rgba(14, 18, 27, 0.9);
       --cyan: #00f0ff;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
       --indigo: #6366f1;
       --platinum: #f8fafc;
       --muted: #94a3b8;
@@ -73,10 +76,85 @@
       border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 14px;
     }
     .card-header-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
     .card h2 { font-size: 0.95rem; font-weight: 800; color: #ffffff; }
     .card p.desc { font-size: 0.76rem; color: var(--muted); line-height: 1.45; }
+
+    /* Live Ping Monitor Styles */
+    .live-indicator {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.68rem; font-weight: 800; color: #34d399;
+      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 10px; border-radius: 999px;
+    }
+    .live-indicator.paused {
+      color: #fbbf24; background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35);
+    }
+    .pulse-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+      animation: livePulse 1.3s infinite ease-in-out;
+    }
+    .live-indicator.paused .pulse-dot {
+      background: #f59e0b; box-shadow: none; animation: none;
+    }
+    @keyframes livePulse {
+      0%, 100% { transform: scale(0.85); opacity: 0.55; }
+      50% { transform: scale(1.3); opacity: 1; }
+    }
+
+    .ping-wave-box {
+      position: relative; width: 100%; height: 74px;
+      background: rgba(5, 8, 14, 0.92); border: 1px solid rgba(0, 240, 255, 0.22);
+      border-radius: 13px; overflow: hidden;
+    }
+    .ping-wave-box canvas {
+      width: 100%; height: 100%; display: block;
+    }
+    .ping-wave-overlay {
+      position: absolute; top: 8px; left: 11px; right: 11px;
+      display: flex; justify-content: space-between; align-items: center;
+      pointer-events: none; font-size: 0.68rem; font-weight: 800;
+    }
+    .ping-wave-label { color: var(--muted); }
+    .ping-wave-ms { color: var(--cyan); font-variant-numeric: tabular-nums; }
+
+    .ping-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+    }
+    .ping-node {
+      background: rgba(6, 9, 15, 0.88); border: 1px solid var(--border-subtle);
+      border-radius: 12px; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .ping-node.full { grid-column: 1 / -1; }
+    .ping-node-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .ping-node-name { font-size: 0.75rem; font-weight: 800; color: #f1f5f9; }
+    .ping-status-pill {
+      font-size: 0.63rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .ping-status-pill.online {
+      color: #34d399; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .ping-status-pill.warn {
+      color: #fbbf24; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .ping-status-pill.offline {
+      color: #fda4af; background: rgba(244, 63, 94, 0.15); border: 1px solid rgba(244, 63, 94, 0.4);
+    }
+    .ping-node-detail {
+      font-size: 0.68rem; color: var(--muted); font-variant-numeric: tabular-nums;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .ping-footer-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 0.68rem; color: var(--muted);
+    }
 
     .count-pill {
       font-size: 0.68rem; font-weight: 800; color: #020617;
@@ -112,8 +190,8 @@
     }
     .sec-btn {
       flex: 1; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-subtle);
-      color: var(--platinum); padding: 11px 14px; border-radius: 12px;
-      font-size: 0.8rem; font-weight: 700; cursor: pointer; text-decoration: none; text-align: center;
+      color: var(--platinum); padding: 10px 12px; border-radius: 12px;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer; text-decoration: none; text-align: center;
     }
 
     .status-box {
@@ -169,7 +247,7 @@
         </svg>
       </div>
       <h2>Login Panel Owner</h2>
-      <p>Masukkan password khusus Owner untuk mengatur seluruh halaman web.</p>
+      <p>Masukkan password khusus Owner untuk mengatur dan memantau seluruh halaman web.</p>
 
       <div class="input-group">
         <label>Password Owner</label>
@@ -181,6 +259,75 @@
     </section>
 
     <div id="ownerDashboardContent" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
+
+      <!-- LIVE REAL-TIME PING & HEALTH MONITOR -->
+      <section class="card">
+        <div class="card-header-row">
+          <h2>Live Ping & Status Sistem</h2>
+          <span class="live-indicator" id="livePingBadge">
+            <span class="pulse-dot"></span>
+            <span id="livePingBadgeText">AUTO PING AKTIF</span>
+          </span>
+        </div>
+
+        <div class="ping-wave-box">
+          <canvas id="pingWaveCanvas"></canvas>
+          <div class="ping-wave-overlay">
+            <span class="ping-wave-label">DETAK LATENSI SERVER REAL-TIME</span>
+            <span class="ping-wave-ms" id="avgLatencyDisplay">-- ms</span>
+          </div>
+        </div>
+
+        <div class="ping-grid">
+          <div class="ping-node">
+            <div class="ping-node-top">
+              <span class="ping-node-name">Upstash Redis DB</span>
+              <span class="ping-status-pill online" id="pingRedisBadge">CEK...</span>
+            </div>
+            <span class="ping-node-detail" id="pingRedisDetail">Mengukur latensi database...</span>
+          </div>
+
+          <div class="ping-node">
+            <div class="ping-node-top">
+              <span class="ping-node-name">API Key & Model AI</span>
+              <span class="ping-status-pill online" id="pingApiBadge">CEK...</span>
+            </div>
+            <span class="ping-node-detail" id="pingApiDetail">Memeriksa koneksi AI...</span>
+          </div>
+
+          <div class="ping-node">
+            <div class="ping-node-top">
+              <span class="ping-node-name">Potret (index.html)</span>
+              <span class="ping-status-pill online" id="pingPotretBadge">CEK...</span>
+            </div>
+            <span class="ping-node-detail" id="pingPotretDetail">Memeriksa halaman...</span>
+          </div>
+
+          <div class="ping-node">
+            <div class="ping-node-top">
+              <span class="ping-node-name">HD Foto (hd.html)</span>
+              <span class="ping-status-pill online" id="pingPhotoBadge">CEK...</span>
+            </div>
+            <span class="ping-node-detail" id="pingPhotoDetail">Memeriksa halaman...</span>
+          </div>
+
+          <div class="ping-node full">
+            <div class="ping-node-top">
+              <span class="ping-node-name">HD Video (video.html)</span>
+              <span class="ping-status-pill online" id="pingVideoBadge">CEK...</span>
+            </div>
+            <span class="ping-node-detail" id="pingVideoDetail">Memeriksa halaman...</span>
+          </div>
+        </div>
+
+        <div class="ping-footer-bar">
+          <span id="lastPingTimestamp">Pembaruan otomatis setiap 5 detik</span>
+          <div style="display: flex; gap: 6px;">
+            <button class="mini-btn" id="pingNowBtn" type="button">Ping Sekarang</button>
+            <button class="mini-btn" id="toggleAutoPingBtn" type="button">Jeda</button>
+          </div>
+        </div>
+      </section>
 
       <section class="card">
         <h2>Kontrol Status & Halaman Web</h2>
@@ -289,6 +436,29 @@
     const ownerLoginError = document.getElementById('ownerLoginError');
     const ownerLogoutBtn = document.getElementById('ownerLogoutBtn');
 
+    // Live Ping Elements
+    const livePingBadge = document.getElementById('livePingBadge');
+    const livePingBadgeText = document.getElementById('livePingBadgeText');
+    const pingWaveCanvas = document.getElementById('pingWaveCanvas');
+    const waveCtx = pingWaveCanvas.getContext('2d');
+    const avgLatencyDisplay = document.getElementById('avgLatencyDisplay');
+
+    const pingRedisBadge = document.getElementById('pingRedisBadge');
+    const pingRedisDetail = document.getElementById('pingRedisDetail');
+    const pingApiBadge = document.getElementById('pingApiBadge');
+    const pingApiDetail = document.getElementById('pingApiDetail');
+    const pingPotretBadge = document.getElementById('pingPotretBadge');
+    const pingPotretDetail = document.getElementById('pingPotretDetail');
+    const pingPhotoBadge = document.getElementById('pingPhotoBadge');
+    const pingPhotoDetail = document.getElementById('pingPhotoDetail');
+    const pingVideoBadge = document.getElementById('pingVideoBadge');
+    const pingVideoDetail = document.getElementById('pingVideoDetail');
+
+    const lastPingTimestamp = document.getElementById('lastPingTimestamp');
+    const pingNowBtn = document.getElementById('pingNowBtn');
+    const toggleAutoPingBtn = document.getElementById('toggleAutoPingBtn');
+
+    // Config & Accounts Elements
     const siteOpenToggle = document.getElementById('siteOpenToggle');
     const enablePotretToggle = document.getElementById('enablePotretToggle');
     const enableHdPhotoToggle = document.getElementById('enableHdPhotoToggle');
@@ -308,12 +478,232 @@
     const refreshAccountsBtn = document.getElementById('refreshAccountsBtn');
     const accountsListContainer = document.getElementById('accountsListContainer');
 
+    // State untuk Live Ping & Animasi Gelombang
+    let autoPingEnabled = true;
+    let autoPingTimer = null;
+    let waveAnimFrame = null;
+    let wavePhase = 0;
+    let latestLatencyMs = 45;
+    let latencyHistory = new Array(48).fill(45);
+    let pingCycleCount = 0;
+    let isPingRunning = false;
+
+    function setPillState(el, state, text) {
+      el.className = `ping-status-pill ${state}`;
+      el.textContent = text;
+    }
+
+    function startWaveAnimation() {
+      if (waveAnimFrame) cancelAnimationFrame(waveAnimFrame);
+
+      function renderWave() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = pingWaveCanvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          if (pingWaveCanvas.width !== Math.round(rect.width * dpr) || pingWaveCanvas.height !== Math.round(rect.height * dpr)) {
+            pingWaveCanvas.width = Math.round(rect.width * dpr);
+            pingWaveCanvas.height = Math.round(rect.height * dpr);
+          }
+          const w = pingWaveCanvas.width;
+          const h = pingWaveCanvas.height;
+
+          waveCtx.clearRect(0, 0, w, h);
+
+          // Garis grid tipis
+          waveCtx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+          waveCtx.lineWidth = 1 * dpr;
+          waveCtx.beginPath();
+          waveCtx.moveTo(0, h * 0.5);
+          waveCtx.lineTo(w, h * 0.5);
+          waveCtx.stroke();
+
+          // Gelombang detak bergerak
+          const grad = waveCtx.createLinearGradient(0, 0, w, 0);
+          grad.addColorStop(0, 'rgba(0, 240, 255, 0.15)');
+          grad.addColorStop(0.5, '#00f0ff');
+          grad.addColorStop(1, '#818cf8');
+
+          waveCtx.strokeStyle = grad;
+          waveCtx.lineWidth = 2.2 * dpr;
+          waveCtx.beginPath();
+
+          const ampScale = Math.min(22 * dpr, Math.max(6 * dpr, (latestLatencyMs / 25) * dpr));
+          const speed = autoPingEnabled ? 0.065 : 0.01;
+          wavePhase += speed;
+
+          for (let x = 0; x <= w; x += 4) {
+            const norm = x / w;
+            const histIdx = Math.min(latencyHistory.length - 1, Math.floor(norm * latencyHistory.length));
+            const histFactor = Math.min(1.6, Math.max(0.4, latencyHistory[histIdx] / 80));
+            const pulse = Math.sin(norm * 14 - wavePhase) * Math.cos(norm * 5 + wavePhase * 0.6);
+            const y = h * 0.62 + pulse * ampScale * histFactor;
+            if (x === 0) waveCtx.moveTo(x, y);
+            else waveCtx.lineTo(x, y);
+          }
+          waveCtx.stroke();
+        }
+        waveAnimFrame = requestAnimationFrame(renderWave);
+      }
+
+      waveAnimFrame = requestAnimationFrame(renderWave);
+    }
+
+    async function measurePagePing(url, isEnabledByOwner) {
+      if (!isEnabledByOwner) {
+        return { ok: false, state: 'warn', badge: 'NONAKTIF', detail: 'Dimatikan oleh Owner', ms: null };
+      }
+      const t0 = performance.now();
+      try {
+        const res = await fetch(`${url}?_ping=${Date.now()}`, { method: 'GET', cache: 'no-store' });
+        const ms = Math.max(1, Math.round(performance.now() - t0));
+        if (res.ok) {
+          return {
+            ok: true,
+            state: ms > 900 ? 'warn' : 'online',
+            badge: `ONLINE • ${ms} ms`,
+            detail: `HTTP ${res.status} • Aktif & Siap`,
+            ms
+          };
+        }
+        return { ok: false, state: 'offline', badge: `HTTP ${res.status}`, detail: 'Halaman bermasalah', ms };
+      } catch (err) {
+        return { ok: false, state: 'offline', badge: 'OFFLINE', detail: 'Gagal menjangkau halaman', ms: null };
+      }
+    }
+
+    async function runFullSystemPing(forceApiCheck = false) {
+      if (isPingRunning) return;
+      isPingRunning = true;
+
+      let cfgData = null;
+
+      // 1. Ping Upstash Redis & /api/config
+      const tRedis0 = performance.now();
+      try {
+        const cfgRes = await fetch(`/api/config?_ping=${Date.now()}`, { cache: 'no-store' });
+        const redisMs = Math.max(1, Math.round(performance.now() - tRedis0));
+        if (!cfgRes.ok) throw new Error(`HTTP ${cfgRes.status}`);
+        cfgData = await cfgRes.json();
+
+        latestLatencyMs = redisMs;
+        latencyHistory.push(redisMs);
+        if (latencyHistory.length > 48) latencyHistory.shift();
+        avgLatencyDisplay.textContent = `${redisMs} ms`;
+
+        setPillState(pingRedisBadge, redisMs > 900 ? 'warn' : 'online', `ONLINE • ${redisMs} ms`);
+        pingRedisDetail.textContent = `Tersambung • Web: ${cfgData.siteOpen !== false ? 'BUKA' : 'TUTUP'}`;
+      } catch (err) {
+        setPillState(pingRedisBadge, 'offline', 'ERROR');
+        pingRedisDetail.textContent = err.message || 'Gagal koneksi Redis';
+      }
+
+      const siteOpen = cfgData ? cfgData.siteOpen !== false : siteOpenToggle.checked;
+      const potretOn = siteOpen && (cfgData ? cfgData.enablePotret !== false : enablePotretToggle.checked);
+      const photoOn = siteOpen && (cfgData ? cfgData.enableHdPhoto !== false : enableHdPhotoToggle.checked);
+      const videoOn = siteOpen && (cfgData ? cfgData.enableHdVideo !== false : enableHdVideoToggle.checked);
+
+      // 2. Ping 3 Halaman Web secara paralel
+      const [potretRes, photoRes, videoRes] = await Promise.all([
+        measurePagePing('index.html', potretOn),
+        measurePagePing('hd.html', photoOn),
+        measurePagePing('video.html', videoOn)
+      ]);
+
+      setPillState(pingPotretBadge, potretRes.state, potretRes.badge);
+      pingPotretDetail.textContent = !siteOpen ? 'Tutup (Mode Maintenance)' : potretRes.detail;
+
+      setPillState(pingPhotoBadge, photoRes.state, photoRes.badge);
+      pingPhotoDetail.textContent = !siteOpen ? 'Tutup (Mode Maintenance)' : photoRes.detail;
+
+      setPillState(pingVideoBadge, videoRes.state, videoRes.badge);
+      pingVideoDetail.textContent = !siteOpen ? 'Tutup (Mode Maintenance)' : videoRes.detail;
+
+      // 3. Ping API Key AI (setiap siklus ke-3 atau saat klik Ping Sekarang agar hemat token)
+      const shouldCheckApi = forceApiCheck || (pingCycleCount % 3 === 0);
+      pingCycleCount++;
+
+      if (shouldCheckApi) {
+        const activeKey = normalizeApiKey((cfgData && cfgData.apiKey) || apiKeyInput.value);
+        const activeModel = ((cfgData && cfgData.model) || modelInput.value || 'blenger/deepseek-v4.1-flash').trim();
+
+        if (!activeKey) {
+          setPillState(pingApiBadge, 'offline', 'KOSONG');
+          pingApiDetail.textContent = 'API Key belum diisi';
+        } else {
+          const tApi0 = performance.now();
+          try {
+            const aiRes = await fetch('/api/chat', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                apiKey: activeKey,
+                payload: {
+                  model: activeModel,
+                  messages: [{ role: 'user', content: 'ping' }],
+                  max_tokens: 5
+                }
+              })
+            });
+            const apiMs = Math.max(1, Math.round(performance.now() - tApi0));
+            if (!aiRes.ok) throw new Error(`HTTP ${aiRes.status}`);
+
+            setPillState(pingApiBadge, apiMs > 2500 ? 'warn' : 'online', `AKTIF • ${apiMs} ms`);
+            pingApiDetail.textContent = `Key Valid • ${activeModel}`;
+          } catch (err) {
+            setPillState(pingApiBadge, 'offline', 'GAGAL');
+            pingApiDetail.textContent = `API Key Error (${err.message})`;
+          }
+        }
+      }
+
+      const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      lastPingTimestamp.textContent = autoPingEnabled
+        ? `Ping terakhir: ${nowStr} • Auto-refresh tiap 5 dtk`
+        : `Ping terakhir: ${nowStr} • Auto-ping dijeda`;
+
+      isPingRunning = false;
+    }
+
+    function startAutoPingLoop() {
+      if (autoPingTimer) clearInterval(autoPingTimer);
+      autoPingEnabled = true;
+      livePingBadge.classList.remove('paused');
+      livePingBadgeText.textContent = 'AUTO PING AKTIF';
+      toggleAutoPingBtn.textContent = 'Jeda';
+
+      runFullSystemPing(true);
+      autoPingTimer = setInterval(() => {
+        if (autoPingEnabled) runFullSystemPing(false);
+      }, 5000);
+    }
+
+    function stopAutoPingLoop() {
+      autoPingEnabled = false;
+      if (autoPingTimer) clearInterval(autoPingTimer);
+      livePingBadge.classList.add('paused');
+      livePingBadgeText.textContent = 'AUTO PING DIJEDA';
+      toggleAutoPingBtn.textContent = 'Lanjut';
+    }
+
+    toggleAutoPingBtn.addEventListener('click', () => {
+      if (autoPingEnabled) stopAutoPingLoop();
+      else startAutoPingLoop();
+    });
+
+    pingNowBtn.addEventListener('click', () => {
+      runFullSystemPing(true);
+    });
+
     function unlockOwnerPanel() {
       sessionStorage.setItem(OWNER_SESSION_KEY, 'true');
       ownerLoginGate.classList.add('hidden');
       ownerDashboardContent.classList.remove('hidden');
       ownerLogoutBtn.classList.remove('hidden');
-      loadConfigFromServer().then(() => loadAccountsList());
+      startWaveAnimation();
+      loadConfigFromServer().then(() => {
+        loadAccountsList();
+        startAutoPingLoop();
+      });
     }
 
     function attemptOwnerLogin() {
@@ -334,6 +724,8 @@
 
     ownerLogoutBtn.addEventListener('click', () => {
       sessionStorage.removeItem(OWNER_SESSION_KEY);
+      stopAutoPingLoop();
+      if (waveAnimFrame) cancelAnimationFrame(waveAnimFrame);
       ownerDashboardContent.classList.add('hidden');
       ownerLogoutBtn.classList.add('hidden');
       ownerLoginGate.classList.remove('hidden');
@@ -487,6 +879,7 @@
         ownerStatus.style.color = '#34d399';
         ownerStatus.textContent = `Pengaturan berhasil diterapkan ke semua halaman! (Status web: ${siteOpenToggle.checked ? 'BUKA' : 'TUTUP'}, Limit: ${cleanLimit}/hari).`;
         await loadAccountsList();
+        runFullSystemPing(true);
       } catch (err) {
         ownerStatus.style.color = '#f87171';
         ownerStatus.textContent = `Gagal menyimpan: ${err.message}`;
@@ -519,6 +912,7 @@
         const reply = data.choices?.[0]?.message?.content || 'OK';
         ownerStatus.style.color = '#34d399';
         ownerStatus.textContent = `TERHUBUNG — Balasan AI: "${reply.trim()}"`;
+        runFullSystemPing(true);
       } catch (err) {
         ownerStatus.style.color = '#f87171';
         ownerStatus.textContent = `Gagal: ${err.message}`;
