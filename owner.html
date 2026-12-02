@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Owner Panel — Ultra-HD Studio by kenzz</title>
+  <title>Owner Master Panel — Ultra-HD Studio by kenzz</title>
   <style>
     :root {
       --bg-obsidian: #040609;
-      --glass-panel: rgba(14, 18, 27, 0.88);
+      --glass-panel: rgba(14, 18, 27, 0.9);
       --cyan: #00f0ff;
       --indigo: #6366f1;
       --platinum: #f8fafc;
@@ -27,10 +27,10 @@
         radial-gradient(circle at 20% 15%, rgba(0, 240, 255, 0.08), transparent 40%),
         radial-gradient(circle at 80% 85%, rgba(99, 102, 241, 0.1), transparent 45%);
       color: var(--platinum); min-height: 100vh;
-      display: flex; flex-direction: column; align-items: center; padding: 18px 14px 36px;
+      display: flex; flex-direction: column; align-items: center; padding: 18px 14px 40px;
     }
 
-    .container { width: 100%; max-width: 580px; display: flex; flex-direction: column; gap: 14px; }
+    .container { width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 14px; }
     header {
       display: flex; justify-content: space-between; align-items: center;
       padding: 12px 16px; background: var(--glass-panel);
@@ -85,17 +85,30 @@
 
     .input-group { display: flex; flex-direction: column; gap: 6px; }
     .input-group label { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
-    .input-group input {
+    .input-group input, .input-group textarea {
       background: rgba(6, 9, 15, 0.9); border: 1.5px solid var(--border-subtle);
       color: #ffffff; padding: 11px 13px; border-radius: 11px; font-size: 0.84rem; outline: none;
     }
-    .input-group input:focus { border-color: var(--cyan); }
+    .input-group input:focus, .input-group textarea:focus { border-color: var(--cyan); }
+
+    .toggle-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 9px;
+    }
+    .toggle-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(6, 9, 15, 0.85); border: 1px solid var(--border-subtle);
+      padding: 11px 12px; border-radius: 12px; font-size: 0.78rem; font-weight: 700;
+    }
+    .toggle-item.full { grid-column: 1 / -1; }
+    .toggle-item input[type="checkbox"] {
+      width: 18px; height: 18px; accent-color: #00f0ff; cursor: pointer;
+    }
 
     .btn-row { display: flex; gap: 9px; flex-wrap: wrap; }
     .primary-btn {
       flex: 1; background: linear-gradient(135deg, #00f0ff 0%, #3b82f6 55%, #6366f1 100%);
-      color: #020617; border: none; padding: 12px 16px; border-radius: 12px;
-      font-size: 0.84rem; font-weight: 900; cursor: pointer;
+      color: #020617; border: none; padding: 13px 16px; border-radius: 12px;
+      font-size: 0.86rem; font-weight: 900; cursor: pointer;
     }
     .sec-btn {
       flex: 1; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-subtle);
@@ -143,7 +156,7 @@
     <header>
       <span class="brand-title">ULTRA-HD STUDIO</span>
       <div class="header-right">
-        <span class="owner-badge">OWNER CONTROL</span>
+        <span class="owner-badge">OWNER MASTER</span>
         <button class="lock-out-btn hidden" id="ownerLogoutBtn" type="button">Kunci Panel</button>
       </div>
     </header>
@@ -156,7 +169,7 @@
         </svg>
       </div>
       <h2>Login Panel Owner</h2>
-      <p>Masukkan password khusus Owner untuk mengelola database dan daftar akun.</p>
+      <p>Masukkan password khusus Owner untuk mengatur seluruh halaman web.</p>
 
       <div class="input-group">
         <label>Password Owner</label>
@@ -168,9 +181,54 @@
     </section>
 
     <div id="ownerDashboardContent" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
+
       <section class="card">
-        <h2>Pengaturan Server Global (Upstash Redis)</h2>
-        <p class="desc">Atur API Key, Model AI, dan PIN masuk untuk semua pengguna.</p>
+        <h2>Kontrol Status & Halaman Web</h2>
+        <p class="desc">Atur status buka/tutup seluruh website dan aktifkan/nonaktifkan halaman fitur secara langsung.</p>
+
+        <div class="toggle-grid">
+          <label class="toggle-item full">
+            <span>Status Website Aktif (Buka untuk Pengguna)</span>
+            <input type="checkbox" id="siteOpenToggle" checked />
+          </label>
+          <label class="toggle-item">
+            <span>Halaman Potret</span>
+            <input type="checkbox" id="enablePotretToggle" checked />
+          </label>
+          <label class="toggle-item">
+            <span>Halaman HD Foto</span>
+            <input type="checkbox" id="enableHdPhotoToggle" checked />
+          </label>
+          <label class="toggle-item full">
+            <span>Halaman HD Video</span>
+            <input type="checkbox" id="enableHdVideoToggle" checked />
+          </label>
+        </div>
+
+        <div class="input-group">
+          <label>Pesan saat Website Ditutup (Mode Maintenance)</label>
+          <input type="text" id="maintenanceMsgInput" placeholder="Website sedang pemeliharaan..." />
+        </div>
+
+        <div class="input-group">
+          <label>Banner Pengumuman Global (Tampil di Semua Halaman)</label>
+          <input type="text" id="announcementInput" placeholder="Kosongkan jika tidak ada pengumuman..." />
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Pengaturan Kuota, PIN & AI Global</h2>
+        <p class="desc">Perubahan di bawah ini langsung berlaku untuk seluruh pengguna di index.html, hd.html, dan video.html.</p>
+
+        <div class="input-group">
+          <label>Limit Harian per Akun (HD Foto & HD Video — Reset 00:00 WIB)</label>
+          <input type="number" id="dailyLimitInput" min="1" max="50" value="5" />
+        </div>
+
+        <div class="input-group">
+          <label>PIN Halaman Utama (index.html)</label>
+          <input type="text" id="mainPinField" placeholder="Default: kenzz2026" />
+        </div>
 
         <div class="input-group">
           <label>API Key Hemat Token</label>
@@ -189,13 +247,8 @@
           </datalist>
         </div>
 
-        <div class="input-group">
-          <label>PIN Halaman Utama (index.html)</label>
-          <input type="text" id="mainPinField" placeholder="Default: kenzz2026" />
-        </div>
-
         <div class="btn-row">
-          <button class="primary-btn" id="saveConfigBtn" type="button">Simpan ke Database</button>
+          <button class="primary-btn" id="saveConfigBtn" type="button">Terapkan ke Semua Halaman</button>
           <button class="sec-btn" id="testApiBtn" type="button">Tes Koneksi API</button>
         </div>
 
@@ -207,7 +260,7 @@
           <h2>Daftar Akun Terdaftar</h2>
           <span class="count-pill" id="totalAccountsBadge">0 Akun</span>
         </div>
-        <p class="desc">Kuota 5× Foto & 5× Video per akun otomatis reset setiap pukul 00:00 WIB.</p>
+        <p class="desc">Setiap akun yang mendaftar otomatis tercatat di sini dan direset tiap pukul 00:00 WIB.</p>
 
         <button class="sec-btn" id="refreshAccountsBtn" type="button">Refresh Daftar Akun</button>
 
@@ -227,6 +280,7 @@
   <script>
     const OWNER_PASS = 'kenzzeln75';
     const OWNER_SESSION_KEY = 'uhd_owner_unlocked_v1';
+    let currentDailyLimit = 5;
 
     const ownerLoginGate = document.getElementById('ownerLoginGate');
     const ownerDashboardContent = document.getElementById('ownerDashboardContent');
@@ -234,6 +288,14 @@
     const ownerLoginBtn = document.getElementById('ownerLoginBtn');
     const ownerLoginError = document.getElementById('ownerLoginError');
     const ownerLogoutBtn = document.getElementById('ownerLogoutBtn');
+
+    const siteOpenToggle = document.getElementById('siteOpenToggle');
+    const enablePotretToggle = document.getElementById('enablePotretToggle');
+    const enableHdPhotoToggle = document.getElementById('enableHdPhotoToggle');
+    const enableHdVideoToggle = document.getElementById('enableHdVideoToggle');
+    const maintenanceMsgInput = document.getElementById('maintenanceMsgInput');
+    const announcementInput = document.getElementById('announcementInput');
+    const dailyLimitInput = document.getElementById('dailyLimitInput');
 
     const apiKeyInput = document.getElementById('apiKeyInput');
     const modelInput = document.getElementById('modelInput');
@@ -251,8 +313,7 @@
       ownerLoginGate.classList.add('hidden');
       ownerDashboardContent.classList.remove('hidden');
       ownerLogoutBtn.classList.remove('hidden');
-      loadConfigFromServer();
-      loadAccountsList();
+      loadConfigFromServer().then(() => loadAccountsList());
     }
 
     function attemptOwnerLogin() {
@@ -300,6 +361,7 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Gagal memuat daftar akun');
 
+        const limitMax = data.dailyLimit || currentDailyLimit || 5;
         const list = data.accounts || [];
         totalAccountsBadge.textContent = `${list.length} Akun`;
 
@@ -313,8 +375,8 @@
             <div class="account-meta">
               <span class="account-name">@${acc.username}</span>
               <span class="account-quota">
-                Foto: <span class="${acc.remPhoto > 0 ? 'ok' : 'empty'}">${acc.remPhoto}/5</span> •
-                Video: <span class="${acc.remVideo > 0 ? 'ok' : 'empty'}">${acc.remVideo}/5</span>
+                Foto: <span class="${acc.remPhoto > 0 ? 'ok' : 'empty'}">${acc.remPhoto}/${limitMax}</span> •
+                Video: <span class="${acc.remVideo > 0 ? 'ok' : 'empty'}">${acc.remVideo}/${limitMax}</span>
               </span>
               <span class="account-date">${formatJoinDate(acc.createdAt)} • Reset 00:00</span>
             </div>
@@ -336,9 +398,11 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'reset', username })
         });
+        const data = await res.json();
         if (!res.ok) throw new Error('Gagal mereset akun');
+        const lim = data.dailyLimit || currentDailyLimit || 5;
         ownerStatus.style.color = '#34d399';
-        ownerStatus.textContent = `Kuota akun @${username} berhasil direset ke 5/5 Foto & 5/5 Video.`;
+        ownerStatus.textContent = `Kuota akun @${username} berhasil direset ke ${lim}/${lim} Foto & ${lim}/${lim} Video.`;
         await loadAccountsList();
       } catch (err) {
         ownerStatus.style.color = '#f87171';
@@ -370,11 +434,22 @@
         const cfgRes = await fetch('/api/config');
         if (!cfgRes.ok) throw new Error('Gagal memuat /api/config');
         const cfg = await cfgRes.json();
+
+        currentDailyLimit = Number(cfg.dailyLimit) || 5;
+        siteOpenToggle.checked = cfg.siteOpen !== false;
+        enablePotretToggle.checked = cfg.enablePotret !== false;
+        enableHdPhotoToggle.checked = cfg.enableHdPhoto !== false;
+        enableHdVideoToggle.checked = cfg.enableHdVideo !== false;
+        maintenanceMsgInput.value = cfg.maintenanceMsg || '';
+        announcementInput.value = cfg.announcement || '';
+        dailyLimitInput.value = currentDailyLimit;
+
         apiKeyInput.value = cfg.apiKey || '';
         modelInput.value = cfg.model || 'blenger/deepseek-v4.1-flash';
         mainPinField.value = cfg.mainPin || 'kenzz2026';
+
         ownerStatus.style.color = '#34d399';
-        ownerStatus.textContent = 'Terhubung ke Upstash Redis (ultrahd-db).';
+        ownerStatus.textContent = 'Terhubung ke Upstash Redis. Seluruh halaman siap dikendalikan.';
       } catch (err) {
         ownerStatus.style.color = '#f87171';
         ownerStatus.textContent = `Koneksi Redis belum aktif: ${err.message}`;
@@ -385,19 +460,33 @@
       const cleanKey = normalizeApiKey(apiKeyInput.value);
       const cleanModel = modelInput.value.trim() || 'blenger/deepseek-v4.1-flash';
       const cleanPin = mainPinField.value.trim() || 'kenzz2026';
+      const cleanLimit = Math.max(1, Math.min(50, Number(dailyLimitInput.value) || 5));
 
       ownerStatus.style.color = '#38bdf8';
-      ownerStatus.textContent = 'Menyimpan ke Upstash Redis...';
+      ownerStatus.textContent = 'Menerapkan pengaturan ke semua halaman web...';
 
       try {
         const res = await fetch('/api/config', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ apiKey: cleanKey, model: cleanModel, mainPin: cleanPin })
+          body: JSON.stringify({
+            apiKey: cleanKey,
+            model: cleanModel,
+            mainPin: cleanPin,
+            dailyLimit: cleanLimit,
+            siteOpen: siteOpenToggle.checked,
+            maintenanceMsg: maintenanceMsgInput.value.trim(),
+            announcement: announcementInput.value.trim(),
+            enablePotret: enablePotretToggle.checked,
+            enableHdPhoto: enableHdPhotoToggle.checked,
+            enableHdVideo: enableHdVideoToggle.checked
+          })
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        currentDailyLimit = cleanLimit;
         ownerStatus.style.color = '#34d399';
-        ownerStatus.textContent = `Tersimpan di Redis! PIN halaman utama aktif: "${cleanPin}".`;
+        ownerStatus.textContent = `Pengaturan berhasil diterapkan ke semua halaman! (Status web: ${siteOpenToggle.checked ? 'BUKA' : 'TUTUP'}, Limit: ${cleanLimit}/hari).`;
+        await loadAccountsList();
       } catch (err) {
         ownerStatus.style.color = '#f87171';
         ownerStatus.textContent = `Gagal menyimpan: ${err.message}`;
