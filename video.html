@@ -395,44 +395,26 @@
       display: flex;
     }
 
+    /* Bingkai video penuh penuh rata tengah sesuai rasio video asli */
     .video-stage-preview {
       position: relative;
       width: 100%;
-      aspect-ratio: 16 / 10;
-      max-height: 56vh;
+      aspect-ratio: 1 / 1;
+      max-height: 62vh;
       background: #020305;
       overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    @media (max-width: 600px) {
-      .video-stage-preview {
-        aspect-ratio: 9 / 12;
-      }
     }
 
     .video-stage-preview video {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      background: #020305;
-      display: block;
-      position: relative;
-      z-index: 2;
-    }
-
-    /* Decoder berada tepat di dalam viewport agar Chrome Android selalu merender frame video */
-    .viewport-decoder-video {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: contain;
-      opacity: 0.005;
-      pointer-events: none;
-      z-index: 1;
+      object-position: center center;
+      background: #020305;
+      display: block;
+      margin: auto;
     }
 
     .video-meta-badge {
@@ -768,6 +750,19 @@
       background: rgba(248, 113, 113, 0.07);
     }
 
+    /* Decoder terpisah di pojok layar agar tidak menggeser video utama */
+    .viewport-decoder-box {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      width: 2px;
+      height: 2px;
+      opacity: 0.005;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: -1;
+    }
+
     canvas {
       display: none;
     }
@@ -885,10 +880,8 @@
 
     <!-- Panggung Studio HD Video -->
     <div class="studio-stage-card" id="studioStageCard">
-      <div class="video-stage-preview">
+      <div class="video-stage-preview" id="videoStagePreview">
         <video id="stageVideoPlayer" controls playsinline preload="metadata"></video>
-        <!-- Decoder ditempatkan dalam viewport agar Chrome Android aktif merender frame -->
-        <video id="hiddenSourceVideo" class="viewport-decoder-video" playsinline muted preload="auto"></video>
         <span class="video-meta-badge" id="videoMetaBadge">ASLI</span>
 
         <div class="hd-loading-overlay" id="hdLoadingOverlay">
@@ -1009,13 +1002,16 @@
     </div>
   </main>
 
+  <div class="viewport-decoder-box" aria-hidden="true">
+    <video id="hiddenSourceVideo" playsinline muted preload="auto"></video>
+  </div>
   <canvas id="videoCanvas"></canvas>
 
   <script>
     const DEFAULT_API_KEY = 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno';
     const DEFAULT_MODEL = 'blenger/deepseek-v4.1-flash';
     const RING_CIRCUMFERENCE = 2 * Math.PI * 48;
-    const MAX_VIDEO_SECONDS = 60.5; // Maksimal 1 menit (60 detik)
+    const MAX_VIDEO_SECONDS = 60.5;
 
     const RES_PRESETS = {
       '720p': { label: '720p', tag: 'HD', targetDim: 1280, sharpBoost: 0.45, bitrate: 5500000, resWeightMs: 1400 },
@@ -1036,6 +1032,7 @@
     const uploadVideoBtn = document.getElementById('uploadVideoBtn');
     const videoEmptyState = document.getElementById('videoEmptyState');
     const studioStageCard = document.getElementById('studioStageCard');
+    const videoStagePreview = document.getElementById('videoStagePreview');
     const stageVideoPlayer = document.getElementById('stageVideoPlayer');
     const videoMetaBadge = document.getElementById('videoMetaBadge');
     const stageStatusBox = document.getElementById('stageStatusBox');
@@ -1155,7 +1152,14 @@
       renderVideoPage();
     });
 
+    // Sesuaikan proporsi bingkai video agar penuh dan presisi di tengah tanpa terpotong ke kiri
     stageVideoPlayer.addEventListener('loadedmetadata', () => {
+      const vw = stageVideoPlayer.videoWidth;
+      const vh = stageVideoPlayer.videoHeight;
+      if (vw > 0 && vh > 0) {
+        videoStagePreview.style.aspectRatio = `${vw} / ${vh}`;
+      }
+
       if (!currentVideo) return;
       const dur = stageVideoPlayer.duration || 0;
       currentVideo.durationSec = dur;
@@ -1200,6 +1204,7 @@
         videoTopBar.classList.remove('hidden');
         videoEmptyState.style.display = 'flex';
         studioStageCard.classList.remove('show');
+        videoStagePreview.style.aspectRatio = '1 / 1';
         stageVideoPlayer.pause();
         stageVideoPlayer.removeAttribute('src');
         return;
@@ -1340,11 +1345,9 @@
 
         let settled = false;
         let safetyTimer = null;
-        let progressMonitor = null;
 
         const cleanup = () => {
           if (safetyTimer) clearTimeout(safetyTimer);
-          if (progressMonitor) clearInterval(progressMonitor);
           hiddenSourceVideo.onloadedmetadata = null;
           hiddenSourceVideo.onended = null;
           hiddenSourceVideo.onerror = null;
@@ -1376,7 +1379,6 @@
           videoCanvas.width = outW;
           videoCanvas.height = outH;
 
-          // Gambar frame pertama langsung agar track stream tidak kosong
           vCtx.drawImage(hiddenSourceVideo, 0, 0, outW, outH);
 
           const canvasStream = videoCanvas.captureStream(fps);
@@ -1442,7 +1444,6 @@
           };
 
           const duration = Math.max(0.25, Math.min(60, rawDuration));
-          // Batas waktu dinamis mendukung penuh hingga 1 menit (60 detik + 25 detik buffer)
           safetyTimer = setTimeout(() => {
             try {
               if (recorder && recorder.state !== 'inactive') recorder.stop();
