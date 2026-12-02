@@ -31,6 +31,27 @@
       display: flex; flex-direction: column; align-items: center; padding: 14px 14px 32px;
     }
 
+    .announcement-bar {
+      width: 100%; max-width: 820px; margin-bottom: 10px;
+      padding: 10px 14px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.14), rgba(99, 102, 241, 0.18));
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      font-size: 0.78rem; font-weight: 700; color: #ffffff; text-align: center;
+    }
+
+    .maintenance-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(4, 6, 9, 0.96); backdrop-filter: blur(18px);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .maintenance-box {
+      width: 100%; max-width: 420px; background: var(--glass-panel);
+      border: 1.5px solid rgba(248, 113, 113, 0.45); border-radius: 22px;
+      padding: 26px 22px; text-align: center; display: flex; flex-direction: column; gap: 12px;
+    }
+    .maintenance-box h2 { font-size: 1.05rem; font-weight: 800; color: #fca5a5; }
+    .maintenance-box p { font-size: 0.82rem; color: #cbd5e1; line-height: 1.5; }
+
     header {
       width: 100%; max-width: 820px; display: flex; justify-content: space-between; align-items: center;
       padding: 10px 14px; margin-bottom: 12px; background: var(--glass-panel);
@@ -117,6 +138,9 @@
       background: linear-gradient(135deg, rgba(0, 240, 255, 0.16), rgba(99, 102, 241, 0.2));
       border-color: var(--border-glow); color: #ffffff;
     }
+    .page-tab-link.disabled-tab {
+      opacity: 0.35; pointer-events: none; text-decoration: line-through;
+    }
 
     .camera-shell {
       width: 100%; background: var(--glass-panel);
@@ -156,6 +180,15 @@
   </style>
 </head>
 <body>
+
+  <div class="maintenance-overlay hidden" id="maintenanceOverlay">
+    <div class="maintenance-box">
+      <h2>Studio Sedang Ditutup Sementara</h2>
+      <p id="maintenanceText">Website sedang dalam pemeliharaan oleh Owner.</p>
+    </div>
+  </div>
+
+  <div class="announcement-bar hidden" id="announcementBar"></div>
 
   <header>
     <div class="brand-group">
@@ -207,12 +240,12 @@
     </div>
 
     <nav class="page-switcher">
-      <a class="page-tab-link active" href="index.html"><span>Potret</span></a>
-      <a class="page-tab-link" href="hd.html"><span>HD Foto</span></a>
-      <a class="page-tab-link" href="video.html"><span>HD Video</span></a>
+      <a class="page-tab-link active" id="navPotretLink" href="index.html"><span>Potret</span></a>
+      <a class="page-tab-link" id="navHdPhotoLink" href="hd.html"><span>HD Foto</span></a>
+      <a class="page-tab-link" id="navHdVideoLink" href="video.html"><span>HD Video</span></a>
     </nav>
 
-    <main class="camera-shell">
+    <main class="camera-shell" id="potretMainCard">
       <div class="viewfinder-box">
         <span class="cam-badge" id="camBadge">KAMERA SIAP</span>
         <video id="cameraStream" autoplay playsinline muted></video>
@@ -231,6 +264,10 @@
         </div>
       </div>
     </main>
+
+    <div class="status-line hidden" id="potretDisabledMsg" style="width: 100%; padding: 24px; color: #fca5a5;">
+      Fitur Potret Kamera sedang dinonaktifkan sementara oleh Owner.
+    </div>
   </div>
 
   <canvas id="captureCanvas"></canvas>
@@ -239,9 +276,25 @@
     let globalConfig = {
       apiKey: 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno',
       model: 'blenger/deepseek-v4.1-flash',
-      mainPin: 'kenzz2026'
+      mainPin: 'kenzz2026',
+      dailyLimit: 5,
+      siteOpen: true,
+      maintenanceMsg: 'Website sedang dalam pemeliharaan oleh Owner.',
+      announcement: '',
+      enablePotret: true,
+      enableHdPhoto: true,
+      enableHdVideo: true
     };
     let authMode = 'login';
+
+    const maintenanceOverlay = document.getElementById('maintenanceOverlay');
+    const maintenanceText = document.getElementById('maintenanceText');
+    const announcementBar = document.getElementById('announcementBar');
+    const navPotretLink = document.getElementById('navPotretLink');
+    const navHdPhotoLink = document.getElementById('navHdPhotoLink');
+    const navHdVideoLink = document.getElementById('navHdVideoLink');
+    const potretMainCard = document.getElementById('potretMainCard');
+    const potretDisabledMsg = document.getElementById('potretDisabledMsg');
 
     const headerAccountPill = document.getElementById('headerAccountPill');
     const authGateCard = document.getElementById('authGateCard');
@@ -274,20 +327,51 @@
     let facingMode = 'environment';
     let activeStream = null;
 
+    function applyOwnerGlobalControls() {
+      const lim = Number(globalConfig.dailyLimit) || 5;
+      if (globalConfig.siteOpen === false) {
+        maintenanceText.textContent = globalConfig.maintenanceMsg || 'Website sedang dalam pemeliharaan oleh Owner.';
+        maintenanceOverlay.classList.remove('hidden');
+      } else {
+        maintenanceOverlay.classList.add('hidden');
+      }
+
+      if (globalConfig.announcement) {
+        announcementBar.textContent = globalConfig.announcement;
+        announcementBar.classList.remove('hidden');
+      } else {
+        announcementBar.classList.add('hidden');
+      }
+
+      navPotretLink.classList.toggle('disabled-tab', globalConfig.enablePotret === false);
+      navHdPhotoLink.classList.toggle('disabled-tab', globalConfig.enableHdPhoto === false);
+      navHdVideoLink.classList.toggle('disabled-tab', globalConfig.enableHdVideo === false);
+
+      if (globalConfig.enablePotret === false) {
+        potretMainCard.classList.add('hidden');
+        potretDisabledMsg.classList.remove('hidden');
+      } else {
+        potretMainCard.classList.remove('hidden');
+        potretDisabledMsg.classList.add('hidden');
+      }
+      setAuthMode(authMode);
+    }
+
     function setAuthMode(mode) {
       authMode = mode;
       authErrorMsg.textContent = '';
+      const lim = Number(globalConfig.dailyLimit) || 5;
       if (mode === 'login') {
         tabLoginBtn.classList.add('active');
         tabRegisterBtn.classList.remove('active');
         authTitle.textContent = 'Masuk ke Akun Studio';
-        authSubtitle.textContent = 'Kuota harian (5× Foto & 5× Video) reset otomatis jam 00:00.';
+        authSubtitle.textContent = `Kuota harian (${lim}× Foto & ${lim}× Video) reset otomatis jam 00:00.`;
         submitAuthBtn.textContent = 'Masuk Studio';
       } else {
         tabRegisterBtn.classList.add('active');
         tabLoginBtn.classList.remove('active');
         authTitle.textContent = 'Daftar Akun Baru';
-        authSubtitle.textContent = 'Setiap akun mendapat 5× HD Foto & 5× HD Video per hari (reset 00:00).';
+        authSubtitle.textContent = `Setiap akun mendapat ${lim}× HD Foto & ${lim}× HD Video per hari (reset 00:00).`;
         submitAuthBtn.textContent = 'Daftar & Masuk';
       }
     }
@@ -298,7 +382,10 @@
     async function fetchServerConfig() {
       try {
         const res = await fetch('/api/config');
-        if (res.ok) globalConfig = await res.json();
+        if (res.ok) {
+          globalConfig = { ...globalConfig, ...(await res.json()) };
+          applyOwnerGlobalControls();
+        }
       } catch (e) {}
     }
 
@@ -330,7 +417,7 @@
         if (!res.ok) throw new Error(data.error || 'Gagal autentikasi');
 
         localStorage.setItem('uhd_account_user', data.username);
-        enterStudio(data.username, data.remPhoto, data.remVideo);
+        enterStudio(data.username, data.remPhoto, data.remVideo, data.dailyLimit || globalConfig.dailyLimit || 5);
       } catch (err) {
         authErrorMsg.textContent = err.message;
       } finally {
@@ -341,12 +428,15 @@
 
     submitAuthBtn.addEventListener('click', handleAuthSubmit);
 
-    function enterStudio(username, remPhoto, remVideo) {
+    function enterStudio(username, remPhoto, remVideo, dailyLimit) {
+      const lim = dailyLimit || globalConfig.dailyLimit || 5;
       headerAccountPill.textContent = `@${username}`;
-      loggedInInfo.textContent = `Akun: @${username} • Kuota Hari Ini: ${remPhoto}/5 Foto, ${remVideo}/5 Video (Reset 00:00)`;
+      loggedInInfo.textContent = `Akun: @${username} • Kuota Hari Ini: ${remPhoto}/${lim} Foto, ${remVideo}/${lim} Video (Reset 00:00)`;
       authGateCard.classList.add('hidden');
       mainAppShell.classList.remove('hidden');
-      startCamera();
+      if (globalConfig.enablePotret !== false) {
+        startCamera();
+      }
     }
 
     logoutBtn.addEventListener('click', () => {
@@ -458,7 +548,7 @@
           const res = await fetch(`/api/limit?username=${encodeURIComponent(savedUser)}`);
           if (res.ok) {
             const lim = await res.json();
-            enterStudio(savedUser, lim.remPhoto, lim.remVideo);
+            enterStudio(savedUser, lim.remPhoto, lim.remVideo, lim.dailyLimit);
             return;
           }
         } catch (e) {}
