@@ -907,7 +907,7 @@
         </svg>
       </div>
       <h3>Belum Ada Video Dipilih</h3>
-      <p>Ketuk <strong>Pilih Video dari Galeri HP</strong> untuk mendeteksi resolusi asli dan meningkatkannya bertahap satu per satu hingga <strong>4K 120 FPS</strong> (maksimal <strong>1 menit</strong>).</p>
+      <p>Ketuk <strong>Pilih Video dari Galeri HP</strong> untuk mendeteksi resolusi asli dan meningkatkannya bertahap satu per satu hingga <strong>4K UHD</strong> (maksimal <strong>1 menit</strong>).</p>
     </div>
 
     <!-- Panggung Studio HD Video -->
@@ -1091,6 +1091,16 @@
     let selectedResKey = '720p';
     let currentVideo = null;
 
+    function getSafeDuration(rawDur, fallbackDur = 0) {
+      if (typeof rawDur === 'number' && Number.isFinite(rawDur) && rawDur > 0) {
+        return rawDur;
+      }
+      if (typeof fallbackDur === 'number' && Number.isFinite(fallbackDur) && fallbackDur > 0) {
+        return fallbackDur;
+      }
+      return 0;
+    }
+
     function classifyVideoResolution(w, h) {
       if (!w || !h) return { shortName: 'SD', fullName: 'SD', rank: 480, dims: '' };
       const shortSide = Math.min(w, h);
@@ -1263,6 +1273,7 @@
         fps: 30,
         origExt,
         outExt: origExt,
+        origDurationSec: 0,
         durationSec: 0,
         statusText: 'Mendeteksi resolusi video asli...'
       };
@@ -1279,8 +1290,13 @@
       }
 
       if (!currentVideo) return;
-      const dur = stageVideoPlayer.duration || 0;
-      currentVideo.durationSec = dur;
+
+      // Blob WebM hasil MediaRecorder sering mengembalikan duration = Infinity; warisi durasi asli jika Infinity
+      const validDur = getSafeDuration(stageVideoPlayer.duration, currentVideo.origDurationSec);
+      if (!currentVideo.isHD && validDur > 0) {
+        currentVideo.origDurationSec = validDur;
+      }
+      currentVideo.durationSec = validDur;
 
       if (!currentVideo.isHD && vw > 0 && vh > 0) {
         currentVideo.origWidth = vw;
@@ -1293,8 +1309,8 @@
         videoMetaBadge.classList.remove('hd');
 
         const nextKey = getNextAllowedStepKey(currentVideo.origInfo.rank);
-        if (dur > MAX_VIDEO_SECONDS) {
-          currentVideo.statusText = `Terdeteksi ${currentVideo.origInfo.fullName} (${Math.ceil(dur)} dtk). Maksimal 1 menit (60 dtk).`;
+        if (validDur > MAX_VIDEO_SECONDS) {
+          currentVideo.statusText = `Terdeteksi ${currentVideo.origInfo.fullName} (${Math.ceil(validDur)} dtk). Maksimal 1 menit (60 dtk).`;
         } else if (!nextKey) {
           currentVideo.statusText = `Video asli sudah ${currentVideo.origInfo.fullName} (${vw}×${vh}) — resolusi maksimal.`;
         } else {
@@ -1531,7 +1547,7 @@
       return { outW, outH };
     }
 
-    function attemptVideoEncode(sourceUrl, targetLong, targetShort, fps, bitrate, sharpBoost, params, withAudio, activePreset) {
+    function attemptVideoEncode(sourceUrl, targetLong, targetShort, fps, bitrate, sharpBoost, params, withAudio, activePreset, knownDurationSec) {
       return new Promise((resolve, reject) => {
         hiddenSourceVideo.pause();
         hiddenSourceVideo.removeAttribute('src');
@@ -1562,8 +1578,8 @@
         hiddenSourceVideo.onerror = () => failOnce(new Error('Sumber video gagal didekode'));
 
         hiddenSourceVideo.onloadedmetadata = () => {
-          const rawDuration = hiddenSourceVideo.duration || 1;
-          if (rawDuration > MAX_VIDEO_SECONDS) {
+          const validDuration = getSafeDuration(hiddenSourceVideo.duration, knownDurationSec);
+          if (validDuration > MAX_VIDEO_SECONDS) {
             return failOnce(new Error('DURATION_OVER_1_MIN'));
           }
 
@@ -1635,10 +1651,10 @@
             const outExt = finalMime.includes('mp4') ? 'mp4' : 'webm';
             const blob = new Blob(chunks, { type: finalMime });
             const url = URL.createObjectURL(blob);
-            resolve({ url, outExt, width: outW, height: outH, fps });
+            resolve({ url, outExt, width: outW, height: outH, fps, durationSec: validDuration });
           };
 
-          const duration = Math.max(0.25, Math.min(60, rawDuration));
+          const duration = Math.max(0.25, Math.min(60, validDuration || 10));
           safetyTimer = setTimeout(() => {
             try {
               if (recorder && recorder.state !== 'inactive') recorder.stop();
@@ -1706,7 +1722,7 @@
       });
     }
 
-    async function renderEnhancedVideoWithFallback(sourceUrl, preset, params) {
+    async function renderEnhancedVideoWithFallback(sourceUrl, preset, params, knownDurationSec) {
       const plans = [
         { longDim: preset.targetLong, shortDim: preset.targetShort, fps: preset.fps, bitrate: preset.bitrate, sharp: preset.sharpBoost, audio: true },
         { longDim: preset.targetLong, shortDim: preset.targetShort, fps: Math.min(preset.fps, 60), bitrate: Math.round(preset.bitrate * 0.85), sharp: preset.sharpBoost, audio: false },
@@ -1725,7 +1741,8 @@
             plan.sharp,
             params,
             plan.audio,
-            preset
+            preset,
+            knownDurationSec
           );
         } catch (err) {
           if (err && err.message === 'DURATION_OVER_1_MIN') {
@@ -1740,8 +1757,9 @@
     runHdVideoBtn.addEventListener('click', async () => {
       if (!currentVideo || isProcessing) return;
 
-      if (currentVideo.durationSec > MAX_VIDEO_SECONDS) {
-        currentVideo.statusText = `Durasi video ${Math.ceil(currentVideo.durationSec)} detik. Maksimal panjang video 1 menit (60 detik).`;
+      const knownDur = getSafeDuration(currentVideo.durationSec, currentVideo.origDurationSec);
+      if (knownDur > MAX_VIDEO_SECONDS) {
+        currentVideo.statusText = `Durasi video ${Math.ceil(knownDur)} detik. Maksimal panjang video 1 menit (60 detik).`;
         renderVideoPage();
         return;
       }
@@ -1805,7 +1823,7 @@
 
       try {
         await animateProgressSmoothly(8, 14, 300, preset);
-        const result = await renderEnhancedVideoWithFallback(inputVideoUrl, preset, params);
+        const result = await renderEnhancedVideoWithFallback(inputVideoUrl, preset, params, knownDur);
 
         const finishingMs = Math.round(preset.resWeightMs * signal.factor);
         await animateProgressSmoothly(84, 100, finishingMs, preset);
@@ -1826,6 +1844,7 @@
         currentVideo.isHD = true;
         currentVideo.resLabel = actualOut.fullName;
         currentVideo.fps = preset.fps;
+        currentVideo.durationSec = getSafeDuration(result.durationSec, knownDur);
 
         if (nextAfterKey) {
           const nextAfterPreset = RES_PRESETS[nextAfterKey];
