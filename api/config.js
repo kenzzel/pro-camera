@@ -12,7 +12,8 @@ export default async function handler(req, res) {
     announcement: '',
     enablePotret: true,
     enableHdPhoto: true,
-    enableHdVideo: true
+    enableHdVideo: true,
+    defaultWatermark: 'Ultra-HD by kenzz'
   };
 
   const redisCmd = async (commandArray) => {
@@ -30,11 +31,8 @@ export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const data = await redisCmd(['GET', 'uhd:global_config']);
-      if (!data.result) {
-        return res.status(200).json(defaultConfig);
-      }
-      const parsed = JSON.parse(data.result);
-      return res.status(200).json({ ...defaultConfig, ...parsed });
+      if (!data.result) return res.status(200).json(defaultConfig);
+      return res.status(200).json({ ...defaultConfig, ...JSON.parse(data.result) });
     }
 
     if (req.method === 'POST') {
@@ -54,7 +52,8 @@ export default async function handler(req, res) {
         announcement: typeof body.announcement === 'string' ? body.announcement.trim() : current.announcement,
         enablePotret: typeof body.enablePotret === 'boolean' ? body.enablePotret : current.enablePotret,
         enableHdPhoto: typeof body.enableHdPhoto === 'boolean' ? body.enableHdPhoto : current.enableHdPhoto,
-        enableHdVideo: typeof body.enableHdVideo === 'boolean' ? body.enableHdVideo : current.enableHdVideo
+        enableHdVideo: typeof body.enableHdVideo === 'boolean' ? body.enableHdVideo : current.enableHdVideo,
+        defaultWatermark: typeof body.defaultWatermark === 'string' ? body.defaultWatermark.trim() : current.defaultWatermark
       };
 
       await redisCmd(['SET', 'uhd:global_config', JSON.stringify(updated)]);
