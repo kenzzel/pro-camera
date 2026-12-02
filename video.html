@@ -110,33 +110,25 @@
       opacity: 0.92;
     }
 
-    .header-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-shrink: 0;
-    }
-
-    .status-pill {
+    .limit-pill {
       display: flex;
       align-items: center;
       gap: 6px;
-      background: rgba(0, 240, 255, 0.08);
+      background: rgba(0, 240, 255, 0.1);
       color: var(--cyan);
-      border: 1px solid rgba(0, 240, 255, 0.28);
-      padding: 5px 10px;
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
     }
 
-    .status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--cyan);
-      box-shadow: 0 0 8px var(--cyan);
+    .limit-pill.exhausted {
+      background: rgba(248, 113, 113, 0.14);
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.45);
     }
 
     .page-switcher {
@@ -173,11 +165,6 @@
       white-space: nowrap;
     }
 
-    .page-tab-link:hover {
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.04);
-    }
-
     .page-tab-link.active {
       background: linear-gradient(135deg, rgba(0, 240, 255, 0.16), rgba(99, 102, 241, 0.2));
       border-color: var(--border-glow);
@@ -195,6 +182,39 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+    }
+
+    .device-limit-banner {
+      width: 100%;
+      margin-bottom: 12px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: rgba(0, 240, 255, 0.07);
+      border: 1px solid rgba(0, 240, 255, 0.26);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .device-limit-banner.exhausted {
+      background: rgba(248, 113, 113, 0.12);
+      border-color: rgba(248, 113, 113, 0.42);
+      color: #fecaca;
+    }
+
+    .device-id-tag {
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-family: monospace;
+      flex-shrink: 0;
     }
 
     .video-top-bar {
@@ -232,8 +252,10 @@
       height: 18px;
     }
 
-    .gallery-upload-btn:active {
-      transform: scale(0.985);
+    .gallery-upload-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      border-color: rgba(248, 113, 113, 0.35);
     }
 
     .video-empty-state {
@@ -273,7 +295,7 @@
     .video-empty-state p {
       font-size: 0.8rem;
       color: var(--muted);
-      max-width: 340px;
+      max-width: 350px;
       line-height: 1.45;
     }
 
@@ -377,10 +399,6 @@
       background: rgba(0, 240, 255, 0.18);
       border-color: var(--cyan);
       color: var(--cyan);
-    }
-
-    .vid-ctrl-btn:active {
-      transform: scale(0.95);
     }
 
     .vid-ctrl-btn svg {
@@ -541,10 +559,6 @@
       box-shadow: 0 0 18px rgba(0, 240, 255, 0.2), inset 0 0 12px rgba(0, 240, 255, 0.08);
     }
 
-    .status-banner-box.enhanced .icon-svg {
-      stroke: var(--cyan);
-    }
-
     .step-ladder-hint {
       display: flex;
       align-items: center;
@@ -578,11 +592,6 @@
       transition: all 0.2s ease;
     }
 
-    .res-card-btn:hover:not(.locked):not(.completed) {
-      background: rgba(255, 255, 255, 0.07);
-      border-color: rgba(255, 255, 255, 0.22);
-    }
-
     .res-card-btn.active {
       border-color: var(--cyan);
       color: #ffffff;
@@ -592,7 +601,6 @@
 
     .res-card-btn.active .res-logo {
       stroke: var(--cyan);
-      filter: drop-shadow(0 0 6px rgba(0, 240, 255, 0.6));
     }
 
     .res-card-btn.completed {
@@ -619,15 +627,6 @@
       border-radius: 4px;
     }
 
-    .res-card-btn.completed .res-state-badge {
-      color: #34d399;
-      background: rgba(16, 185, 129, 0.18);
-    }
-
-    .res-card-btn.locked .res-state-badge {
-      color: #94a3b8;
-    }
-
     .res-logo {
       width: 20px;
       height: 20px;
@@ -642,41 +641,22 @@
     .res-title {
       font-size: 0.86rem;
       font-weight: 800;
-      letter-spacing: 0.02em;
     }
 
     .res-tag {
       font-size: 0.6rem;
       font-weight: 700;
-      letter-spacing: 0.06em;
       opacity: 0.78;
     }
 
     .res-fps-sub {
       font-size: 0.62rem;
       font-weight: 800;
-      letter-spacing: 0.04em;
       padding: 2px 6px;
       border-radius: 5px;
       background: rgba(255, 255, 255, 0.06);
       color: var(--muted);
       margin-top: 1px;
-    }
-
-    .res-card-btn.active .res-tag {
-      color: var(--cyan);
-      opacity: 1;
-    }
-
-    .res-card-btn.active .res-fps-sub {
-      background: rgba(0, 240, 255, 0.16);
-      color: #ffffff;
-      border: 1px solid rgba(0, 240, 255, 0.35);
-    }
-
-    .res-card-btn.completed .res-fps-sub {
-      background: rgba(16, 185, 129, 0.16);
-      color: #6ee7b7;
     }
 
     .hd-action-btn {
@@ -695,16 +675,14 @@
       justify-content: center;
       gap: 8px;
       box-shadow: 0 8px 26px rgba(0, 240, 255, 0.32);
-      transition: transform 0.12s ease, opacity 0.2s ease;
-    }
-
-    .hd-action-btn:active {
-      transform: scale(0.98);
     }
 
     .hd-action-btn:disabled {
-      opacity: 0.55;
+      opacity: 0.5;
       cursor: not-allowed;
+      background: rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
+      box-shadow: none;
     }
 
     .secondary-actions {
@@ -727,7 +705,6 @@
       justify-content: center;
       gap: 6px;
       text-decoration: none;
-      user-select: none;
     }
 
     .sec-btn.danger {
@@ -755,7 +732,6 @@
 </head>
 <body>
 
-  <!-- Header -->
   <header>
     <div class="brand-group">
       <div class="brand-icon" aria-hidden="true">
@@ -771,12 +747,9 @@
         <span class="brand-by">by kenzz</span>
       </div>
     </div>
-    <div class="header-actions">
-      <span class="status-pill"><span class="status-dot"></span><span>VIDEO AI</span></span>
-    </div>
+    <span class="limit-pill" id="headerLimitPill">LIMIT: 2/2</span>
   </header>
 
-  <!-- Navigasi 3 Halaman Terpisah -->
   <nav class="page-switcher" aria-label="Navigasi Halaman">
     <a class="page-tab-link" href="index.html">
       <svg class="icon-svg" viewBox="0 0 24 24">
@@ -801,8 +774,12 @@
     </a>
   </nav>
 
-  <!-- Konten Utama HD Video -->
   <main class="video-container">
+    <div class="device-limit-banner" id="deviceLimitBanner">
+      <span id="deviceLimitMsg">Sisa kuota HD Video perangkat ini: 2 dari 2</span>
+      <span class="device-id-tag" id="deviceIdTag">DEV-...</span>
+    </div>
+
     <input type="file" id="videoFileInput" accept="video/*" style="display: none;" />
 
     <div class="video-top-bar" id="videoTopBar">
@@ -811,7 +788,7 @@
           <polygon points="23 7 16 12 23 17 23 7"></polygon>
           <rect x="1" y="5" width="15" height="14" rx="2.5"></rect>
         </svg>
-        <span>Pilih Video dari Galeri HP</span>
+        <span id="uploadVideoBtnLabel">Pilih Video dari Galeri HP</span>
       </button>
     </div>
 
@@ -822,24 +799,23 @@
           <rect x="1" y="5" width="15" height="14" rx="2.5"></rect>
         </svg>
       </div>
-      <h3>Belum Ada Video Dipilih</h3>
-      <p>Ketuk <strong>Pilih Video dari Galeri HP</strong> untuk mendeteksi resolusi asli dan meningkatkannya bertahap satu per satu hingga <strong>4K UHD</strong> (maksimal <strong>1 menit</strong>).</p>
+      <h3 id="emptyTitle">Belum Ada Video Dipilih</h3>
+      <p id="emptyDesc">Ketuk <strong>Pilih Video dari Galeri HP</strong> untuk meningkatkannya bertahap hingga <strong>4K UHD</strong> (maksimal <strong>1 menit</strong>). Setiap video HD yang dihasilkan mengurangi 1 kuota perangkat (maksimal 2× per perangkat).</p>
     </div>
 
-    <!-- Panggung Studio HD Video -->
     <div class="studio-stage-card" id="studioStageCard">
       <div class="video-stage-preview" id="videoStagePreview">
         <video id="stageVideoPlayer" playsinline preload="metadata"></video>
         <span class="video-meta-badge" id="videoMetaBadge">MENDETEKSI...</span>
 
         <div class="custom-video-controls" id="customVideoControls">
-          <button class="vid-ctrl-btn" id="videoPlayStopBtn" type="button" aria-label="Putar atau Stop Video">
+          <button class="vid-ctrl-btn" id="videoPlayStopBtn" type="button">
             <svg id="playStopIcon" viewBox="0 0 24 24">
               <polygon points="5 3 19 12 5 21 5 3"></polygon>
             </svg>
             <span id="playStopLabel">Play</span>
           </button>
-          <button class="vid-ctrl-btn" id="videoReplayBtn" type="button" aria-label="Ulangi Video">
+          <button class="vid-ctrl-btn" id="videoReplayBtn" type="button">
             <svg viewBox="0 0 24 24">
               <polyline points="1 4 1 10 7 10"></polyline>
               <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
@@ -970,6 +946,7 @@
   <script>
     const DEFAULT_API_KEY = 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno';
     const DEFAULT_MODEL = 'blenger/deepseek-v4.1-flash';
+    const MAX_VIDEO_LIMIT = 2;
     const RING_CIRCUMFERENCE = 2 * Math.PI * 48;
     const MAX_VIDEO_SECONDS = 60.5;
 
@@ -982,9 +959,17 @@
       '4k': { key: '4k', rank: 2160, label: '4K', tag: 'UHD', fps: 120, targetLong: 3840, targetShort: 2160, sharpBoost: 1.05, bitrate: 20000000, resWeightMs: 6200 }
     };
 
+    const headerLimitPill = document.getElementById('headerLimitPill');
+    const deviceLimitBanner = document.getElementById('deviceLimitBanner');
+    const deviceLimitMsg = document.getElementById('deviceLimitMsg');
+    const deviceIdTag = document.getElementById('deviceIdTag');
+    const emptyTitle = document.getElementById('emptyTitle');
+    const emptyDesc = document.getElementById('emptyDesc');
+
     const videoTopBar = document.getElementById('videoTopBar');
     const videoFileInput = document.getElementById('videoFileInput');
     const uploadVideoBtn = document.getElementById('uploadVideoBtn');
+    const uploadVideoBtnLabel = document.getElementById('uploadVideoBtnLabel');
     const videoEmptyState = document.getElementById('videoEmptyState');
     const studioStageCard = document.getElementById('studioStageCard');
     const videoStagePreview = document.getElementById('videoStagePreview');
@@ -1021,6 +1006,97 @@
     let selectedResKey = '720p';
     let currentVideo = null;
 
+    function getDeviceFingerprint() {
+      const existing = localStorage.getItem('uhd_device_fp');
+      if (existing) return existing;
+
+      let canvasSig = '';
+      try {
+        const c = document.createElement('canvas');
+        const g = c.getContext('2d');
+        g.textBaseline = 'top';
+        g.font = '14px Arial';
+        g.fillText('UltraHD-Device-ID', 2, 2);
+        canvasSig = c.toDataURL().slice(-32);
+      } catch (e) {}
+
+      const raw = [
+        navigator.userAgent,
+        navigator.language,
+        screen.width + 'x' + screen.height,
+        window.devicePixelRatio || 1,
+        navigator.hardwareConcurrency || 0,
+        navigator.deviceMemory || 0,
+        Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+        canvasSig
+      ].join('|');
+
+      let hash = 2166136261;
+      for (let i = 0; i < raw.length; i++) {
+        hash ^= raw.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      const fp = 'DEV-' + (hash >>> 0).toString(16).toUpperCase().padStart(8, '0');
+      localStorage.setItem('uhd_device_fp', fp);
+      return fp;
+    }
+
+    function readCookie(name) {
+      const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+      return match ? decodeURIComponent(match[1]) : null;
+    }
+
+    function writeCookie(name, val) {
+      document.cookie = `${name}=${encodeURIComponent(val)}; max-age=315360000; path=/; SameSite=Lax`;
+    }
+
+    function getVideoUsageCount() {
+      const fp = getDeviceFingerprint();
+      const key = `uhd_used_video_${fp}`;
+      const fromLS = parseInt(localStorage.getItem(key) || '0', 10) || 0;
+      const fromCK = parseInt(readCookie(key) || '0', 10) || 0;
+      const count = Math.max(fromLS, fromCK);
+      localStorage.setItem(key, String(count));
+      writeCookie(key, String(count));
+      return count;
+    }
+
+    function getRemainingVideoLimit() {
+      return Math.max(0, MAX_VIDEO_LIMIT - getVideoUsageCount());
+    }
+
+    function consumeOneVideoLimit() {
+      const fp = getDeviceFingerprint();
+      const key = `uhd_used_video_${fp}`;
+      const nextCount = Math.min(MAX_VIDEO_LIMIT, getVideoUsageCount() + 1);
+      localStorage.setItem(key, String(nextCount));
+      writeCookie(key, String(nextCount));
+      syncVideoLimitUI();
+    }
+
+    function syncVideoLimitUI() {
+      const fp = getDeviceFingerprint();
+      const remaining = getRemainingVideoLimit();
+      deviceIdTag.textContent = fp;
+      headerLimitPill.textContent = `LIMIT: ${remaining}/${MAX_VIDEO_LIMIT}`;
+
+      if (remaining <= 0) {
+        headerLimitPill.classList.add('exhausted');
+        deviceLimitBanner.classList.add('exhausted');
+        deviceLimitMsg.textContent = 'Perangkat ini sudah habis limit HD Video (0/2) dan tidak dapat memakai fitur ini lagi.';
+        uploadVideoBtn.disabled = true;
+        uploadVideoBtnLabel.textContent = 'Limit Perangkat Habis (0/2)';
+        emptyTitle.textContent = 'Limit Perangkat Sudah Habis';
+        emptyDesc.textContent = `Perangkat (${fp}) telah memakai seluruh jatah 2× HD Video sehingga tidak bisa menggunakan HD Video lagi.`;
+      } else {
+        headerLimitPill.classList.remove('exhausted');
+        deviceLimitBanner.classList.remove('exhausted');
+        deviceLimitMsg.textContent = `Sisa limit HD Video perangkat ini: ${remaining} dari ${MAX_VIDEO_LIMIT}`;
+        uploadVideoBtn.disabled = false;
+        uploadVideoBtnLabel.textContent = 'Pilih Video dari Galeri HP';
+      }
+    }
+
     function getActiveApiConfig() {
       let k = (localStorage.getItem('ht_vercel_key') || DEFAULT_API_KEY).trim();
       if (k.startsWith('Ht-')) k = 'ht-' + k.slice(3);
@@ -1035,11 +1111,8 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ apiKey, payload })
       });
-
       const rawText = await res.text();
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}: ${rawText.slice(0, 110)}`);
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}: ${rawText.slice(0, 110)}`);
       return JSON.parse(rawText);
     }
 
@@ -1092,24 +1165,12 @@
       const longSide = Math.max(w, h);
       const dims = `${w}×${h}`;
 
-      if (shortSide >= 2000 || longSide >= 3500) {
-        return { shortName: '4K', fullName: '4K UHD', rank: 2160, dims };
-      }
-      if (shortSide >= 1350 || longSide >= 2400) {
-        return { shortName: '2K', fullName: '2K QHD', rank: 1440, dims };
-      }
-      if (shortSide >= 1000 || longSide >= 1800) {
-        return { shortName: '1080p', fullName: '1080p FHD', rank: 1080, dims };
-      }
-      if (shortSide >= 680 || longSide >= 1200) {
-        return { shortName: '720p', fullName: '720p HD', rank: 720, dims };
-      }
-      if (shortSide >= 430 || longSide >= 800) {
-        return { shortName: '480p', fullName: '480p SD', rank: 480, dims };
-      }
-      if (shortSide >= 320 || longSide >= 600) {
-        return { shortName: '360p', fullName: '360p', rank: 360, dims };
-      }
+      if (shortSide >= 2000 || longSide >= 3500) return { shortName: '4K', fullName: '4K UHD', rank: 2160, dims };
+      if (shortSide >= 1350 || longSide >= 2400) return { shortName: '2K', fullName: '2K QHD', rank: 1440, dims };
+      if (shortSide >= 1000 || longSide >= 1800) return { shortName: '1080p', fullName: '1080p FHD', rank: 1080, dims };
+      if (shortSide >= 680 || longSide >= 1200) return { shortName: '720p', fullName: '720p HD', rank: 720, dims };
+      if (shortSide >= 430 || longSide >= 800) return { shortName: '480p', fullName: '480p SD', rank: 480, dims };
+      if (shortSide >= 320 || longSide >= 600) return { shortName: '360p', fullName: '360p', rank: 360, dims };
       return { shortName: '240p', fullName: '240p', rank: 240, dims };
     }
 
@@ -1131,9 +1192,7 @@
     function syncStepLadderUI() {
       const currentRank = getCurrentVideoRank();
       const nextAllowedKey = getNextAllowedStepKey(currentRank);
-      if (nextAllowedKey) {
-        selectedResKey = nextAllowedKey;
-      }
+      if (nextAllowedKey) selectedResKey = nextAllowedKey;
 
       resCardBtns.forEach(btn => {
         const key = btn.dataset.res;
@@ -1142,7 +1201,6 @@
         btn.classList.remove('active', 'locked', 'completed');
 
         if (!preset) return;
-
         if (currentRank >= preset.rank) {
           btn.classList.add('completed');
           if (badgeEl) badgeEl.textContent = '✓';
@@ -1171,10 +1229,19 @@
     }
 
     uploadVideoBtn.addEventListener('click', () => {
-      if (!isProcessing) videoFileInput.click();
+      if (isProcessing) return;
+      if (getRemainingVideoLimit() <= 0) {
+        syncVideoLimitUI();
+        return;
+      }
+      videoFileInput.click();
     });
 
     videoFileInput.addEventListener('change', (e) => {
+      if (getRemainingVideoLimit() <= 0) {
+        syncVideoLimitUI();
+        return;
+      }
       const file = e.target.files?.[0];
       if (!file) return;
 
@@ -1218,7 +1285,6 @@
       }
 
       syncPlayStopButtonUI();
-
       if (!currentVideo) return;
 
       const rawDur = stageVideoPlayer.duration;
@@ -1232,7 +1298,6 @@
         currentVideo.origInfo = classifyVideoResolution(vw, vh);
 
         syncStepLadderUI();
-
         videoMetaBadge.textContent = `ASLI • ${currentVideo.origInfo.fullName} (${vw}×${vh})`;
         videoMetaBadge.classList.remove('hd');
 
@@ -1252,23 +1317,21 @@
         currentVideo.outInfo = actualOut;
         syncStepLadderUI();
 
-        const origLabel = currentVideo.origInfo ? currentVideo.origInfo.shortName : 'Asli';
-        const nextKey = getNextAllowedStepKey(actualOut.rank);
         videoMetaBadge.textContent = `${actualOut.fullName} (${vw}×${vh})`;
         videoMetaBadge.classList.add('hd');
-
-        if (nextKey) {
-          const nextPreset = RES_PRESETS[nextKey];
-          currentVideo.statusText = `Berhasil: ${origLabel} → ${actualOut.fullName}. Siap lanjut ke ${nextPreset.label} ${nextPreset.tag}!`;
-        } else {
-          currentVideo.statusText = `Selesai: ${origLabel} → ${actualOut.fullName} (${vw}×${vh}) — Maksimal!`;
-        }
         stageStatusText.textContent = currentVideo.statusText;
         updateActionButtonLabel();
       }
     });
 
     function updateActionButtonLabel() {
+      const rem = getRemainingVideoLimit();
+      if (rem <= 0) {
+        runHdVideoBtn.disabled = true;
+        runHdVideoBtnLabel.textContent = 'Limit Perangkat Sudah Habis (0/2)';
+        return;
+      }
+
       const currentRank = getCurrentVideoRank();
       const nextKey = getNextAllowedStepKey(currentRank);
       const currentInfo = currentVideo ? (currentVideo.outInfo || currentVideo.origInfo) : null;
@@ -1285,30 +1348,9 @@
       runHdVideoBtnLabel.textContent = `Tingkatkan (${fromShort ? fromShort + ' → ' : ''}${preset.label} ${preset.tag})`;
     }
 
-    resCardBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (isProcessing || !currentVideo) return;
-        const clickedKey = btn.dataset.res;
-        const currentRank = getCurrentVideoRank();
-        const nextKey = getNextAllowedStepKey(currentRank);
-        const clickedPreset = RES_PRESETS[clickedKey];
-
-        if (!clickedPreset) return;
-
-        if (currentRank >= clickedPreset.rank) {
-          stageStatusText.textContent = `Video sudah berada di ${clickedPreset.label} ${clickedPreset.tag} atau lebih tinggi.`;
-          return;
-        }
-
-        if (clickedKey !== nextKey && nextKey) {
-          const requiredIdx = LADDER_ORDER.indexOf(clickedKey) - 1;
-          const prevPreset = RES_PRESETS[LADDER_ORDER[Math.max(0, requiredIdx)]];
-          stageStatusText.textContent = `Harus bertahap satu per satu: tingkatkan ke ${prevPreset.label} ${prevPreset.tag} dulu sebelum ke ${clickedPreset.label} ${clickedPreset.tag}.`;
-        }
-      });
-    });
-
     function renderVideoPage() {
+      syncVideoLimitUI();
+
       if (!currentVideo) {
         videoTopBar.classList.remove('hidden');
         videoEmptyState.style.display = 'flex';
@@ -1361,9 +1403,7 @@
       const effType = (conn && conn.effectiveType) ? conn.effectiveType.toUpperCase() : '';
       const downlink = (conn && typeof conn.downlink === 'number') ? conn.downlink : null;
 
-      if (!navigator.onLine) {
-        return { label: 'Mode Offline Lokal', factor: 1.45 };
-      }
+      if (!navigator.onLine) return { label: 'Mode Offline Lokal', factor: 1.45 };
       if (effType === '2G' || effType === 'SLOW-2G' || (downlink !== null && downlink < 1.5) || apiLatencyMs > 2600) {
         return { label: `Sinyal Lemah (${effType || 'Lambat'})`, factor: 1.65 };
       }
@@ -1383,17 +1423,11 @@
       const currentInfo = currentVideo ? (currentVideo.outInfo || currentVideo.origInfo) : null;
       const fromShort = currentInfo ? currentInfo.shortName : 'Asli';
 
-      if (val < 18) {
-        loadingStageText.textContent = `Menganalisis frame ${fromShort}...`;
-      } else if (val < 52) {
-        loadingStageText.textContent = `Upscaling ${fromShort} → ${preset.label} ${preset.tag}...`;
-      } else if (val < 86) {
-        loadingStageText.textContent = `Mempertajam detail & tekstur ${preset.label}...`;
-      } else if (val < 100) {
-        loadingStageText.textContent = 'Menyempurnakan encoding akhir...';
-      } else {
-        loadingStageText.textContent = `Selesai! ${fromShort} → ${preset.label} ${preset.tag}...`;
-      }
+      if (val < 18) loadingStageText.textContent = `Menganalisis frame ${fromShort}...`;
+      else if (val < 52) loadingStageText.textContent = `Upscaling ${fromShort} → ${preset.label} ${preset.tag}...`;
+      else if (val < 86) loadingStageText.textContent = `Mempertajam detail & tekstur ${preset.label}...`;
+      else if (val < 100) loadingStageText.textContent = 'Menyempurnakan encoding akhir...';
+      else loadingStageText.textContent = `Selesai! ${fromShort} → ${preset.label} ${preset.tag}...`;
     }
 
     function animateProgressSmoothly(fromPct, toPct, durationMs, preset) {
@@ -1403,11 +1437,8 @@
           const t = Math.min(1, (now - start) / Math.max(120, durationMs));
           const eased = 1 - Math.pow(1 - t, 2);
           setVideoProgress(fromPct + (toPct - fromPct) * eased, preset);
-          if (t < 1) {
-            requestAnimationFrame(step);
-          } else {
-            resolve();
-          }
+          if (t < 1) requestAnimationFrame(step);
+          else resolve();
         }
         requestAnimationFrame(step);
       });
@@ -1523,7 +1554,6 @@
 
           videoCanvas.width = outW;
           videoCanvas.height = outH;
-
           vCtx.drawImage(hiddenSourceVideo, 0, 0, outW, outH);
 
           const canvasStream = videoCanvas.captureStream(fps);
@@ -1535,9 +1565,7 @@
               const mediaStream = hiddenSourceVideo.captureStream
                 ? hiddenSourceVideo.captureStream()
                 : (hiddenSourceVideo.mozCaptureStream ? hiddenSourceVideo.mozCaptureStream() : null);
-              if (mediaStream) {
-                mediaStream.getAudioTracks().forEach(t => combinedStream.addTrack(t));
-              }
+              if (mediaStream) mediaStream.getAudioTracks().forEach(t => combinedStream.addTrack(t));
             } catch (err) {}
           }
 
@@ -1547,10 +1575,7 @@
 
           for (const mime of mimeCandidates) {
             try {
-              recorder = new MediaRecorder(combinedStream, {
-                mimeType: mime,
-                videoBitsPerSecond: bitrate
-              });
+              recorder = new MediaRecorder(combinedStream, { mimeType: mime, videoBitsPerSecond: bitrate });
               chosenMime = mime;
               break;
             } catch (e) {}
@@ -1570,15 +1595,11 @@
             if (ev.data && ev.data.size > 0) chunks.push(ev.data);
           };
 
-          recorder.onerror = (ev) => {
-            failOnce(ev.error || new Error('Recorder error'));
-          };
+          recorder.onerror = (ev) => failOnce(ev.error || new Error('Recorder error'));
 
           recorder.onstop = () => {
             if (settled) return;
-            if (chunks.length === 0) {
-              return failOnce(new Error('Data rekaman kosong'));
-            }
+            if (chunks.length === 0) return failOnce(new Error('Data rekaman kosong'));
             settled = true;
             cleanup();
             const finalMime = recorder.mimeType || chosenMime || 'video/webm';
@@ -1590,9 +1611,7 @@
 
           const duration = Math.max(0.25, Math.min(60, effectiveDur));
           safetyTimer = setTimeout(() => {
-            try {
-              if (recorder && recorder.state !== 'inactive') recorder.stop();
-            } catch (e) {}
+            try { if (recorder && recorder.state !== 'inactive') recorder.stop(); } catch (e) {}
           }, Math.round(duration * 1000 + 25000));
 
           const safeBrightness = Math.max(99, Math.min(101, Number(params.brightness) || 100));
@@ -1610,46 +1629,31 @@
             sharpenFrameCrisp(vCtx, outW, outH, sharpBoost);
 
             const ratio = Math.min(0.99, hiddenSourceVideo.currentTime / duration);
-            const pct = 14 + ratio * 70;
-            setVideoProgress(pct, activePreset);
+            setVideoProgress(14 + ratio * 70, activePreset);
           }
 
           function onVideoFrame() {
             if (settled || hiddenSourceVideo.paused || hiddenSourceVideo.ended) return;
             paintCurrentFrame();
-            if (hiddenSourceVideo.requestVideoFrameCallback) {
-              hiddenSourceVideo.requestVideoFrameCallback(onVideoFrame);
-            } else {
-              requestAnimationFrame(onVideoFrame);
-            }
+            if (hiddenSourceVideo.requestVideoFrameCallback) hiddenSourceVideo.requestVideoFrameCallback(onVideoFrame);
+            else requestAnimationFrame(onVideoFrame);
           }
 
           hiddenSourceVideo.onended = () => {
             paintCurrentFrame();
             setTimeout(() => {
-              try {
-                if (recorder.state !== 'inactive') recorder.stop();
-              } catch (e) {}
+              try { if (recorder.state !== 'inactive') recorder.stop(); } catch (e) {}
             }, 220);
           };
 
-          try {
-            recorder.start(300);
-          } catch (err) {
-            return failOnce(err);
-          }
+          try { recorder.start(300); } catch (err) { return failOnce(err); }
 
           hiddenSourceVideo.currentTime = 0;
           hiddenSourceVideo.play().then(() => {
-            if (hiddenSourceVideo.requestVideoFrameCallback) {
-              hiddenSourceVideo.requestVideoFrameCallback(onVideoFrame);
-            } else {
-              requestAnimationFrame(onVideoFrame);
-            }
+            if (hiddenSourceVideo.requestVideoFrameCallback) hiddenSourceVideo.requestVideoFrameCallback(onVideoFrame);
+            else requestAnimationFrame(onVideoFrame);
           }).catch(err => {
-            try {
-              if (recorder.state !== 'inactive') recorder.stop();
-            } catch (e) {}
+            try { if (recorder.state !== 'inactive') recorder.stop(); } catch (e) {}
             failOnce(err);
           });
         };
@@ -1666,22 +1670,9 @@
       let lastErr = null;
       for (const plan of plans) {
         try {
-          return await attemptVideoEncode(
-            sourceUrl,
-            plan.longDim,
-            plan.shortDim,
-            plan.fps,
-            plan.bitrate,
-            plan.sharp,
-            params,
-            plan.audio,
-            preset,
-            origDurationSec
-          );
+          return await attemptVideoEncode(sourceUrl, plan.longDim, plan.shortDim, plan.fps, plan.bitrate, plan.sharp, params, plan.audio, preset, origDurationSec);
         } catch (err) {
-          if (err && err.message === 'DURATION_OVER_1_MIN') {
-            throw err;
-          }
+          if (err && err.message === 'DURATION_OVER_1_MIN') throw err;
           lastErr = err;
         }
       }
@@ -1690,6 +1681,12 @@
 
     runHdVideoBtn.addEventListener('click', async () => {
       if (!currentVideo || isProcessing) return;
+
+      if (getRemainingVideoLimit() <= 0) {
+        currentVideo.statusText = 'Perangkat ini sudah habis limit HD Video (0/2) dan tidak dapat memproses lagi.';
+        renderVideoPage();
+        return;
+      }
 
       const origDur = Number(currentVideo.origDurationSec) || 0;
       if (Number.isFinite(origDur) && origDur > MAX_VIDEO_SECONDS) {
@@ -1721,12 +1718,7 @@
       setVideoProgress(1, preset);
       hdLoadingOverlay.classList.add('show');
 
-      let params = {
-        brightness: 100,
-        contrast: 103,
-        saturate: 102
-      };
-
+      let params = { brightness: 100, contrast: 103, saturate: 102 };
       const tStartApi = performance.now();
       let apiLatencyMs = 600;
 
@@ -1763,13 +1755,10 @@
         const finishingMs = Math.round(preset.resWeightMs * signal.factor);
         await animateProgressSmoothly(84, 100, finishingMs, preset);
 
-        if (currentVideo.enhancedUrl) {
-          URL.revokeObjectURL(currentVideo.enhancedUrl);
-        }
+        if (currentVideo.enhancedUrl) URL.revokeObjectURL(currentVideo.enhancedUrl);
 
         const actualOut = classifyVideoResolution(result.width, result.height);
         const origLabel = currentVideo.origInfo ? currentVideo.origInfo.shortName : fromShort;
-        const nextAfterKey = getNextAllowedStepKey(actualOut.rank);
 
         currentVideo.enhancedUrl = result.url;
         currentVideo.outExt = result.outExt;
@@ -1780,12 +1769,12 @@
         currentVideo.resLabel = actualOut.fullName;
         currentVideo.fps = preset.fps;
 
-        if (nextAfterKey) {
-          const nextAfterPreset = RES_PRESETS[nextAfterKey];
-          currentVideo.statusText = `Berhasil: ${origLabel} → ${actualOut.fullName}. Siap lanjut ke ${nextAfterPreset.label} ${nextAfterPreset.tag}!`;
-        } else {
-          currentVideo.statusText = `Selesai: ${origLabel} → ${actualOut.fullName} (${result.width}×${result.height}) — Maksimal!`;
-        }
+        consumeOneVideoLimit();
+        const remAfter = getRemainingVideoLimit();
+
+        currentVideo.statusText = remAfter > 0
+          ? `Berhasil: ${origLabel} → ${actualOut.fullName}. Sisa limit perangkat: ${remAfter}× lagi.`
+          : `Berhasil: ${origLabel} → ${actualOut.fullName}. Limit HD Video perangkat ini sudah habis (0/2)!`;
 
         await new Promise(r => setTimeout(r, 260));
       } catch (err) {
