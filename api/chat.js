@@ -1,24 +1,28 @@
-module.exports = async (req, res) => {
+export default async function handler(req, res) {
   if (req.method !== 'POST') {
-    return res.status(405).json({ error: { message: 'Method not allowed' } });
+    return res.status(405).json({ error: 'Method not allowed' });
   }
 
   try {
-    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-    const { apiKey, payload } = body;
+    const { apiKey, payload } = req.body || {};
+    const finalKey = (apiKey || process.env.AI_API_KEY || '').trim();
 
-    const response = await fetch('https://api.hemattoken.id/v1/chat/completions', {
+    if (!finalKey) {
+      return res.status(401).json({ error: 'API Key AI belum dikonfigurasi.' });
+    }
+
+    const upstream = await fetch('https://api.hitam.tech/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`
+        Authorization: `Bearer ${finalKey}`
       },
       body: JSON.stringify(payload)
     });
 
-    const text = await response.text();
-    res.status(response.status).setHeader('Content-Type', 'application/json').send(text);
+    const data = await upstream.json();
+    return res.status(upstream.status).json(data);
   } catch (err) {
-    res.status(500).json({ error: { message: err.message } });
+    return res.status(500).json({ error: err.message });
   }
-};
+}
