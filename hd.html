@@ -105,26 +105,24 @@
       color: var(--cyan);
     }
 
-    .status-pill {
+    .limit-pill {
       display: flex;
       align-items: center;
       gap: 6px;
-      background: rgba(0, 240, 255, 0.08);
+      background: rgba(0, 240, 255, 0.1);
       color: var(--cyan);
-      border: 1px solid rgba(0, 240, 255, 0.28);
-      padding: 5px 10px;
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
     }
 
-    .status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--cyan);
-      box-shadow: 0 0 8px var(--cyan);
+    .limit-pill.exhausted {
+      background: rgba(248, 113, 113, 0.14);
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.45);
     }
 
     .page-switcher {
@@ -175,6 +173,38 @@
       align-items: center;
     }
 
+    .device-limit-banner {
+      width: 100%;
+      margin-bottom: 12px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: rgba(0, 240, 255, 0.07);
+      border: 1px solid rgba(0, 240, 255, 0.26);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .device-limit-banner.exhausted {
+      background: rgba(248, 113, 113, 0.12);
+      border-color: rgba(248, 113, 113, 0.42);
+      color: #fecaca;
+    }
+
+    .device-id-tag {
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-family: monospace;
+    }
+
     .upload-btn {
       width: 100%;
       background: linear-gradient(135deg, rgba(0, 240, 255, 0.12), rgba(99, 102, 241, 0.15));
@@ -190,6 +220,12 @@
       justify-content: center;
       gap: 9px;
       margin-bottom: 14px;
+    }
+
+    .upload-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      border-color: rgba(248, 113, 113, 0.35);
     }
 
     .upload-btn.hidden {
@@ -212,7 +248,7 @@
     .empty-state p {
       font-size: 0.8rem;
       color: var(--muted);
-      max-width: 340px;
+      max-width: 350px;
       line-height: 1.45;
     }
 
@@ -299,8 +335,10 @@
     }
 
     .primary-action-btn:disabled {
-      opacity: 0.55;
+      opacity: 0.5;
       cursor: not-allowed;
+      background: rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
     }
 
     .secondary-row {
@@ -350,7 +388,7 @@
         <span class="brand-by">by kenzz</span>
       </div>
     </div>
-    <span class="status-pill"><span class="status-dot"></span><span>PHOTO AI</span></span>
+    <span class="limit-pill" id="headerLimitPill">LIMIT: 3/3</span>
   </header>
 
   <nav class="page-switcher" aria-label="Navigasi Halaman">
@@ -378,13 +416,18 @@
   </nav>
 
   <main class="hd-container">
+    <div class="device-limit-banner" id="deviceLimitBanner">
+      <span id="deviceLimitMsg">Sisa kuota HD Foto perangkat ini: 3 dari 3</span>
+      <span class="device-id-tag" id="deviceIdTag">DEV-...</span>
+    </div>
+
     <input type="file" id="photoFileInput" accept="image/*" style="display: none;" />
 
     <button class="upload-btn" id="uploadPhotoBtn" type="button">Pilih Foto dari Galeri HP</button>
 
     <div class="empty-state" id="emptyState">
-      <h3>Belum Ada Foto Dipilih</h3>
-      <p>Pilih foto dari galeri untuk meningkatkan resolusi hingga 2× lipat dan mempertajam detail wajah maupun tekstur.</p>
+      <h3 id="emptyTitle">Belum Ada Foto Dipilih</h3>
+      <p id="emptyDesc">Pilih foto dari galeri untuk meningkatkan resolusi hingga 2× lipat. Setiap foto HD yang dihasilkan mengurangi 1 kuota perangkat (maksimal 3× per perangkat).</p>
     </div>
 
     <div class="stage-card" id="stageCard">
@@ -409,6 +452,14 @@
   <script>
     const DEFAULT_API_KEY = 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno';
     const DEFAULT_MODEL = 'blenger/deepseek-v4.1-flash';
+    const MAX_PHOTO_LIMIT = 3;
+
+    const headerLimitPill = document.getElementById('headerLimitPill');
+    const deviceLimitBanner = document.getElementById('deviceLimitBanner');
+    const deviceLimitMsg = document.getElementById('deviceLimitMsg');
+    const deviceIdTag = document.getElementById('deviceIdTag');
+    const emptyTitle = document.getElementById('emptyTitle');
+    const emptyDesc = document.getElementById('emptyDesc');
 
     const photoFileInput = document.getElementById('photoFileInput');
     const uploadPhotoBtn = document.getElementById('uploadPhotoBtn');
@@ -424,6 +475,101 @@
     const ctx = hdCanvas.getContext('2d', { willReadFrequently: true });
 
     let sourceImage = null;
+
+    function getDeviceFingerprint() {
+      const existing = localStorage.getItem('uhd_device_fp');
+      if (existing) return existing;
+
+      let canvasSig = '';
+      try {
+        const c = document.createElement('canvas');
+        const g = c.getContext('2d');
+        g.textBaseline = 'top';
+        g.font = '14px Arial';
+        g.fillText('UltraHD-Device-ID', 2, 2);
+        canvasSig = c.toDataURL().slice(-32);
+      } catch (e) {}
+
+      const raw = [
+        navigator.userAgent,
+        navigator.language,
+        screen.width + 'x' + screen.height,
+        window.devicePixelRatio || 1,
+        navigator.hardwareConcurrency || 0,
+        navigator.deviceMemory || 0,
+        Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+        canvasSig
+      ].join('|');
+
+      let hash = 2166136261;
+      for (let i = 0; i < raw.length; i++) {
+        hash ^= raw.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      const fp = 'DEV-' + (hash >>> 0).toString(16).toUpperCase().padStart(8, '0');
+      localStorage.setItem('uhd_device_fp', fp);
+      return fp;
+    }
+
+    function readCookie(name) {
+      const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+      return match ? decodeURIComponent(match[1]) : null;
+    }
+
+    function writeCookie(name, val) {
+      document.cookie = `${name}=${encodeURIComponent(val)}; max-age=315360000; path=/; SameSite=Lax`;
+    }
+
+    function getPhotoUsageCount() {
+      const fp = getDeviceFingerprint();
+      const key = `uhd_used_photo_${fp}`;
+      const fromLS = parseInt(localStorage.getItem(key) || '0', 10) || 0;
+      const fromCK = parseInt(readCookie(key) || '0', 10) || 0;
+      const count = Math.max(fromLS, fromCK);
+      localStorage.setItem(key, String(count));
+      writeCookie(key, String(count));
+      return count;
+    }
+
+    function getRemainingPhotoLimit() {
+      return Math.max(0, MAX_PHOTO_LIMIT - getPhotoUsageCount());
+    }
+
+    function consumeOnePhotoLimit() {
+      const fp = getDeviceFingerprint();
+      const key = `uhd_used_photo_${fp}`;
+      const nextCount = Math.min(MAX_PHOTO_LIMIT, getPhotoUsageCount() + 1);
+      localStorage.setItem(key, String(nextCount));
+      writeCookie(key, String(nextCount));
+      syncPhotoLimitUI();
+    }
+
+    function syncPhotoLimitUI() {
+      const fp = getDeviceFingerprint();
+      const remaining = getRemainingPhotoLimit();
+      deviceIdTag.textContent = fp;
+      headerLimitPill.textContent = `LIMIT: ${remaining}/${MAX_PHOTO_LIMIT}`;
+
+      if (remaining <= 0) {
+        headerLimitPill.classList.add('exhausted');
+        deviceLimitBanner.classList.add('exhausted');
+        deviceLimitMsg.textContent = 'Perangkat ini sudah habis limit HD Foto (0/3) dan tidak dapat memakai fitur ini lagi.';
+        uploadPhotoBtn.disabled = true;
+        uploadPhotoBtn.textContent = 'Limit Perangkat Habis (0/3)';
+        enhancePhotoBtn.disabled = true;
+        enhancePhotoBtn.textContent = 'Limit Perangkat Sudah Habis (0/3)';
+        emptyTitle.textContent = 'Limit Perangkat Sudah Habis';
+        emptyDesc.textContent = `Perangkat (${fp}) telah memakai seluruh jatah 3× HD Foto sehingga tidak bisa menggunakan HD Foto lagi.`;
+      } else {
+        headerLimitPill.classList.remove('exhausted');
+        deviceLimitBanner.classList.remove('exhausted');
+        deviceLimitMsg.textContent = `Sisa limit HD Foto perangkat ini: ${remaining} dari ${MAX_PHOTO_LIMIT}`;
+        uploadPhotoBtn.disabled = false;
+        uploadPhotoBtn.textContent = 'Pilih Foto dari Galeri HP';
+        enhancePhotoBtn.disabled = false;
+        enhancePhotoBtn.textContent = `Tingkatkan ke Ultra-HD 4K (Sisa ${remaining}×)`;
+      }
+    }
 
     function getOwnerApiConfig() {
       let apiKey = (localStorage.getItem('ht_vercel_key') || DEFAULT_API_KEY).trim();
@@ -465,9 +611,19 @@
       ctx.putImageData(imgData, 0, 0);
     }
 
-    uploadPhotoBtn.addEventListener('click', () => photoFileInput.click());
+    uploadPhotoBtn.addEventListener('click', () => {
+      if (getRemainingPhotoLimit() <= 0) {
+        syncPhotoLimitUI();
+        return;
+      }
+      photoFileInput.click();
+    });
 
     photoFileInput.addEventListener('change', (e) => {
+      if (getRemainingPhotoLimit() <= 0) {
+        syncPhotoLimitUI();
+        return;
+      }
       const file = e.target.files?.[0];
       if (!file) return;
 
@@ -486,6 +642,7 @@
           uploadPhotoBtn.classList.add('hidden');
           emptyState.style.display = 'none';
           stageCard.classList.add('show');
+          syncPhotoLimitUI();
         };
         img.src = ev.target.result;
       };
@@ -495,6 +652,12 @@
 
     enhancePhotoBtn.addEventListener('click', async () => {
       if (!sourceImage) return;
+      if (getRemainingPhotoLimit() <= 0) {
+        photoStatusText.textContent = 'Perangkat ini sudah habis limit HD Foto (0/3).';
+        syncPhotoLimitUI();
+        return;
+      }
+
       enhancePhotoBtn.disabled = true;
       enhancePhotoBtn.textContent = 'Mempertajam Foto ke Ultra-HD...';
       photoStatusText.textContent = 'Menganalisis tekstur & melakukan upscaling 2×...';
@@ -540,14 +703,17 @@
       stagePhotoImg.src = hdDataUrl;
       photoMetaBadge.textContent = `ULTRA-HD • ${outW}×${outH}`;
       photoMetaBadge.classList.add('hd');
-      photoStatusText.textContent = `Berhasil dipertajam: ${sourceImage.naturalWidth}×${sourceImage.naturalHeight} → ${outW}×${outH}!`;
+
+      consumeOnePhotoLimit();
+      const remAfter = getRemainingPhotoLimit();
+
+      photoStatusText.textContent = remAfter > 0
+        ? `Berhasil dipertajam (${outW}×${outH})! Sisa limit perangkat: ${remAfter}× lagi.`
+        : `Berhasil dipertajam (${outW}×${outH})! Limit perangkat ini sekarang sudah habis (0/3).`;
 
       const stamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
       downloadPhotoBtn.href = hdDataUrl;
       downloadPhotoBtn.download = `UltraHD-Foto-${stamp}.jpg`;
-
-      enhancePhotoBtn.disabled = false;
-      enhancePhotoBtn.textContent = 'Tingkatkan ke Ultra-HD 4K';
     });
 
     deletePhotoBtn.addEventListener('click', () => {
@@ -556,7 +722,10 @@
       stageCard.classList.remove('show');
       emptyState.style.display = 'flex';
       uploadPhotoBtn.classList.remove('hidden');
+      syncPhotoLimitUI();
     });
+
+    window.addEventListener('DOMContentLoaded', syncPhotoLimitUI);
   </script>
 </body>
 </html>
