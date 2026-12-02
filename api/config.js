@@ -6,6 +6,8 @@ export default async function handler(req, res) {
     apiKey: process.env.AI_API_KEY || 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno',
     model: 'blenger/deepseek-v4.1-flash',
     mainPin: process.env.OWNER_PIN || 'kenzz2026',
+    ownerWhatsappUrl: process.env.OWNER_WHATSAPP_URL || 'https://wa.me/kenzzstore57',
+    waMessageTemplate: 'Halo Owner kenzz, saya butuh bantuan / akses PIN / voucher kuota Ultra-HD Studio.',
     requirePin: true,
     allowRegister: true,
     dailyLimit: 5,
@@ -18,7 +20,6 @@ export default async function handler(req, res) {
     defaultWatermark: 'Ultra-HD by kenzz'
   };
 
-  // Cek apakah Environment Variable Database sudah terpasang
   if (!REDIS_URL || !REDIS_TOKEN) {
     if (req.method === 'GET') {
       return res.status(200).json({
@@ -44,6 +45,18 @@ export default async function handler(req, res) {
     return r.json();
   };
 
+  const normalizeWaUrl = (raw) => {
+    const val = String(raw || '').trim();
+    if (!val) return 'https://wa.me/kenzzstore57';
+    if (val.startsWith('http://') || val.startsWith('https://')) return val;
+    if (/^[0-9+]+$/.test(val)) {
+      let num = val.replace(/[^0-9]/g, '');
+      if (num.startsWith('0')) num = '62' + num.slice(1);
+      return `https://wa.me/${num}`;
+    }
+    return `https://wa.me/${val.replace(/^@/, '')}`;
+  };
+
   try {
     if (req.method === 'GET') {
       const data = await redisCmd(['GET', 'uhd:global_config']);
@@ -60,7 +73,6 @@ export default async function handler(req, res) {
       const current = currentRaw.result ? JSON.parse(currentRaw.result) : defaultConfig;
       const body = req.body || {};
 
-      // Fitur cek koneksi database & API Key dari panel Owner
       if (body.action === 'test_connection') {
         const ping = await redisCmd(['PING']);
         return res.status(200).json({
@@ -76,6 +88,12 @@ export default async function handler(req, res) {
         apiKey: typeof body.apiKey === 'string' && body.apiKey.trim() ? body.apiKey.trim() : current.apiKey,
         model: typeof body.model === 'string' && body.model.trim() ? body.model.trim() : current.model,
         mainPin: typeof body.mainPin === 'string' && body.mainPin.trim() ? body.mainPin.trim() : current.mainPin,
+        ownerWhatsappUrl: typeof body.ownerWhatsappUrl === 'string' && body.ownerWhatsappUrl.trim()
+          ? normalizeWaUrl(body.ownerWhatsappUrl)
+          : current.ownerWhatsappUrl,
+        waMessageTemplate: typeof body.waMessageTemplate === 'string'
+          ? body.waMessageTemplate.trim()
+          : current.waMessageTemplate,
         requirePin: typeof body.requirePin === 'boolean' ? body.requirePin : current.requirePin,
         allowRegister: typeof body.allowRegister === 'boolean' ? body.allowRegister : current.allowRegister,
         dailyLimit: body.dailyLimit !== undefined ? Math.max(1, Math.min(50, Number(body.dailyLimit) || 5)) : current.dailyLimit,
