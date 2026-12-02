@@ -71,16 +71,16 @@
     }
 
     .hd-container { width: 100%; max-width: 820px; display: flex; flex-direction: column; align-items: center; }
-    .device-limit-banner {
+    .account-limit-banner {
       width: 100%; margin-bottom: 12px; padding: 11px 14px; border-radius: 14px;
       background: rgba(0, 240, 255, 0.07); border: 1px solid rgba(0, 240, 255, 0.26);
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       font-size: 0.76rem; font-weight: 700; color: #e2e8f0;
     }
-    .device-limit-banner.exhausted { background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.42); color: #fecaca; }
-    .device-id-tag {
-      font-size: 0.66rem; font-weight: 800; color: var(--muted);
-      background: rgba(255, 255, 255, 0.06); padding: 3px 8px; border-radius: 6px; font-family: monospace;
+    .account-limit-banner.exhausted { background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.42); color: #fecaca; }
+    .account-tag {
+      font-size: 0.68rem; font-weight: 800; color: var(--cyan);
+      background: rgba(0, 240, 255, 0.1); padding: 3px 8px; border-radius: 6px;
     }
 
     .upload-btn {
@@ -161,17 +161,17 @@
   </nav>
 
   <main class="hd-container">
-    <div class="device-limit-banner" id="deviceLimitBanner">
-      <span id="deviceLimitMsg">Memeriksa kuota server perangkat ini...</span>
-      <span class="device-id-tag" id="deviceIdTag">DEV-...</span>
+    <div class="account-limit-banner" id="accountLimitBanner">
+      <span id="accountLimitMsg">Memeriksa kuota akun...</span>
+      <span class="account-tag" id="accountUserTag">@tamu</span>
     </div>
 
     <input type="file" id="photoFileInput" accept="image/*" style="display: none;" />
-    <button class="upload-btn" id="uploadPhotoBtn" type="button" disabled>Memuat Status Limit...</button>
+    <button class="upload-btn" id="uploadPhotoBtn" type="button" disabled>Memuat Akun...</button>
 
     <div class="empty-state" id="emptyState">
       <h3 id="emptyTitle">Belum Ada Foto Dipilih</h3>
-      <p id="emptyDesc">Pilih foto dari galeri untuk meningkatkan resolusi hingga 2× lipat. Kuota perangkat dicatat di server (maksimal 3× per perangkat).</p>
+      <p id="emptyDesc">Pilih foto dari galeri untuk meningkatkan resolusi hingga 2× lipat. Kuota terikat pada akun Anda (maksimal 3× per akun).</p>
     </div>
 
     <div class="stage-card" id="stageCard">
@@ -194,16 +194,17 @@
 
   <script>
     const MAX_PHOTO_LIMIT = 3;
-    let remainingPhotoLimit = 3;
+    let activeUsername = localStorage.getItem('uhd_account_user') || '';
+    let remainingPhotoLimit = 0;
     let globalConfig = {
       apiKey: 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno',
       model: 'blenger/deepseek-v4.1-flash'
     };
 
     const headerLimitPill = document.getElementById('headerLimitPill');
-    const deviceLimitBanner = document.getElementById('deviceLimitBanner');
-    const deviceLimitMsg = document.getElementById('deviceLimitMsg');
-    const deviceIdTag = document.getElementById('deviceIdTag');
+    const accountLimitBanner = document.getElementById('accountLimitBanner');
+    const accountLimitMsg = document.getElementById('accountLimitMsg');
+    const accountUserTag = document.getElementById('accountUserTag');
     const emptyTitle = document.getElementById('emptyTitle');
     const emptyDesc = document.getElementById('emptyDesc');
 
@@ -222,71 +223,47 @@
 
     let sourceImage = null;
 
-    function getDeviceFingerprint() {
-      let canvasSig = '';
-      try {
-        const c = document.createElement('canvas');
-        const g = c.getContext('2d');
-        g.textBaseline = 'top';
-        g.font = '14px Arial';
-        g.fillText('UltraHD-Device-ID', 2, 2);
-        canvasSig = c.toDataURL().slice(-32);
-      } catch (e) {}
-
-      const raw = [
-        navigator.userAgent,
-        navigator.language,
-        screen.width + 'x' + screen.height,
-        window.devicePixelRatio || 1,
-        navigator.hardwareConcurrency || 0,
-        navigator.deviceMemory || 0,
-        Intl.DateTimeFormat().resolvedOptions().timeZone || '',
-        canvasSig
-      ].join('|');
-
-      let hash = 2166136261;
-      for (let i = 0; i < raw.length; i++) {
-        hash ^= raw.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
+    async function fetchAccountState() {
+      if (!activeUsername) {
+        window.location.href = 'index.html';
+        return;
       }
-      return 'DEV-' + (hash >>> 0).toString(16).toUpperCase().padStart(8, '0');
-    }
-
-    async function fetchServerState() {
-      const fp = getDeviceFingerprint();
-      deviceIdTag.textContent = fp;
+      accountUserTag.textContent = `@${activeUsername}`;
       try {
         const [cfgRes, limRes] = await Promise.all([
           fetch('/api/config'),
-          fetch(`/api/limit?deviceId=${encodeURIComponent(fp)}`)
+          fetch(`/api/limit?username=${encodeURIComponent(activeUsername)}`)
         ]);
         if (cfgRes.ok) globalConfig = await cfgRes.json();
         if (limRes.ok) {
           const limData = await limRes.json();
-          remainingPhotoLimit = typeof limData.remPhoto === 'number' ? limData.remPhoto : 3;
+          remainingPhotoLimit = typeof limData.remPhoto === 'number' ? limData.remPhoto : 0;
+        } else {
+          localStorage.removeItem('uhd_account_user');
+          window.location.href = 'index.html';
+          return;
         }
       } catch (e) {}
       renderLimitUI();
     }
 
     function renderLimitUI() {
-      const fp = getDeviceFingerprint();
       headerLimitPill.textContent = `LIMIT: ${remainingPhotoLimit}/${MAX_PHOTO_LIMIT}`;
 
       if (remainingPhotoLimit <= 0) {
         headerLimitPill.classList.add('exhausted');
-        deviceLimitBanner.classList.add('exhausted');
-        deviceLimitMsg.textContent = 'Perangkat ini sudah habis limit HD Foto (0/3) dan tidak dapat memakai fitur ini lagi.';
+        accountLimitBanner.classList.add('exhausted');
+        accountLimitMsg.textContent = `Akun @${activeUsername} sudah habis limit HD Foto (0/3) dan tidak dapat memakai fitur ini lagi.`;
         uploadPhotoBtn.disabled = true;
-        uploadPhotoBtn.textContent = 'Limit Perangkat Habis (0/3)';
+        uploadPhotoBtn.textContent = 'Limit Akun Habis (0/3)';
         enhancePhotoBtn.disabled = true;
-        enhancePhotoBtn.textContent = 'Limit Perangkat Sudah Habis (0/3)';
-        emptyTitle.textContent = 'Limit Perangkat Sudah Habis';
-        emptyDesc.textContent = `Perangkat (${fp}) telah memakai seluruh jatah 3× HD Foto pada server sehingga tidak bisa menggunakan HD Foto lagi.`;
+        enhancePhotoBtn.textContent = 'Limit Akun Sudah Habis (0/3)';
+        emptyTitle.textContent = 'Limit Akun Sudah Habis';
+        emptyDesc.textContent = `Akun @${activeUsername} telah memakai seluruh jatah 3× HD Foto sehingga tidak bisa menggunakan HD Foto lagi.`;
       } else {
         headerLimitPill.classList.remove('exhausted');
-        deviceLimitBanner.classList.remove('exhausted');
-        deviceLimitMsg.textContent = `Sisa limit HD Foto perangkat ini: ${remainingPhotoLimit} dari ${MAX_PHOTO_LIMIT}`;
+        accountLimitBanner.classList.remove('exhausted');
+        accountLimitMsg.textContent = `Sisa limit HD Foto akun @${activeUsername}: ${remainingPhotoLimit} dari ${MAX_PHOTO_LIMIT}`;
         uploadPhotoBtn.disabled = false;
         uploadPhotoBtn.textContent = 'Pilih Foto dari Galeri HP';
         enhancePhotoBtn.disabled = false;
@@ -294,12 +271,11 @@
       }
     }
 
-    async function consumeServerPhotoLimit() {
-      const fp = getDeviceFingerprint();
+    async function consumeAccountPhotoLimit() {
       const res = await fetch('/api/limit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'consume', deviceId: fp, type: 'photo' })
+        body: JSON.stringify({ action: 'consume', username: activeUsername, type: 'photo' })
       });
       const data = await res.json();
       if (!res.ok) {
@@ -381,7 +357,7 @@
     enhancePhotoBtn.addEventListener('click', async () => {
       if (!sourceImage) return;
       if (remainingPhotoLimit <= 0) {
-        photoStatusText.textContent = 'Perangkat ini sudah habis limit HD Foto (0/3).';
+        photoStatusText.textContent = `Akun @${activeUsername} sudah habis limit HD Foto (0/3).`;
         renderLimitUI();
         return;
       }
@@ -427,9 +403,9 @@
       sharpenImage(ctx, outW, outH, 0.55);
 
       try {
-        await consumeServerPhotoLimit();
+        await consumeAccountPhotoLimit();
       } catch (err) {
-        photoStatusText.textContent = 'Perangkat ini sudah habis limit HD Foto (0/3).';
+        photoStatusText.textContent = `Akun @${activeUsername} sudah habis limit HD Foto (0/3).`;
         return;
       }
 
@@ -439,8 +415,8 @@
       photoMetaBadge.classList.add('hd');
 
       photoStatusText.textContent = remainingPhotoLimit > 0
-        ? `Berhasil dipertajam (${outW}×${outH})! Sisa limit perangkat: ${remainingPhotoLimit}× lagi.`
-        : `Berhasil dipertajam (${outW}×${outH})! Limit perangkat ini sekarang sudah habis (0/3).`;
+        ? `Berhasil dipertajam (${outW}×${outH})! Sisa limit akun: ${remainingPhotoLimit}× lagi.`
+        : `Berhasil dipertajam (${outW}×${outH})! Limit akun @${activeUsername} sekarang sudah habis (0/3).`;
 
       const stamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
       downloadPhotoBtn.href = hdDataUrl;
@@ -456,7 +432,7 @@
       renderLimitUI();
     });
 
-    window.addEventListener('DOMContentLoaded', fetchServerState);
+    window.addEventListener('DOMContentLoaded', fetchAccountState);
   </script>
 </body>
 </html>
