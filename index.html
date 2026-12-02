@@ -136,7 +136,6 @@
       color: #fca5a5; padding: 5px 10px; border-radius: 8px; font-size: 0.7rem; font-weight: 800; cursor: pointer;
     }
 
-    /* Drawer Akun (Voucher & Ganti Password) */
     .account-drawer {
       width: 100%; background: var(--glass-panel); border: 1.5px solid var(--border-glow);
       border-radius: 16px; padding: 15px; display: flex; flex-direction: column; gap: 12px;
@@ -183,10 +182,7 @@
 
     .cam-controls { padding: 15px; display: flex; flex-direction: column; gap: 11px; }
 
-    /* Preset Filter & Watermark Bar */
-    .preset-strip {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-    }
+    .preset-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .preset-chip {
       background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-subtle);
       color: var(--muted); padding: 8px 4px; border-radius: 10px;
@@ -196,9 +192,7 @@
       border-color: var(--cyan); color: #ffffff; background: rgba(0, 240, 255, 0.14);
     }
 
-    .options-row {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-    }
+    .options-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .wm-toggle-label {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
       background: rgba(6, 9, 15, 0.85); border: 1px solid var(--border-subtle);
@@ -224,7 +218,6 @@
     }
     .shutter-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    /* Auto-Caption AI Box */
     .caption-card {
       background: rgba(6, 9, 15, 0.9); border: 1px solid rgba(0, 240, 255, 0.25);
       border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
@@ -245,15 +238,12 @@
       cursor: pointer; flex-shrink: 0;
     }
 
-    /* Galeri Riwayat Sesi */
     .history-card {
       width: 100%; background: var(--glass-panel); border: 1.5px solid var(--border-subtle);
       border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
     }
     .history-card h3 { font-size: 0.82rem; font-weight: 800; color: #ffffff; }
-    .history-strip {
-      display: flex; gap: 9px; overflow-x: auto; padding-bottom: 4px;
-    }
+    .history-strip { display: flex; gap: 9px; overflow-x: auto; padding-bottom: 4px; }
     .history-thumb {
       width: 68px; height: 68px; border-radius: 10px; object-fit: cover; flex-shrink: 0;
       border: 1.5px solid var(--border-subtle); cursor: pointer;
@@ -312,11 +302,6 @@
       <input type="password" class="field-input" id="passwordInput" placeholder="Minimal 4 karakter" autocomplete="current-password" />
     </div>
 
-    <div class="field-group" id="pinFieldGroup">
-      <label>PIN Akses Studio</label>
-      <input type="password" class="field-input" id="mainPinInput" placeholder="Masukkan PIN akses..." />
-    </div>
-
     <button class="shutter-btn" id="submitAuthBtn" type="button" style="width: 100%;">Masuk Studio</button>
     <div class="auth-msg" id="authErrorMsg"></div>
   </section>
@@ -330,7 +315,6 @@
       </div>
     </div>
 
-    <!-- Drawer Redeem Voucher & Ganti Password -->
     <div class="account-drawer hidden" id="accountDrawer">
       <div class="drawer-grid">
         <div class="drawer-box">
@@ -364,7 +348,6 @@
       </div>
 
       <div class="cam-controls">
-        <!-- Preset Warna Instan -->
         <div class="preset-strip" id="presetStrip">
           <button class="preset-chip active" data-preset="crisp" type="button">Natural Crisp</button>
           <button class="preset-chip" data-preset="warm" type="button">Warm Film</button>
@@ -372,7 +355,6 @@
           <button class="preset-chip" data-preset="bw" type="button">B&W Studio</button>
         </div>
 
-        <!-- Opsi Watermark & Format File -->
         <div class="options-row">
           <label class="wm-toggle-label">
             <span>Watermark Studio</span>
@@ -399,7 +381,6 @@
           <a class="shutter-btn" id="downloadPhotoBtn" href="#" download="UltraHD-Potret.jpg">Unduh Foto</a>
         </div>
 
-        <!-- Kotak Auto-Caption & Hashtag AI -->
         <div class="caption-card hidden" id="captionCard">
           <div class="caption-header">
             <span>Rekomendasi Caption & Hashtag AI</span>
@@ -410,7 +391,6 @@
       </div>
     </main>
 
-    <!-- Galeri Riwayat Sementara (5 Foto Terakhir Sesi Ini) -->
     <section class="history-card hidden" id="sessionHistoryCard">
       <h3>Riwayat Hasil Sesi Ini (Ketuk untuk Muat Ulang)</h3>
       <div class="history-strip" id="sessionHistoryStrip"></div>
@@ -446,7 +426,6 @@
     let globalConfig = {
       apiKey: 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno',
       model: 'blenger/deepseek-v4.1-flash',
-      mainPin: 'kenzz2026',
       dailyLimit: 5,
       siteOpen: true,
       maintenanceMsg: 'Website sedang dalam pemeliharaan oleh Owner.',
@@ -487,7 +466,6 @@
     const authSubtitle = document.getElementById('authSubtitle');
     const usernameInput = document.getElementById('usernameInput');
     const passwordInput = document.getElementById('passwordInput');
-    const mainPinInput = document.getElementById('mainPinInput');
     const submitAuthBtn = document.getElementById('submitAuthBtn');
     const authErrorMsg = document.getElementById('authErrorMsg');
     const loggedInInfo = document.getElementById('loggedInInfo');
@@ -609,16 +587,6 @@
       submitAuthBtn.disabled = true;
       submitAuthBtn.textContent = 'Memproses...';
 
-      await fetchServerConfig();
-
-      const enteredPin = mainPinInput.value.trim();
-      if (enteredPin !== globalConfig.mainPin) {
-        authErrorMsg.textContent = 'PIN akses salah.';
-        submitAuthBtn.disabled = false;
-        setAuthMode(authMode);
-        return;
-      }
-
       const username = usernameInput.value.trim();
       const password = passwordInput.value.trim();
 
@@ -642,6 +610,9 @@
     }
 
     submitAuthBtn.addEventListener('click', handleAuthSubmit);
+    passwordInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleAuthSubmit();
+    });
 
     function enterStudio(username, remPhoto, remVideo, dailyLimit) {
       currentUsername = username;
@@ -663,7 +634,6 @@
       authGateCard.classList.remove('hidden');
     });
 
-    // Redeem Voucher
     redeemVoucherBtn.addEventListener('click', async () => {
       const code = voucherCodeInput.value.trim();
       if (!code) return;
@@ -690,7 +660,6 @@
       }
     });
 
-    // Ganti Password
     changePassBtn.addEventListener('click', async () => {
       const password = oldPassInput.value.trim();
       const newPassword = newPassInput.value.trim();
@@ -844,7 +813,6 @@
       camStatusText.textContent = `Potret selesai (${vw}×${vh} • ${PRESET_FILTERS[selectedPreset].label}).`;
     });
 
-    // Auto-Caption & Hashtag AI
     genCaptionBtn.addEventListener('click', async () => {
       genCaptionBtn.disabled = true;
       captionCard.classList.remove('hidden');
@@ -856,7 +824,7 @@
           model: globalConfig.model,
           messages: [{
             role: 'user',
-            content: `Buatkan 3 caption foto estetik singkat beserta hashtag untuk gaya foto "${PRESET_FILTERS[selectedPreset].label}". Balas JSON array string saja, contoh: ["Caption 1 #tag", "Caption 2 #tag", "Caption 3 #tag"]`
+            content: `Buatkan 3 caption foto estetik singkat beserta hashtag untuk gaya foto "${PRESET_FILTERS[selectedPreset].label}". Balas JSON array string saja.`
           }],
           max_tokens: 180
         });
