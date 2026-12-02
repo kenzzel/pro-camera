@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#040609" />
+  <link rel="manifest" href="manifest.json" />
   <title>Potret — Ultra-HD Studio by kenzz</title>
   <style>
     :root {
       --bg-obsidian: #040609;
-      --glass-panel: rgba(14, 18, 27, 0.86);
+      --glass-panel: rgba(14, 18, 27, 0.88);
       --cyan: #00f0ff;
       --indigo: #6366f1;
       --platinum: #f8fafc;
@@ -28,7 +30,7 @@
         radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.08), transparent 38%),
         radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.09), transparent 42%);
       color: var(--platinum); min-height: 100vh;
-      display: flex; flex-direction: column; align-items: center; padding: 14px 14px 32px;
+      display: flex; flex-direction: column; align-items: center; padding: 14px 14px 36px;
     }
 
     .announcement-bar {
@@ -70,11 +72,16 @@
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .brand-by { font-size: 0.72rem; font-weight: 700; color: var(--cyan); }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .install-pwa-btn {
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7; padding: 5px 9px; border-radius: 999px; font-size: 0.66rem; font-weight: 800; cursor: pointer;
+    }
     .account-pill {
       display: flex; align-items: center; gap: 6px;
       background: rgba(0, 240, 255, 0.08); color: var(--cyan);
       border: 1px solid rgba(0, 240, 255, 0.28); padding: 5px 10px;
-      border-radius: 999px; font-size: 0.68rem; font-weight: 800;
+      border-radius: 999px; font-size: 0.68rem; font-weight: 800; cursor: pointer;
     }
 
     .auth-card {
@@ -104,29 +111,47 @@
 
     .field-group { display: flex; flex-direction: column; gap: 5px; }
     .field-group label { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
-    .field-input {
+    .field-input, .field-select {
       width: 100%; background: rgba(6, 9, 15, 0.92);
       border: 1.5px solid var(--border-subtle); color: #ffffff;
-      padding: 12px 13px; border-radius: 12px; font-size: 0.88rem; outline: none;
+      padding: 11px 12px; border-radius: 12px; font-size: 0.84rem; outline: none;
     }
-    .field-input:focus { border-color: var(--cyan); }
+    .field-input:focus, .field-select:focus { border-color: var(--cyan); }
     .auth-msg { font-size: 0.75rem; font-weight: 700; color: #f87171; text-align: center; min-height: 18px; }
 
-    .app-shell { width: 100%; max-width: 820px; display: flex; flex-direction: column; align-items: center; }
+    .app-shell { width: 100%; max-width: 820px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
     .account-bar {
-      width: 100%; margin-bottom: 12px; padding: 10px 14px; border-radius: 14px;
+      width: 100%; padding: 10px 14px; border-radius: 14px;
       background: rgba(0, 240, 255, 0.06); border: 1px solid rgba(0, 240, 255, 0.25);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      font-size: 0.76rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      font-size: 0.74rem; font-weight: 700;
+    }
+    .account-bar-btns { display: flex; gap: 6px; }
+    .mini-pill-btn {
+      background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff; padding: 5px 10px; border-radius: 8px; font-size: 0.7rem; font-weight: 800; cursor: pointer;
     }
     .logout-btn {
       background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.35);
-      color: #fca5a5; padding: 5px 10px; border-radius: 8px; font-size: 0.72rem; font-weight: 800; cursor: pointer;
+      color: #fca5a5; padding: 5px 10px; border-radius: 8px; font-size: 0.7rem; font-weight: 800; cursor: pointer;
     }
+
+    /* Drawer Akun (Voucher & Ganti Password) */
+    .account-drawer {
+      width: 100%; background: var(--glass-panel); border: 1.5px solid var(--border-glow);
+      border-radius: 16px; padding: 15px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .drawer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 640px) { .drawer-grid { grid-template-columns: 1fr; } }
+    .drawer-box {
+      background: rgba(6, 9, 15, 0.85); border: 1px solid var(--border-subtle);
+      border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .drawer-box h4 { font-size: 0.8rem; font-weight: 800; color: var(--cyan); }
 
     .page-switcher {
       width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      padding: 6px; margin-bottom: 14px; background: var(--glass-panel);
+      padding: 6px; background: var(--glass-panel);
       border: 1.5px solid var(--border-subtle); border-radius: 16px;
     }
     .page-tab-link {
@@ -138,16 +163,14 @@
       background: linear-gradient(135deg, rgba(0, 240, 255, 0.16), rgba(99, 102, 241, 0.2));
       border-color: var(--border-glow); color: #ffffff;
     }
-    .page-tab-link.disabled-tab {
-      opacity: 0.35; pointer-events: none; text-decoration: line-through;
-    }
+    .page-tab-link.disabled-tab { opacity: 0.35; pointer-events: none; text-decoration: line-through; }
 
     .camera-shell {
       width: 100%; background: var(--glass-panel);
       border: 1.5px solid var(--border-subtle); border-radius: 22px; overflow: hidden;
     }
     .viewfinder-box {
-      position: relative; width: 100%; aspect-ratio: 3 / 4; max-height: 64vh;
+      position: relative; width: 100%; aspect-ratio: 3 / 4; max-height: 60vh;
       background: #020305; overflow: hidden; display: flex; align-items: center; justify-content: center;
     }
     .viewfinder-box video, .viewfinder-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -157,7 +180,32 @@
       background: rgba(9, 13, 22, 0.86); border: 1px solid rgba(255, 255, 255, 0.22);
       padding: 5px 10px; border-radius: 8px; font-size: 0.68rem; font-weight: 800; color: var(--cyan);
     }
-    .cam-controls { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+
+    .cam-controls { padding: 15px; display: flex; flex-direction: column; gap: 11px; }
+
+    /* Preset Filter & Watermark Bar */
+    .preset-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    }
+    .preset-chip {
+      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-subtle);
+      color: var(--muted); padding: 8px 4px; border-radius: 10px;
+      font-size: 0.7rem; font-weight: 800; cursor: pointer; text-align: center;
+    }
+    .preset-chip.active {
+      border-color: var(--cyan); color: #ffffff; background: rgba(0, 240, 255, 0.14);
+    }
+
+    .options-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .wm-toggle-label {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: rgba(6, 9, 15, 0.85); border: 1px solid var(--border-subtle);
+      padding: 9px 11px; border-radius: 11px; font-size: 0.73rem; font-weight: 700;
+    }
+    .wm-toggle-label input { accent-color: #00f0ff; width: 16px; height: 16px; }
+
     .status-line {
       text-align: center; font-size: 0.78rem; font-weight: 700; color: #e2e8f0;
       padding: 9px 12px; border-radius: 11px; background: rgba(255, 255, 255, 0.04);
@@ -171,10 +219,47 @@
     }
     .shutter-btn {
       flex: 1.4; background: linear-gradient(135deg, #00f0ff 0%, #3b82f6 55%, #6366f1 100%);
-      border: none; color: #020617; padding: 14px 16px; border-radius: 14px;
-      font-size: 0.92rem; font-weight: 900; cursor: pointer; text-align: center; text-decoration: none;
+      border: none; color: #020617; padding: 13px 16px; border-radius: 13px;
+      font-size: 0.88rem; font-weight: 900; cursor: pointer; text-align: center; text-decoration: none;
     }
     .shutter-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Auto-Caption AI Box */
+    .caption-card {
+      background: rgba(6, 9, 15, 0.9); border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .caption-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.75rem; font-weight: 800; color: var(--cyan);
+    }
+    .caption-list { display: flex; flex-direction: column; gap: 6px; }
+    .caption-item {
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-subtle);
+      padding: 8px 10px; border-radius: 9px; font-size: 0.74rem; color: #e2e8f0;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .copy-cap-btn {
+      background: rgba(0, 240, 255, 0.14); border: 1px solid rgba(0, 240, 255, 0.35);
+      color: var(--cyan); padding: 4px 8px; border-radius: 6px; font-size: 0.66rem; font-weight: 800;
+      cursor: pointer; flex-shrink: 0;
+    }
+
+    /* Galeri Riwayat Sesi */
+    .history-card {
+      width: 100%; background: var(--glass-panel); border: 1.5px solid var(--border-subtle);
+      border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .history-card h3 { font-size: 0.82rem; font-weight: 800; color: #ffffff; }
+    .history-strip {
+      display: flex; gap: 9px; overflow-x: auto; padding-bottom: 4px;
+    }
+    .history-thumb {
+      width: 68px; height: 68px; border-radius: 10px; object-fit: cover; flex-shrink: 0;
+      border: 1.5px solid var(--border-subtle); cursor: pointer;
+    }
+    .history-thumb:hover { border-color: var(--cyan); }
+
     .hidden { display: none !important; }
     canvas { display: none; }
   </style>
@@ -202,7 +287,10 @@
         <span class="brand-by">by kenzz</span>
       </div>
     </div>
-    <span class="account-pill" id="headerAccountPill">TAMU</span>
+    <div class="header-actions">
+      <button class="install-pwa-btn hidden" id="installPwaBtn" type="button">Install App</button>
+      <span class="account-pill" id="headerAccountPill">TAMU</span>
+    </div>
   </header>
 
   <section class="auth-card" id="authGateCard">
@@ -236,7 +324,30 @@
   <div class="app-shell hidden" id="mainAppShell">
     <div class="account-bar">
       <span id="loggedInInfo">Akun: -</span>
-      <button class="logout-btn" id="logoutBtn" type="button">Keluar Akun</button>
+      <div class="account-bar-btns">
+        <button class="mini-pill-btn" id="toggleAccountDrawerBtn" type="button">Voucher & Akun</button>
+        <button class="logout-btn" id="logoutBtn" type="button">Keluar</button>
+      </div>
+    </div>
+
+    <!-- Drawer Redeem Voucher & Ganti Password -->
+    <div class="account-drawer hidden" id="accountDrawer">
+      <div class="drawer-grid">
+        <div class="drawer-box">
+          <h4>Tukar Kode Voucher Kuota</h4>
+          <input type="text" class="field-input" id="voucherCodeInput" placeholder="Contoh: KENZZVIP" />
+          <button class="shutter-btn" id="redeemVoucherBtn" type="button" style="padding: 9px;">Tukar Voucher</button>
+          <span id="voucherStatusMsg" style="font-size: 0.72rem; color: var(--muted);"></span>
+        </div>
+
+        <div class="drawer-box">
+          <h4>Ganti Password Akun</h4>
+          <input type="password" class="field-input" id="oldPassInput" placeholder="Password lama" />
+          <input type="password" class="field-input" id="newPassInput" placeholder="Password baru (min. 4 karakter)" />
+          <button class="ctrl-btn" id="changePassBtn" type="button" style="padding: 9px;">Simpan Password Baru</button>
+          <span id="changePassMsg" style="font-size: 0.72rem; color: var(--muted);"></span>
+        </div>
+      </div>
     </div>
 
     <nav class="page-switcher">
@@ -253,17 +364,57 @@
       </div>
 
       <div class="cam-controls">
+        <!-- Preset Warna Instan -->
+        <div class="preset-strip" id="presetStrip">
+          <button class="preset-chip active" data-preset="crisp" type="button">Natural Crisp</button>
+          <button class="preset-chip" data-preset="warm" type="button">Warm Film</button>
+          <button class="preset-chip" data-preset="night" type="button">Night Clear</button>
+          <button class="preset-chip" data-preset="bw" type="button">B&W Studio</button>
+        </div>
+
+        <!-- Opsi Watermark & Format File -->
+        <div class="options-row">
+          <label class="wm-toggle-label">
+            <span>Watermark Studio</span>
+            <input type="checkbox" id="watermarkToggle" />
+          </label>
+          <select class="field-select" id="exportFormatSelect" style="padding: 8px 10px; font-size: 0.74rem;">
+            <option value="image/jpeg|1.0|jpg">JPG Kualitas 100%</option>
+            <option value="image/jpeg|0.88|jpg">JPG Ringan (88%)</option>
+            <option value="image/png|1.0|png">PNG Tanpa Kompresi</option>
+            <option value="image/webp|0.92|webp">WebP Hemat Kuota</option>
+          </select>
+        </div>
+
         <div class="status-line" id="camStatusText">Menyiapkan lensa kamera Ultra-HD...</div>
+
         <div class="shutter-row" id="liveControls">
           <button class="ctrl-btn" id="switchCamBtn" type="button">Balik Kamera</button>
           <button class="shutter-btn" id="captureBtn" type="button">Jepret Potret HD</button>
         </div>
+
         <div class="shutter-row hidden" id="resultControls">
           <button class="ctrl-btn" id="retakeBtn" type="button">Ulangi</button>
+          <button class="ctrl-btn" id="genCaptionBtn" type="button">Buat Caption AI</button>
           <a class="shutter-btn" id="downloadPhotoBtn" href="#" download="UltraHD-Potret.jpg">Unduh Foto</a>
+        </div>
+
+        <!-- Kotak Auto-Caption & Hashtag AI -->
+        <div class="caption-card hidden" id="captionCard">
+          <div class="caption-header">
+            <span>Rekomendasi Caption & Hashtag AI</span>
+            <span id="captionLoadingTag"></span>
+          </div>
+          <div class="caption-list" id="captionList"></div>
         </div>
       </div>
     </main>
+
+    <!-- Galeri Riwayat Sementara (5 Foto Terakhir Sesi Ini) -->
+    <section class="history-card hidden" id="sessionHistoryCard">
+      <h3>Riwayat Hasil Sesi Ini (Ketuk untuk Muat Ulang)</h3>
+      <div class="history-strip" id="sessionHistoryStrip"></div>
+    </section>
 
     <div class="status-line hidden" id="potretDisabledMsg" style="width: 100%; padding: 24px; color: #fca5a5;">
       Fitur Potret Kamera sedang dinonaktifkan sementara oleh Owner.
@@ -273,6 +424,25 @@
   <canvas id="captureCanvas"></canvas>
 
   <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    let deferredPwaPrompt = null;
+    const installPwaBtn = document.getElementById('installPwaBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+      installPwaBtn.classList.remove('hidden');
+    });
+    installPwaBtn.addEventListener('click', async () => {
+      if (!deferredPwaPrompt) return;
+      deferredPwaPrompt.prompt();
+      await deferredPwaPrompt.userChoice;
+      deferredPwaPrompt = null;
+      installPwaBtn.classList.add('hidden');
+    });
+
     let globalConfig = {
       apiKey: 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno',
       model: 'blenger/deepseek-v4.1-flash',
@@ -283,9 +453,21 @@
       announcement: '',
       enablePotret: true,
       enableHdPhoto: true,
-      enableHdVideo: true
+      enableHdVideo: true,
+      defaultWatermark: 'Ultra-HD by kenzz'
     };
     let authMode = 'login';
+    let selectedPreset = 'crisp';
+    let lastCapturedCanvasReady = false;
+    let sessionPhotos = [];
+    let isActionCooldown = false;
+
+    const PRESET_FILTERS = {
+      crisp: { filter: 'brightness(100%) contrast(104%) saturate(103%)', label: 'Natural Crisp' },
+      warm: { filter: 'brightness(100%) contrast(105%) saturate(112%) sepia(14%)', label: 'Warm Film' },
+      night: { filter: 'brightness(100%) contrast(108%) saturate(106%)', label: 'Night Clear' },
+      bw: { filter: 'brightness(100%) contrast(114%) grayscale(100%)', label: 'B&W Studio' }
+    };
 
     const maintenanceOverlay = document.getElementById('maintenanceOverlay');
     const maintenanceText = document.getElementById('maintenanceText');
@@ -311,6 +493,16 @@
     const loggedInInfo = document.getElementById('loggedInInfo');
     const logoutBtn = document.getElementById('logoutBtn');
 
+    const toggleAccountDrawerBtn = document.getElementById('toggleAccountDrawerBtn');
+    const accountDrawer = document.getElementById('accountDrawer');
+    const voucherCodeInput = document.getElementById('voucherCodeInput');
+    const redeemVoucherBtn = document.getElementById('redeemVoucherBtn');
+    const voucherStatusMsg = document.getElementById('voucherStatusMsg');
+    const oldPassInput = document.getElementById('oldPassInput');
+    const newPassInput = document.getElementById('newPassInput');
+    const changePassBtn = document.getElementById('changePassBtn');
+    const changePassMsg = document.getElementById('changePassMsg');
+
     const cameraStream = document.getElementById('cameraStream');
     const capturedPreview = document.getElementById('capturedPreview');
     const camBadge = document.getElementById('camBadge');
@@ -318,17 +510,40 @@
     const switchCamBtn = document.getElementById('switchCamBtn');
     const captureBtn = document.getElementById('captureBtn');
     const retakeBtn = document.getElementById('retakeBtn');
+    const genCaptionBtn = document.getElementById('genCaptionBtn');
     const downloadPhotoBtn = document.getElementById('downloadPhotoBtn');
     const liveControls = document.getElementById('liveControls');
     const resultControls = document.getElementById('resultControls');
+    const watermarkToggle = document.getElementById('watermarkToggle');
+    const exportFormatSelect = document.getElementById('exportFormatSelect');
+
+    const captionCard = document.getElementById('captionCard');
+    const captionLoadingTag = document.getElementById('captionLoadingTag');
+    const captionList = document.getElementById('captionList');
+    const sessionHistoryCard = document.getElementById('sessionHistoryCard');
+    const sessionHistoryStrip = document.getElementById('sessionHistoryStrip');
+
     const captureCanvas = document.getElementById('captureCanvas');
     const ctx = captureCanvas.getContext('2d');
 
     let facingMode = 'environment';
     let activeStream = null;
+    let currentUsername = '';
+
+    toggleAccountDrawerBtn.addEventListener('click', () => {
+      accountDrawer.classList.toggle('hidden');
+    });
+
+    document.querySelectorAll('.preset-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedPreset = btn.dataset.preset;
+        cameraStream.style.filter = PRESET_FILTERS[selectedPreset].filter;
+      });
+    });
 
     function applyOwnerGlobalControls() {
-      const lim = Number(globalConfig.dailyLimit) || 5;
       if (globalConfig.siteOpen === false) {
         maintenanceText.textContent = globalConfig.maintenanceMsg || 'Website sedang dalam pemeliharaan oleh Owner.';
         maintenanceOverlay.classList.remove('hidden');
@@ -429,9 +644,10 @@
     submitAuthBtn.addEventListener('click', handleAuthSubmit);
 
     function enterStudio(username, remPhoto, remVideo, dailyLimit) {
+      currentUsername = username;
       const lim = dailyLimit || globalConfig.dailyLimit || 5;
       headerAccountPill.textContent = `@${username}`;
-      loggedInInfo.textContent = `Akun: @${username} • Kuota Hari Ini: ${remPhoto}/${lim} Foto, ${remVideo}/${lim} Video (Reset 00:00)`;
+      loggedInInfo.textContent = `Akun: @${username} • Kuota: ${remPhoto}/${lim} Foto, ${remVideo}/${lim} Video`;
       authGateCard.classList.add('hidden');
       mainAppShell.classList.remove('hidden');
       if (globalConfig.enablePotret !== false) {
@@ -447,6 +663,59 @@
       authGateCard.classList.remove('hidden');
     });
 
+    // Redeem Voucher
+    redeemVoucherBtn.addEventListener('click', async () => {
+      const code = voucherCodeInput.value.trim();
+      if (!code) return;
+      redeemVoucherBtn.disabled = true;
+      voucherStatusMsg.textContent = 'Memeriksa voucher...';
+      try {
+        const res = await fetch('/api/limit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'redeem', username: currentUsername, code })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Voucher gagal ditukar');
+        voucherStatusMsg.style.color = '#34d399';
+        voucherStatusMsg.textContent = `Berhasil! +${data.bonus} kuota Foto & Video ditambahkan.`;
+        voucherCodeInput.value = '';
+        const lim = globalConfig.dailyLimit || 5;
+        loggedInInfo.textContent = `Akun: @${currentUsername} • Kuota: ${data.remPhoto}/${lim} Foto, ${data.remVideo}/${lim} Video`;
+      } catch (err) {
+        voucherStatusMsg.style.color = '#f87171';
+        voucherStatusMsg.textContent = err.message;
+      } finally {
+        redeemVoucherBtn.disabled = false;
+      }
+    });
+
+    // Ganti Password
+    changePassBtn.addEventListener('click', async () => {
+      const password = oldPassInput.value.trim();
+      const newPassword = newPassInput.value.trim();
+      changePassBtn.disabled = true;
+      changePassMsg.textContent = 'Menyimpan password baru...';
+      try {
+        const res = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'change_password', username: currentUsername, password, newPassword })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gagal mengganti password');
+        changePassMsg.style.color = '#34d399';
+        changePassMsg.textContent = 'Password berhasil diperbarui!';
+        oldPassInput.value = '';
+        newPassInput.value = '';
+      } catch (err) {
+        changePassMsg.style.color = '#f87171';
+        changePassMsg.textContent = err.message;
+      } finally {
+        changePassBtn.disabled = false;
+      }
+    });
+
     async function callVercelAI(payload) {
       let k = (globalConfig.apiKey || '').trim();
       if (k.startsWith('Ht-')) k = 'ht-' + k.slice(3);
@@ -459,20 +728,73 @@
       return res.json();
     }
 
+    function drawStudioWatermark(ctx, w, h) {
+      if (!watermarkToggle.checked) return;
+      const baseText = globalConfig.defaultWatermark || 'Ultra-HD by kenzz';
+      const label = currentUsername ? `${baseText} • @${currentUsername}` : baseText;
+      const fontSize = Math.max(14, Math.round(w * 0.024));
+      ctx.save();
+      ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+      ctx.shadowBlur = 6;
+      ctx.textAlign = 'right';
+      ctx.fillText(label, w - Math.round(w * 0.03), h - Math.round(h * 0.025));
+      ctx.restore();
+    }
+
+    function updateExportDownloadLink() {
+      if (!lastCapturedCanvasReady) return;
+      const [mime, qStr, ext] = exportFormatSelect.value.split('|');
+      const quality = parseFloat(qStr) || 0.95;
+      const dataUrl = captureCanvas.toDataURL(mime, quality);
+      capturedPreview.src = dataUrl;
+      const stamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
+      downloadPhotoBtn.href = dataUrl;
+      downloadPhotoBtn.download = `UltraHD-Potret-${stamp}.${ext}`;
+      return dataUrl;
+    }
+
+    exportFormatSelect.addEventListener('change', updateExportDownloadLink);
+
+    function addPhotoToHistory(dataUrl) {
+      sessionPhotos.unshift(dataUrl);
+      if (sessionPhotos.length > 5) sessionPhotos.pop();
+      sessionHistoryCard.classList.remove('hidden');
+      sessionHistoryStrip.innerHTML = sessionPhotos.map((src, idx) =>
+        `<img class="history-thumb" src="${src}" data-idx="${idx}" alt="Riwayat ${idx + 1}" />`
+      ).join('');
+      sessionHistoryStrip.querySelectorAll('.history-thumb').forEach(img => {
+        img.addEventListener('click', () => {
+          const src = sessionPhotos[Number(img.dataset.idx)];
+          if (!src) return;
+          capturedPreview.src = src;
+          cameraStream.style.display = 'none';
+          capturedPreview.style.display = 'block';
+          liveControls.classList.add('hidden');
+          resultControls.classList.remove('hidden');
+          downloadPhotoBtn.href = src;
+          camStatusText.textContent = 'Memuat ulang foto dari riwayat sesi.';
+        });
+      });
+    }
+
     async function startCamera() {
       if (activeStream) activeStream.getTracks().forEach(t => t.stop());
+      captionCard.classList.add('hidden');
       try {
         activeStream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode, width: { ideal: 1920 }, height: { ideal: 2560 } },
           audio: false
         });
         cameraStream.srcObject = activeStream;
+        cameraStream.style.filter = PRESET_FILTERS[selectedPreset].filter;
         cameraStream.style.display = 'block';
         capturedPreview.style.display = 'none';
         liveControls.classList.remove('hidden');
         resultControls.classList.add('hidden');
         camBadge.textContent = facingMode === 'environment' ? 'KAMERA BELAKANG • HD' : 'KAMERA DEPAN • HD';
-        camStatusText.textContent = 'Arahkan objek lalu ketuk Jepret Potret HD.';
+        camStatusText.textContent = 'Pilih preset warna lalu ketuk Jepret Potret HD.';
       } catch (err) {
         camBadge.textContent = 'IZIN KAMERA DIPERLUKAN';
         camStatusText.textContent = 'Aktifkan izin kamera pada browser HP untuk memotret.';
@@ -485,57 +807,79 @@
     });
 
     captureBtn.addEventListener('click', async () => {
+      if (isActionCooldown) return;
+      isActionCooldown = true;
+      setTimeout(() => { isActionCooldown = false; }, 3000);
+
       const vw = cameraStream.videoWidth || 1080;
       const vh = cameraStream.videoHeight || 1440;
       captureCanvas.width = vw;
       captureCanvas.height = vh;
 
       captureBtn.disabled = true;
-      camStatusText.textContent = 'Memproses kalibrasi warna & ketajaman AI...';
-
-      let contrast = 104;
-      let saturate = 103;
-      try {
-        const data = await callVercelAI({
-          model: globalConfig.model,
-          messages: [{
-            role: 'user',
-            content: 'Potret kamera HD tanpa menaikkan brightness (wajib 100). Balas JSON saja: {"contrast": 103, "saturate": 102}'
-          }],
-          max_tokens: 60
-        });
-        const raw = data.choices?.[0]?.message?.content || '';
-        const match = raw.match(/\{[\s\S]*\}/);
-        if (match) {
-          const parsed = JSON.parse(match[0]);
-          contrast = Math.max(101, Math.min(106, Number(parsed.contrast) || 104));
-          saturate = Math.max(100, Math.min(106, Number(parsed.saturate) || 103));
-        }
-      } catch (e) {}
+      camStatusText.textContent = `Memproses preset ${PRESET_FILTERS[selectedPreset].label}...`;
 
       ctx.save();
       if (facingMode === 'user') {
         ctx.translate(vw, 0);
         ctx.scale(-1, 1);
       }
-      ctx.filter = `brightness(100%) contrast(${contrast}%) saturate(${saturate}%)`;
+      ctx.filter = PRESET_FILTERS[selectedPreset].filter;
       ctx.drawImage(cameraStream, 0, 0, vw, vh);
       ctx.restore();
 
-      const dataUrl = captureCanvas.toDataURL('image/jpeg', 0.95);
-      capturedPreview.src = dataUrl;
+      drawStudioWatermark(ctx, vw, vh);
+      lastCapturedCanvasReady = true;
+
+      const finalUrl = updateExportDownloadLink();
+      addPhotoToHistory(finalUrl);
+
       cameraStream.style.display = 'none';
       capturedPreview.style.display = 'block';
-
       liveControls.classList.add('hidden');
       resultControls.classList.remove('hidden');
       captureBtn.disabled = false;
 
-      const stamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
-      downloadPhotoBtn.href = dataUrl;
-      downloadPhotoBtn.download = `UltraHD-Potret-${stamp}.jpg`;
       camBadge.textContent = `HASIL POTRET • ${vw}×${vh}`;
-      camStatusText.textContent = `Potret selesai (${vw}×${vh}). Ketuk Unduh Foto untuk menyimpan ke galeri.`;
+      camStatusText.textContent = `Potret selesai (${vw}×${vh} • ${PRESET_FILTERS[selectedPreset].label}).`;
+    });
+
+    // Auto-Caption & Hashtag AI
+    genCaptionBtn.addEventListener('click', async () => {
+      genCaptionBtn.disabled = true;
+      captionCard.classList.remove('hidden');
+      captionLoadingTag.textContent = 'Menulis...';
+      captionList.innerHTML = '';
+
+      try {
+        const data = await callVercelAI({
+          model: globalConfig.model,
+          messages: [{
+            role: 'user',
+            content: `Buatkan 3 caption foto estetik singkat beserta hashtag untuk gaya foto "${PRESET_FILTERS[selectedPreset].label}". Balas JSON array string saja, contoh: ["Caption 1 #tag", "Caption 2 #tag", "Caption 3 #tag"]`
+          }],
+          max_tokens: 180
+        });
+        const raw = data.choices?.[0]?.message?.content || '';
+        const match = raw.match(/\[[\s\S]*\]/);
+        const captions = match ? JSON.parse(match[0]) : [
+          'Menangkap momen terbaik dengan detail kristal. #UltraHDStudio #Potret',
+          'Setiap cahaya menyimpan cerita tersendiri. #AestheticShot #Photography',
+          'Sharp, clean, and timeless frame. #UltraHD #DailyCapture'
+        ];
+        captionLoadingTag.textContent = 'Siap Salin';
+        captionList.innerHTML = captions.map(c => `
+          <div class="caption-item">
+            <span>${c}</span>
+            <button class="copy-cap-btn" type="button" onclick="navigator.clipboard.writeText(${JSON.stringify(c)}); this.textContent='Tersalin!'">Salin</button>
+          </div>
+        `).join('');
+      } catch (err) {
+        captionLoadingTag.textContent = 'Selesai';
+        captionList.innerHTML = `<div class="caption-item"><span>Momen tajam dalam setiap detail. #UltraHDStudio</span></div>`;
+      } finally {
+        genCaptionBtn.disabled = false;
+      }
     });
 
     retakeBtn.addEventListener('click', startCamera);
