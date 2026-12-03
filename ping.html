@@ -33,9 +33,9 @@
 
     @keyframes rtlScanBeam {
       0% { transform: translateX(120%); opacity: 0; }
-      15% { opacity: 0.85; }
-      85% { opacity: 0.85; }
-      100% { transform: translateX(-220%); opacity: 0; }
+      15% { opacity: 0.95; }
+      85% { opacity: 0.95; }
+      100% { transform: translateX(-240%); opacity: 0; }
     }
 
     @keyframes livePulse {
@@ -300,27 +300,55 @@
     .spark-bar.warn { background: var(--amber); }
     .spark-bar.err { background: var(--red); }
 
-    /* Pages & Endpoints List */
+    /* Pages & Endpoints List + Garis Bergerak Di Setiap Baris */
     .pages-card {
       border: 1.5px solid var(--border-subtle);
-      border-radius: 18px; padding: 10px 15px; display: flex; flex-direction: column;
+      border-radius: 18px; padding: 10px 12px; display: flex; flex-direction: column; gap: 7px;
     }
     .page-row {
       position: relative; overflow: hidden;
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 10px 6px; border-bottom: 1px dashed rgba(0, 240, 255, 0.18);
+      padding: 10px 11px;
+      border: 1px solid rgba(0, 240, 255, 0.14);
+      border-radius: 12px;
+      background-color: rgba(8, 12, 20, 0.72);
       background-image: repeating-linear-gradient(
         90deg,
-        rgba(255, 255, 255, 0.025) 0px,
-        rgba(255, 255, 255, 0.025) 2px,
+        rgba(0, 240, 255, 0.085) 0px,
+        rgba(0, 240, 255, 0.085) 2px,
         transparent 2px,
-        transparent 20px
+        transparent 16px
       );
       background-size: 96px 100%;
-      animation: rtlLineFlow 2.2s linear infinite;
+      animation: rtlLineFlow 1.6s linear infinite;
     }
-    .page-row:last-child { border-bottom: none; }
-    .page-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .page-row::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 50%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--green), transparent);
+      animation: rtlScanBeam 2.4s linear infinite;
+      animation-delay: var(--scan-delay, 0s);
+      pointer-events: none;
+    }
+    .page-row.is-offline {
+      border-color: rgba(248, 113, 113, 0.35);
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(248, 113, 113, 0.09) 0px,
+        rgba(248, 113, 113, 0.09) 2px,
+        transparent 2px,
+        transparent 16px
+      );
+    }
+    .page-row.is-offline::after {
+      background: linear-gradient(90deg, transparent, var(--red), var(--amber), transparent);
+    }
+
+    .page-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; position: relative; z-index: 1; }
     .page-title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .page-title { font-size: 0.84rem; font-weight: 800; color: #f8fafc; }
     .page-type-tag {
@@ -340,7 +368,7 @@
       font-size: 0.7rem; color: var(--muted); font-family: monospace;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .page-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .page-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; position: relative; z-index: 1; }
     .open-page-link {
       font-size: 0.66rem; font-weight: 800; color: var(--cyan);
       text-decoration: none; border: 1px solid rgba(0, 240, 255, 0.32);
@@ -616,15 +644,17 @@
       const onlineCount = results.filter(r => r.ok).length;
       webPagesCountBadge.textContent = `${onlineCount}/${results.length} Aktif`;
 
-      webPagesListCard.innerHTML = results.map(p => {
+      webPagesListCard.innerHTML = results.map((p, idx) => {
         const st = p.ok ? 'online' : 'error';
+        const rowClass = p.ok ? 'page-row' : 'page-row is-offline';
+        const scanDelay = `${(idx * 0.18).toFixed(2)}s`;
         const tagLabel = p.kind === 'pwa' ? 'PWA' : 'PAGE';
         const openBtnHtml = (p.openable && p.ok)
           ? `<a class="open-page-link" href="${p.href}" target="_blank" rel="noopener">Buka ↗</a>`
           : '';
 
         return `
-          <div class="page-row">
+          <div class="${rowClass}" style="--scan-delay:${scanDelay}">
             <div class="page-info">
               <div class="page-title-row">
                 <span class="page-title">${p.name}</span>
@@ -691,10 +721,12 @@
         apiPagesCountBadge.textContent = `${okEndpoints}/${backendEndpoints.length} Aktif`;
 
         if (backendEndpoints.length > 0) {
-          apiPagesListCard.innerHTML = backendEndpoints.map(p => {
+          apiPagesListCard.innerHTML = backendEndpoints.map((p, idx) => {
             const st = p.ok ? 'online' : 'error';
+            const rowClass = p.ok ? 'page-row' : 'page-row is-offline';
+            const scanDelay = `${(idx * 0.22).toFixed(2)}s`;
             return `
-              <div class="page-row">
+              <div class="${rowClass}" style="--scan-delay:${scanDelay}">
                 <div class="page-info">
                   <div class="page-title-row">
                     <span class="page-title">${p.name}</span>
