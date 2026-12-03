@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#040609" />
+  <title>System Ping Monitor — by kenzz</title>
+  <style>
+    :root {
+      --bg-obsidian: #040609;
+      --glass-panel: rgba(14, 18, 27, 0.88);
+      --cyan: #00f0ff;
+      --indigo: #6366f1;
+      --platinum: #f8fafc;
+      --muted: #94a3b8;
+      --border-subtle: rgba(255, 255, 255, 0.11);
+      --border-glow: rgba(0, 240, 255, 0.45);
+      --green: #34d399;
+      --red: #f87171;
+      --amber: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box; margin: 0; padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.08), transparent 38%),
+        radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.09), transparent 42%);
+      color: var(--platinum); min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; padding: 14px 14px 40px;
+    }
+
+    header {
+      width: 100%; max-width: 820px; display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 16px; margin-bottom: 12px; background: var(--glass-panel);
+      border: 1.5px solid var(--border-subtle); border-radius: 16px;
+    }
+    .brand-title {
+      font-size: 1rem; font-weight: 900; letter-spacing: 0.05em;
+      background: linear-gradient(90deg, #ffffff 10%, #00f0ff 65%, #818cf8 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand-sub { font-size: 0.72rem; font-weight: 700; color: var(--cyan); }
+    .back-btn {
+      background: rgba(0, 240, 255, 0.12); border: 1px solid rgba(0, 240, 255, 0.35);
+      color: var(--cyan); padding: 7px 12px; border-radius: 10px;
+      font-size: 0.75rem; font-weight: 800; text-decoration: none;
+    }
+
+    .container { width: 100%; max-width: 820px; display: flex; flex-direction: column; gap: 14px; }
+
+    /* Summary Banner */
+    .summary-card {
+      background: var(--glass-panel); border: 1.5px solid var(--border-subtle);
+      border-radius: 18px; padding: 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .summary-left { display: flex; flex-direction: column; gap: 4px; }
+    .overall-status {
+      font-size: 1.05rem; font-weight: 900; display: flex; align-items: center; gap: 8px;
+    }
+    .pulse-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+    .pulse-dot.online { background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .pulse-dot.degraded { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+    .pulse-dot.offline { background: var(--red); box-shadow: 0 0 10px var(--red); }
+
+    .summary-meta { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+
+    .summary-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ping-now-btn {
+      background: linear-gradient(135deg, #00f0ff 0%, #3b82f6 55%, #6366f1 100%);
+      color: #020617; border: none; padding: 10px 15px; border-radius: 11px;
+      font-size: 0.8rem; font-weight: 900; cursor: pointer;
+    }
+    .ping-now-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .auto-toggle {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(6, 9, 15, 0.85); border: 1px solid var(--border-subtle);
+      padding: 8px 11px; border-radius: 11px; font-size: 0.72rem; font-weight: 700; color: #e2e8f0;
+    }
+    .auto-toggle input { accent-color: #00f0ff; }
+
+    .section-title {
+      font-size: 0.84rem; font-weight: 900; letter-spacing: 0.04em;
+      color: var(--cyan); text-transform: uppercase; margin-bottom: -4px;
+    }
+
+    /* Core Services Grid */
+    .services-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    }
+    @media (max-width: 540px) {
+      .services-grid { grid-template-columns: 1fr; }
+    }
+
+    .service-card {
+      background: var(--glass-panel); border: 1.5px solid var(--border-subtle);
+      border-radius: 16px; padding: 14px 15px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .service-card.online { border-color: rgba(52, 211, 153, 0.38); }
+    .service-card.offline, .service-card.error { border-color: rgba(248, 113, 113, 0.42); }
+    .service-card.unconfigured { border-color: rgba(251, 191, 36, 0.38); }
+
+    .svc-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .svc-name { font-size: 0.9rem; font-weight: 800; color: #ffffff; }
+    .status-pill {
+      font-size: 0.65rem; font-weight: 900; padding: 4px 9px; border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .status-pill.online { background: rgba(52, 211, 153, 0.16); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.4); }
+    .status-pill.offline, .status-pill.error { background: rgba(248, 113, 113, 0.16); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.4); }
+    .status-pill.unconfigured { background: rgba(251, 191, 36, 0.16); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.4); }
+    .status-pill.loading { background: rgba(0, 240, 255, 0.14); color: var(--cyan); }
+
+    .svc-bottom {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 0.74rem; color: var(--muted);
+    }
+    .latency-badge {
+      font-weight: 800; color: var(--cyan);
+      background: rgba(0, 240, 255, 0.08); padding: 2px 8px; border-radius: 6px;
+    }
+
+    /* Pages & Endpoints List */
+    .pages-card {
+      background: var(--glass-panel); border: 1.5px solid var(--border-subtle);
+      border-radius: 18px; padding: 12px 15px; display: flex; flex-direction: column;
+    }
+    .page-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 11px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .page-row:last-child { border-bottom: none; }
+    .page-info { display: flex; flex-direction: column; gap: 2px; }
+    .page-title { font-size: 0.84rem; font-weight: 800; color: #f8fafc; }
+    .page-path { font-size: 0.7rem; color: var(--muted); font-family: monospace; }
+    .page-right { display: flex; align-items: center; gap: 8px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <div class="brand-title">SYSTEM PING MONITOR</div>
+      <div class="brand-sub">Supabase • Upstash • API Key • KenzzStore • Pages</div>
+    </div>
+    <a class="back-btn" href="index.html">← Menu Utama</a>
+  </header>
+
+  <main class="container">
+    <section class="summary-card">
+      <div class="summary-left">
+        <div class="overall-status">
+          <span class="pulse-dot" id="overallDot"></span>
+          <span id="overallStatusText">Memeriksa Semua Layanan...</span>
+        </div>
+        <div class="summary-meta" id="summaryMetaText">Menghubungi /api/ping...</div>
+      </div>
+
+      <div class="summary-actions">
+        <label class="auto-toggle">
+          <input type="checkbox" id="autoRefreshCheck" />
+          <span>Auto 30d</span>
+        </label>
+        <button class="ping-now-btn" id="pingNowBtn" type="button">Ping Sekarang</button>
+      </div>
+    </section>
+
+    <div class="section-title">Layanan Inti & Integrasi</div>
+    <section class="services-grid" id="servicesGrid">
+      <div class="service-card">
+        <div class="svc-top"><span class="svc-name">Supabase (DB & Storage)</span><span class="status-pill loading">PING...</span></div>
+        <div class="svc-bottom"><span>Memeriksa koneksi...</span><span class="latency-badge">-- ms</span></div>
+      </div>
+      <div class="service-card">
+        <div class="svc-top"><span class="svc-name">Upstash Redis (Uptas)</span><span class="status-pill loading">PING...</span></div>
+        <div class="svc-bottom"><span>Memeriksa koneksi...</span><span class="latency-badge">-- ms</span></div>
+      </div>
+      <div class="service-card">
+        <div class="svc-top"><span class="svc-name">AI API Key</span><span class="status-pill loading">PING...</span></div>
+        <div class="svc-bottom"><span>Memeriksa autentikasi...</span><span class="latency-badge">-- ms</span></div>
+      </div>
+      <div class="service-card">
+        <div class="svc-top"><span class="svc-name">KenzzStore</span><span class="status-pill loading">PING...</span></div>
+        <div class="svc-bottom"><span>Memeriksa server store...</span><span class="latency-badge">-- ms</span></div>
+      </div>
+    </section>
+
+    <div class="section-title">Status Semua Halaman & API Internal</div>
+    <section class="pages-card" id="pagesListCard">
+      <div class="page-row">
+        <div class="page-info">
+          <span class="page-title">Memuat daftar halaman & API...</span>
+          <span class="page-path">/api/ping</span>
+        </div>
+        <span class="status-pill loading">PING...</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const overallDot = document.getElementById('overallDot');
+    const overallStatusText = document.getElementById('overallStatusText');
+    const summaryMetaText = document.getElementById('summaryMetaText');
+    const pingNowBtn = document.getElementById('pingNowBtn');
+    const autoRefreshCheck = document.getElementById('autoRefreshCheck');
+    const servicesGrid = document.getElementById('servicesGrid');
+    const pagesListCard = document.getElementById('pagesListCard');
+
+    let autoTimer = null;
+
+    function badgeLabel(status) {
+      if (status === 'online') return 'ONLINE';
+      if (status === 'unconfigured') return 'BELUM DIISI';
+      return 'OFFLINE / ERROR';
+    }
+
+    function renderServiceCard(title, data) {
+      const info = data || { status: 'error', detail: 'Tidak ada respons', latencyMs: 0 };
+      const st = info.status || 'error';
+      return `
+        <div class="service-card ${st}">
+          <div class="svc-top">
+            <span class="svc-name">${title}</span>
+            <span class="status-pill ${st}">${badgeLabel(st)}</span>
+          </div>
+          <div class="svc-bottom">
+            <span>${info.detail || '-'}</span>
+            <span class="latency-badge">${info.latencyMs ?? 0} ms</span>
+          </div>
+        </div>
+      `;
+    }
+
+    async function runAllPings() {
+      pingNowBtn.disabled = true;
+      pingNowBtn.textContent = 'Memeriksa...';
+      overallDot.className = 'pulse-dot';
+      overallStatusText.textContent = 'Sedang Melakukan Ping...';
+
+      try {
+        const res = await fetch('/api/ping');
+        const data = await res.json();
+
+        const isOnline = data.status === 'online';
+        overallDot.className = `pulse-dot ${isOnline ? 'online' : 'degraded'}`;
+        overallStatusText.textContent = isOnline
+          ? 'Semua Sistem Utama Online'
+          : 'Sebagian Layanan Perlu Perhatian';
+
+        const timeStr = new Date(data.timestamp || Date.now()).toLocaleTimeString('id-ID');
+        summaryMetaText.textContent = `Total Waktu Cek: ${data.totalLatencyMs || 0} ms • Terakhir diperbarui: ${timeStr}`;
+
+        const svc = data.services || {};
+        servicesGrid.innerHTML = [
+          renderServiceCard('Supabase (DB & Storage)', svc.supabase),
+          renderServiceCard('Upstash Redis (Uptas)', svc.upstash),
+          renderServiceCard('AI API Key', svc.apikey),
+          renderServiceCard('KenzzStore', svc.kenzzstore)
+        ].join('');
+
+        const pages = Array.isArray(data.pages) ? data.pages : [];
+        if (pages.length > 0) {
+          pagesListCard.innerHTML = pages.map(p => {
+            const st = p.ok ? 'online' : 'error';
+            return `
+              <div class="page-row">
+                <div class="page-info">
+                  <span class="page-title">${p.name}</span>
+                  <span class="page-path">${p.path} • ${p.detail}</span>
+                </div>
+                <div class="page-right">
+                  <span class="latency-badge">${p.latencyMs} ms</span>
+                  <span class="status-pill ${st}">${p.ok ? 'OK' : 'GAGAL'}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        overallDot.className = 'pulse-dot offline';
+        overallStatusText.textContent = 'Gagal Menghubungi /api/ping';
+        summaryMetaText.textContent = err.message || 'Periksa koneksi atau deployment Vercel.';
+      } finally {
+        pingNowBtn.disabled = false;
+        pingNowBtn.textContent = 'Ping Sekarang';
+      }
+    }
+
+    pingNowBtn.addEventListener('click', runAllPings);
+
+    autoRefreshCheck.addEventListener('change', () => {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+      }
+      if (autoRefreshCheck.checked) {
+        autoTimer = setInterval(runAllPings, 30000);
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', runAllPings);
+  </script>
+</body>
+</html>
