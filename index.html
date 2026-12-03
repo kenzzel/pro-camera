@@ -16,7 +16,10 @@
       --muted: #94a3b8;
       --border-subtle: rgba(255, 255, 255, 0.1);
       --border-glow: rgba(0, 240, 255, 0.45);
-      --green: #34d399;
+      --green: #10b981;
+      --green-light: #34d399;
+      --blue: #3b82f6;
+      --blue-light: #38bdf8;
     }
 
     * {
@@ -132,6 +135,158 @@
     }
     .auth-error { font-size: 0.76rem; font-weight: 700; color: #f87171; text-align: center; min-height: 18px; }
 
+    /* Kartu Saldo Token & Klaim Harian Manual */
+    .token-wallet-card {
+      background: var(--glass-panel);
+      border: 1.5px solid rgba(0, 240, 255, 0.3);
+      border-radius: 22px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .token-wallet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .token-wallet-head h3 {
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+    .token-wallet-head span {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(0, 240, 255, 0.1);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .token-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .token-box {
+      border-radius: 16px;
+      padding: 13px 12px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .token-box.photo {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(6, 78, 59, 0.25));
+      border: 1.5px solid rgba(16, 185, 129, 0.45);
+    }
+    .token-box.video {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(30, 58, 138, 0.25));
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+    }
+    .token-svg-badge {
+      width: 40px; height: 40px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .token-box.photo .token-svg-badge {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: var(--green-light);
+    }
+    .token-box.video .token-svg-badge {
+      background: rgba(59, 130, 246, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: var(--blue-light);
+    }
+    .token-box-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .token-box-lbl {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+    .token-box.photo .token-box-val {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--green-light);
+    }
+    .token-box.video .token-box-val {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--blue-light);
+    }
+
+    /* Bar Klaim Harian */
+    .daily-claim-box {
+      background: rgba(6, 9, 15, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: 15px;
+      padding: 12px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .daily-claim-text strong {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .daily-claim-reward-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+    .reward-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .reward-chip.photo {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: var(--green-light);
+    }
+    .reward-chip.video {
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--blue-light);
+    }
+    .claim-daily-btn {
+      background: linear-gradient(135deg, #10b981 0%, #00f0ff 100%);
+      color: #020617;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .claim-daily-btn:disabled {
+      background: rgba(148, 163, 184, 0.18);
+      color: var(--muted);
+      border: 1px solid var(--border-subtle);
+      cursor: not-allowed;
+    }
+    .claim-feedback-msg {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--green-light);
+      text-align: center;
+    }
+
     /* Hero Banner Utama */
     .studio-hero-banner {
       background: linear-gradient(135deg, rgba(0, 240, 255, 0.18) 0%, rgba(59, 130, 246, 0.22) 50%, rgba(99, 102, 241, 0.28) 100%);
@@ -191,10 +346,10 @@
     .engine-info strong { display: block; font-size: 0.78rem; font-weight: 800; color: #ffffff; }
     .engine-online-dot {
       display: inline-flex; align-items: center; gap: 5px;
-      font-size: 0.68rem; font-weight: 700; color: var(--green); margin-top: 2px;
+      font-size: 0.68rem; font-weight: 700; color: var(--green-light); margin-top: 2px;
     }
     .engine-online-dot::before {
-      content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green);
+      content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green-light);
     }
 
     /* Menu Fitur Studio */
@@ -307,7 +462,7 @@
     <!-- GATE LOGIN / DAFTAR AKUN -->
     <section class="card" id="authGateCard">
       <h2>Masuk atau Daftar Akun Studio</h2>
-      <p class="desc">Masuk untuk mengakses restorasi foto & video hingga 4K Ultra-HD.</p>
+      <p class="desc">Masuk untuk mengakses restorasi foto & video hingga 4K Ultra-HD serta klaim Token Harian gratis.</p>
 
       <div class="tab-row">
         <button class="tab-btn active" id="tabLoginBtn" type="button">Masuk Akun</button>
@@ -335,6 +490,68 @@
 
     <!-- DASHBOARD BERANDA SETELAH LOGIN -->
     <div id="userDashboard" class="hidden" style="display: flex; flex-direction: column; gap: 15px;">
+
+      <!-- Dompet Token & Klaim Harian Manual -->
+      <section class="token-wallet-card">
+        <div class="token-wallet-head">
+          <h3>Dompet Token Studio</h3>
+          <span>Akumulasi Tanpa Batas</span>
+        </div>
+
+        <div class="token-cards-grid">
+          <!-- Token HD Foto (Hijau) -->
+          <div class="token-box photo">
+            <div class="token-svg-badge">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="#022c22" stroke-width="1.3">
+                <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path>
+                <line x1="9" y1="6" x2="9" y2="18" stroke="#022c22" stroke-width="1.6" stroke-dasharray="2.5 2.5"></line>
+              </svg>
+            </div>
+            <div class="token-box-info">
+              <span class="token-box-lbl">Token HD Foto</span>
+              <span class="token-box-val" id="homePhotoTokenVal">0</span>
+            </div>
+          </div>
+
+          <!-- Token HD Video (Biru) -->
+          <div class="token-box video">
+            <div class="token-svg-badge">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="#082f49" stroke-width="1.3">
+                <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path>
+                <line x1="9" y1="6" x2="9" y2="18" stroke="#082f49" stroke-width="1.6" stroke-dasharray="2.5 2.5"></line>
+              </svg>
+            </div>
+            <div class="token-box-info">
+              <span class="token-box-lbl">Token HD Video</span>
+              <span class="token-box-val" id="homeVideoTokenVal">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kotak Klaim Token Harian -->
+        <div class="daily-claim-box">
+          <div class="daily-claim-text">
+            <strong>Klaim Token Harian Gratis</strong>
+            <div class="daily-claim-reward-row">
+              <span class="reward-chip photo">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path>
+                </svg>
+                +5 Foto
+              </span>
+              <span class="reward-chip video">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path>
+                </svg>
+                +3 Video
+              </span>
+            </div>
+          </div>
+          <button class="claim-daily-btn" id="claimDailyBtn" type="button">Klaim Token</button>
+        </div>
+
+        <div class="claim-feedback-msg hidden" id="claimFeedbackMsg"></div>
+      </section>
 
       <!-- Hero Banner Studio -->
       <section class="studio-hero-banner">
@@ -435,7 +652,7 @@
               </svg>
             </span>
             <strong>HD Foto 4K</strong>
-            <span>De-Blur Foto</span>
+            <span>1 Token Hijau</span>
           </a>
           <a class="menu-tile" id="menuHdVideo" href="video.html">
             <span class="menu-tile-icon">
@@ -445,7 +662,7 @@
               </svg>
             </span>
             <strong>HD Video 4K</strong>
-            <span>Upscale Video</span>
+            <span>1 Token Biru</span>
           </a>
         </div>
       </div>
@@ -464,7 +681,7 @@
           </div>
           <div class="spotlight-text">
             <h4>Tukar Kode Promo & Voucher</h4>
-            <p>Klaim kode promo resmi untuk menambah kuota harian HD Foto & Video Anda.</p>
+            <p>Klaim kode promo resmi untuk menambah saldo Token HD Foto & Video Anda.</p>
           </div>
         </div>
         <span class="spotlight-arrow">›</span>
@@ -530,8 +747,7 @@
       announcement: '',
       enablePotret: true,
       enableHdPhoto: true,
-      enableHdVideo: true,
-      dailyLimit: 5
+      enableHdVideo: true
     };
 
     const maintenanceOverlay = document.getElementById('maintenanceOverlay');
@@ -554,6 +770,11 @@
     const pinInput = document.getElementById('pinInput');
     const authSubmitBtn = document.getElementById('authSubmitBtn');
     const authErrorMsg = document.getElementById('authErrorMsg');
+
+    const homePhotoTokenVal = document.getElementById('homePhotoTokenVal');
+    const homeVideoTokenVal = document.getElementById('homeVideoTokenVal');
+    const claimDailyBtn = document.getElementById('claimDailyBtn');
+    const claimFeedbackMsg = document.getElementById('claimFeedbackMsg');
 
     const menuPotret = document.getElementById('menuPotret');
     const menuHdPhoto = document.getElementById('menuHdPhoto');
@@ -607,6 +828,46 @@
       headerProfilePill.classList.remove('hidden');
     }
 
+    function updateTokenDashboardUI(data) {
+      homePhotoTokenVal.textContent = String(data.photoTokens ?? 0);
+      homeVideoTokenVal.textContent = String(data.videoTokens ?? 0);
+      if (data.canClaimDaily) {
+        claimDailyBtn.disabled = false;
+        claimDailyBtn.textContent = 'Klaim Sekarang';
+      } else {
+        claimDailyBtn.disabled = true;
+        claimDailyBtn.textContent = 'Sudah Diklaim';
+      }
+    }
+
+    claimDailyBtn.addEventListener('click', async () => {
+      if (!activeUsername) return;
+      claimDailyBtn.disabled = true;
+      claimDailyBtn.textContent = 'Mengklaim...';
+      claimFeedbackMsg.classList.add('hidden');
+
+      try {
+        const res = await fetch('/api/limit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'claim_daily', username: activeUsername })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gagal klaim token harian');
+
+        updateTokenDashboardUI(data);
+        claimFeedbackMsg.style.color = '#34d399';
+        claimFeedbackMsg.textContent = `Berhasil klaim +${data.addedPhoto} Token Foto & +${data.addedVideo} Token Video!`;
+        claimFeedbackMsg.classList.remove('hidden');
+      } catch (err) {
+        claimDailyBtn.disabled = true;
+        claimDailyBtn.textContent = 'Sudah Diklaim';
+        claimFeedbackMsg.style.color = '#fca5a5';
+        claimFeedbackMsg.textContent = err.message;
+        claimFeedbackMsg.classList.remove('hidden');
+      }
+    });
+
     async function handleAuthSubmit() {
       const username = usernameInput.value.trim().toLowerCase();
       const password = passwordInput.value;
@@ -656,6 +917,8 @@
           authGateCard.classList.remove('hidden');
           return;
         }
+        const limData = await limRes.json();
+        updateTokenDashboardUI(limData);
       } catch (e) {}
 
       updateHeaderProfileBadge();
