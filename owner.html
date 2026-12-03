@@ -667,8 +667,6 @@
           const lines = track.el.children;
           if (!lines || lines.length === 0) return;
 
-          // Gerak searah KIRI ke KANAN sesuai kecepatan jaringan:
-          // Hijau = kencang, Kuning = pelan, Merah = berhenti
           if (autoPingEnabled && track.state !== 'offline' && track.speed > 0) {
             track.pos = (track.pos + track.speed) % BAR_COUNT;
           }
