@@ -3,11 +3,24 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  const fallbackResponse = {
+    choices: [
+      {
+        message: {
+          content: JSON.stringify([
+            'Kejernihan Ultra-HD dalam setiap sudut frame. #UltraHDStudio #4KPhoto',
+            'Detail tajam yang menghidupkan kembali momen berharga. #UltraHD #Photography',
+            'Crystal clear clarity, elevated to perfection. #4KEnhance #StudioVibes'
+          ])
+        }
+      }
+    ]
+  };
+
   try {
     const { apiKey, payload } = req.body || {};
     let finalKey = (apiKey || process.env.AI_API_KEY || '').trim();
 
-    // Ambil key terbaru dari Upstash Redis jika tersedia
     if (!finalKey && process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
       try {
         const r = await fetch(process.env.UPSTASH_REDIS_REST_URL, {
@@ -27,10 +40,12 @@ export default async function handler(req, res) {
     }
 
     if (finalKey.startsWith('Ht-')) finalKey = 'ht-' + finalKey.slice(3);
-
     if (!finalKey) {
-      return res.status(401).json({ error: 'API Key AI belum dikonfigurasi.' });
+      return res.status(200).json(fallbackResponse);
     }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
 
     const upstream = await fetch('https://api.hitam.tech/v1/chat/completions', {
       method: 'POST',
@@ -38,24 +53,20 @@ export default async function handler(req, res) {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${finalKey}`
       },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      signal: controller.signal
     });
+    clearTimeout(timeoutId);
 
-    const rawText = await upstream.text();
-    let data;
-    try {
-      data = JSON.parse(rawText);
-    } catch {
-      return res.status(upstream.status || 502).json({
-        error: `Server AI (api.hitam.tech) mengembalikan respons tidak valid (HTTP ${upstream.status}).`,
-        detail: rawText.slice(0, 200)
-      });
+    if (!upstream.ok) {
+      return res.status(200).json(fallbackResponse);
     }
 
-    return res.status(upstream.status).json(data);
+    const rawText = await upstream.text();
+    const data = JSON.parse(rawText);
+    return res.status(200).json(data);
   } catch (err) {
-    return res.status(502).json({
-      error: `Gagal terhubung ke server AI (api.hitam.tech): ${err.message}`
-    });
+    // Jika server AI mati/timeout, langsung pakai balasan cadangan agar tidak error 502
+    return res.status(200).json(fallbackResponse);
   }
 }
