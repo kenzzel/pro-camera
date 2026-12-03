@@ -127,9 +127,17 @@
       transition: width 0.25s linear;
     }
 
+    .section-header-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: -4px;
+    }
     .section-title {
       font-size: 0.82rem; font-weight: 900; letter-spacing: 0.05em;
-      color: var(--cyan); text-transform: uppercase; margin-bottom: -4px;
+      color: var(--cyan); text-transform: uppercase;
+    }
+    .section-count-badge {
+      font-size: 0.7rem; font-weight: 800; color: var(--muted);
+      background: rgba(255, 255, 255, 0.06); padding: 3px 9px; border-radius: 999px;
     }
 
     /* Core Services Grid */
@@ -156,7 +164,7 @@
     .svc-name { font-size: 0.9rem; font-weight: 800; color: #ffffff; }
     .status-pill {
       font-size: 0.64rem; font-weight: 900; padding: 4px 9px; border-radius: 999px;
-      text-transform: uppercase;
+      text-transform: uppercase; white-space: nowrap;
     }
     .status-pill.online { background: rgba(52, 211, 153, 0.16); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.4); }
     .status-pill.offline, .status-pill.error { background: rgba(248, 113, 113, 0.16); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.4); }
@@ -194,17 +202,40 @@
     /* Pages & Endpoints List */
     .pages-card {
       background: var(--glass-panel); border: 1.5px solid var(--border-subtle);
-      border-radius: 18px; padding: 12px 15px; display: flex; flex-direction: column;
+      border-radius: 18px; padding: 10px 15px; display: flex; flex-direction: column;
     }
     .page-row {
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
       padding: 10px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     }
     .page-row:last-child { border-bottom: none; }
-    .page-info { display: flex; flex-direction: column; gap: 2px; }
+    .page-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .page-title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .page-title { font-size: 0.84rem; font-weight: 800; color: #f8fafc; }
-    .page-path { font-size: 0.7rem; color: var(--muted); font-family: monospace; }
-    .page-right { display: flex; align-items: center; gap: 8px; }
+    .page-type-tag {
+      font-size: 0.58rem; font-weight: 900; padding: 2px 6px; border-radius: 5px;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .page-type-tag.html {
+      background: rgba(99, 102, 241, 0.2); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.4);
+    }
+    .page-type-tag.api {
+      background: rgba(0, 240, 255, 0.14); color: var(--cyan); border: 1px solid rgba(0, 240, 255, 0.35);
+    }
+    .page-type-tag.pwa {
+      background: rgba(52, 211, 153, 0.14); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+    .page-path {
+      font-size: 0.7rem; color: var(--muted); font-family: monospace;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .page-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .open-page-link {
+      font-size: 0.66rem; font-weight: 800; color: var(--cyan);
+      text-decoration: none; border: 1px solid rgba(0, 240, 255, 0.32);
+      background: rgba(0, 240, 255, 0.08); padding: 3px 8px; border-radius: 7px;
+    }
+    .open-page-link:hover { background: rgba(0, 240, 255, 0.18); }
 
     /* Live Terminal Log */
     .live-log-box {
@@ -227,7 +258,7 @@
         <div class="brand-title">SYSTEM PING MONITOR</div>
         <span class="live-pill" id="liveBadgePill"><span class="live-dot"></span><span id="liveBadgeText">LIVE</span></span>
       </div>
-      <div class="brand-sub">Supabase • Upstash • API Key • KenzzStore • WhatsApp Channel</div>
+      <div class="brand-sub">Supabase • Upstash • API Key • KenzzStore • WhatsApp • Semua Halaman</div>
     </div>
     <a class="back-btn" href="index.html">← Menu Utama</a>
   </header>
@@ -258,7 +289,9 @@
       <div class="live-progress-bar" id="liveProgressBar"></div>
     </div>
 
-    <div class="section-title">Layanan Inti, Store & Channel</div>
+    <div class="section-header-row">
+      <div class="section-title">Layanan Inti, Store & Channel</div>
+    </div>
     <section class="services-grid" id="servicesGrid">
       <div class="service-card">
         <div class="svc-top"><span class="svc-name">Supabase (DB & Storage)</span><span class="status-pill loading">PING...</span></div>
@@ -282,18 +315,37 @@
       </div>
     </section>
 
-    <div class="section-title">Status Semua Halaman & API Internal</div>
-    <section class="pages-card" id="pagesListCard">
+    <div class="section-header-row">
+      <div class="section-title">Semua Halaman Web yang Berjalan</div>
+      <span class="section-count-badge" id="webPagesCountBadge">Memeriksa...</span>
+    </div>
+    <section class="pages-card" id="webPagesListCard">
       <div class="page-row">
         <div class="page-info">
-          <span class="page-title">Memuat daftar halaman & API...</span>
+          <span class="page-title">Memindai semua halaman web aktif...</span>
+          <span class="page-path">index.html, login.html, hd.html, video.html, potret.html, promo.html, profile.html, owner.html...</span>
+        </div>
+        <span class="status-pill loading">PING...</span>
+      </div>
+    </section>
+
+    <div class="section-header-row">
+      <div class="section-title">Endpoint API & Sistem Backend</div>
+      <span class="section-count-badge" id="apiPagesCountBadge">Memeriksa...</span>
+    </div>
+    <section class="pages-card" id="apiPagesListCard">
+      <div class="page-row">
+        <div class="page-info">
+          <span class="page-title">Memuat endpoint API backend...</span>
           <span class="page-path">/api/ping</span>
         </div>
         <span class="status-pill loading">PING...</span>
       </div>
     </section>
 
-    <div class="section-title">Live Stream Log</div>
+    <div class="section-header-row">
+      <div class="section-title">Live Stream Log</div>
+    </div>
     <section class="live-log-box" id="liveLogBox"></section>
   </main>
 
@@ -308,8 +360,27 @@
     const pingNowBtn = document.getElementById('pingNowBtn');
     const liveProgressBar = document.getElementById('liveProgressBar');
     const servicesGrid = document.getElementById('servicesGrid');
-    const pagesListCard = document.getElementById('pagesListCard');
+    const webPagesListCard = document.getElementById('webPagesListCard');
+    const webPagesCountBadge = document.getElementById('webPagesCountBadge');
+    const apiPagesListCard = document.getElementById('apiPagesListCard');
+    const apiPagesCountBadge = document.getElementById('apiPagesCountBadge');
     const liveLogBox = document.getElementById('liveLogBox');
+
+    // Daftar lengkap seluruh halaman web & aset PWA yang berjalan di aplikasi
+    const RUNNING_WEB_PAGES = [
+      { name: 'Beranda Utama Studio', path: '/index.html', href: 'index.html', kind: 'html', openable: true },
+      { name: 'Halaman Login & Daftar Akun', path: '/login.html', href: 'login.html', kind: 'html', openable: true },
+      { name: 'Restorasi HD Foto 4K', path: '/hd.html', href: 'hd.html', kind: 'html', openable: true },
+      { name: 'Restorasi HD Video 4K', path: '/video.html', href: 'video.html', kind: 'html', openable: true },
+      { name: 'Kamera Potret AI Studio', path: '/potret.html', href: 'potret.html', kind: 'html', openable: true },
+      { name: 'Tukar Kode Promo & Voucher', path: '/promo.html', href: 'promo.html', kind: 'html', openable: true },
+      { name: 'Profil & Pengaturan Akun', path: '/profile.html', href: 'profile.html', kind: 'html', openable: true },
+      { name: 'Panel Owner Utama', path: '/owner.html', href: 'owner.html', kind: 'html', openable: true },
+      { name: 'Panel Owner Cadangan', path: '/owner_2.html', href: 'owner_2.html', kind: 'html', openable: true },
+      { name: 'Live System Ping Monitor', path: '/ping.html', href: 'ping.html', kind: 'html', openable: true },
+      { name: 'Web App Manifest (PWA)', path: '/manifest.json', href: 'manifest.json', kind: 'pwa', openable: false },
+      { name: 'Service Worker Offline', path: '/sw.js', href: 'sw.js', kind: 'pwa', openable: false }
+    ];
 
     let isLiveRunning = true;
     let isFetchingPing = false;
@@ -384,6 +455,69 @@
       `;
     }
 
+    // Ping langsung semua halaman web aktif dari browser
+    async function pingAllWebPages() {
+      const checks = RUNNING_WEB_PAGES.map(async (page) => {
+        const start = performance.now();
+        try {
+          const res = await fetch(`${page.href}?_ping=${Date.now()}`, {
+            method: 'GET',
+            cache: 'no-store'
+          });
+          const latencyMs = Math.max(1, Math.round(performance.now() - start));
+          const ok = res.ok;
+          return {
+            ...page,
+            ok,
+            statusCode: res.status,
+            latencyMs,
+            detail: ok ? `HTTP ${res.status} Aktif` : `HTTP ${res.status} Tidak Ditemukan`
+          };
+        } catch (err) {
+          const latencyMs = Math.max(1, Math.round(performance.now() - start));
+          return {
+            ...page,
+            ok: false,
+            statusCode: 0,
+            latencyMs,
+            detail: err.message || 'Gagal diakses'
+          };
+        }
+      });
+
+      return Promise.all(checks);
+    }
+
+    function renderWebPagesList(results) {
+      const onlineCount = results.filter(r => r.ok).length;
+      webPagesCountBadge.textContent = `${onlineCount}/${results.length} Aktif`;
+
+      webPagesListCard.innerHTML = results.map(p => {
+        const st = p.ok ? 'online' : 'error';
+        const tagLabel = p.kind === 'pwa' ? 'PWA' : 'PAGE';
+        const openBtnHtml = (p.openable && p.ok)
+          ? `<a class="open-page-link" href="${p.href}" target="_blank" rel="noopener">Buka ↗</a>`
+          : '';
+
+        return `
+          <div class="page-row">
+            <div class="page-info">
+              <div class="page-title-row">
+                <span class="page-title">${p.name}</span>
+                <span class="page-type-tag ${p.kind}">${tagLabel}</span>
+              </div>
+              <span class="page-path">${p.path} • ${p.detail}</span>
+            </div>
+            <div class="page-right">
+              ${openBtnHtml}
+              <span class="latency-badge">${p.latencyMs} ms</span>
+              <span class="status-pill ${st}">${p.ok ? 'ONLINE' : 'OFFLINE'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     async function runAllPings() {
       if (isFetchingPing) return;
       isFetchingPing = true;
@@ -392,20 +526,29 @@
       pingNowBtn.disabled = true;
 
       try {
-        const res = await fetch(`/api/ping?t=${Date.now()}`, { cache: 'no-store' });
-        const data = await res.json();
+        // Jalankan ping /api/ping dan ping seluruh halaman web secara paralel
+        const [apiResult, webPageResults] = await Promise.all([
+          fetch(`/api/ping?t=${Date.now()}`, { cache: 'no-store' }).then(r => r.json()),
+          pingAllWebPages()
+        ]);
+
         pingCount += 1;
+        renderWebPagesList(webPageResults);
 
-        const isOnline = data.status === 'online';
-        overallDot.className = `pulse-dot ${isOnline ? 'online' : 'degraded'}`;
-        overallStatusText.textContent = isOnline
-          ? 'Semua Sistem Utama Online'
-          : 'Sebagian Layanan Perlu Perhatian';
+        const allWebOk = webPageResults.every(p => p.ok);
+        const isBackendOnline = apiResult.status === 'online';
+        const isEverythingOnline = isBackendOnline && allWebOk;
 
-        const timeStr = new Date(data.timestamp || Date.now()).toLocaleTimeString('id-ID');
-        summaryMetaText.textContent = `Ping #${pingCount} • Total: ${data.totalLatencyMs || 0} ms • Update: ${timeStr}`;
+        overallDot.className = `pulse-dot ${isEverythingOnline ? 'online' : 'degraded'}`;
+        overallStatusText.textContent = isEverythingOnline
+          ? 'Semua Layanan & Halaman Online'
+          : 'Sebagian Layanan atau Halaman Perlu Perhatian';
 
-        const svc = data.services || {};
+        const activePagesCount = webPageResults.filter(p => p.ok).length;
+        const timeStr = new Date(apiResult.timestamp || Date.now()).toLocaleTimeString('id-ID');
+        summaryMetaText.textContent = `Ping #${pingCount} • Halaman: ${activePagesCount}/${webPageResults.length} • Backend: ${apiResult.totalLatencyMs || 0} ms • Update: ${timeStr}`;
+
+        const svc = apiResult.services || {};
         pushLatencySample('supabase', svc.supabase?.latencyMs, svc.supabase?.ok);
         pushLatencySample('upstash', svc.upstash?.latencyMs, svc.upstash?.ok);
         pushLatencySample('apikey', svc.apikey?.latencyMs, svc.apikey?.ok);
@@ -420,14 +563,20 @@
           renderServiceCard('whatsapp', 'Channel WhatsApp', svc.whatsapp)
         ].join('');
 
-        const pages = Array.isArray(data.pages) ? data.pages : [];
-        if (pages.length > 0) {
-          pagesListCard.innerHTML = pages.map(p => {
+        const backendEndpoints = Array.isArray(apiResult.pages) ? apiResult.pages : [];
+        const okEndpoints = backendEndpoints.filter(p => p.ok).length;
+        apiPagesCountBadge.textContent = `${okEndpoints}/${backendEndpoints.length} Aktif`;
+
+        if (backendEndpoints.length > 0) {
+          apiPagesListCard.innerHTML = backendEndpoints.map(p => {
             const st = p.ok ? 'online' : 'error';
             return `
               <div class="page-row">
                 <div class="page-info">
-                  <span class="page-title">${p.name}</span>
+                  <div class="page-title-row">
+                    <span class="page-title">${p.name}</span>
+                    <span class="page-type-tag api">API</span>
+                  </div>
                   <span class="page-path">${p.path} • ${p.detail}</span>
                 </div>
                 <div class="page-right">
@@ -440,8 +589,8 @@
         }
 
         appendLiveLog(
-          isOnline,
-          `Supabase: ${svc.supabase?.status || '-'} | Store: ${svc.kenzzstore?.latencyMs || 0}ms | WA Channel: ${svc.whatsapp?.latencyMs || 0}ms`
+          isEverythingOnline,
+          `Pages: ${activePagesCount}/${webPageResults.length} OK | Supabase: ${svc.supabase?.status || '-'} | Store: ${svc.kenzzstore?.latencyMs || 0}ms`
         );
       } catch (err) {
         overallDot.className = 'pulse-dot offline';
