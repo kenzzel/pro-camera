@@ -5,11 +5,31 @@ export default async function handler(req, res) {
   const host = req.headers.host || 'localhost:3000';
   const baseUrl = `${proto}://${host}`;
 
-  const SUPABASE_URL = process.env.SUPABASE_URL;
-  const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const UPSTASH_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-  const UPSTASH_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-  const KENZZSTORE_URL = process.env.KENZZSTORE_URL || 'https://kenzzstore.vercel.app';
+  const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim().replace(/\/$/, '');
+  const SUPABASE_KEY = (
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_KEY ||
+    process.env.SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    ''
+  ).trim();
+
+  const UPSTASH_URL = (process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || '').trim().replace(/\/$/, '');
+  const UPSTASH_TOKEN = (process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || '').trim();
+  const KENZZSTORE_URL = (process.env.KENZZSTORE_URL || 'https://kenzzstore.vercel.app').trim();
+
+  function buildSupabaseHeaders(key) {
+    const h = {
+      apikey: key,
+      'Content-Type': 'application/json'
+    };
+    // Hanya kirim Authorization Bearer jika key adalah JWT (eyJ...),
+    // karena key baru Supabase (sb_secret_ / sb_publishable_) akan ditolak 403 jika dikirim di Bearer
+    if (key.startsWith('eyJ')) {
+      h.Authorization = `Bearer ${key}`;
+    }
+    return h;
+  }
 
   async function measure(fn) {
     const t0 = Date.now();
@@ -28,22 +48,25 @@ export default async function handler(req, res) {
 
   // 1. Cek Supabase (Database + Storage)
   const checkSupabase = measure(async () => {
-    if (!SUPABASE_URL || !SERVICE_KEY) {
-      return { ok: false, status: 'unconfigured', detail: 'SUPABASE_URL / KEY belum diisi' };
+    if (!SUPABASE_URL || !SUPABASE_KEY) {
+      return { ok: false, status: 'unconfigured', detail: 'SUPABASE_URL / KEY belum diisi di Vercel' };
     }
-    const headers = {
-      apikey: SERVICE_KEY,
-      Authorization: `Bearer ${SERVICE_KEY}`,
-      'Content-Type': 'application/json'
-    };
+    const headers = buildSupabaseHeaders(SUPABASE_KEY);
     const [dbRes, stRes] = await Promise.all([
       fetch(`${SUPABASE_URL}/rest/v1/hd_history?select=id&limit=1`, { headers }),
       fetch(`${SUPABASE_URL}/storage/v1/bucket/hd-media`, { headers })
     ]);
+
     if (!dbRes.ok) {
-      return { ok: false, status: 'error', detail: `DB HTTP ${dbRes.status}` };
+      let errMsg = `DB HTTP ${dbRes.status}`;
+      try {
+        const errBody = await dbRes.json();
+        if (errBody && errBody.message) errMsg = `HTTP ${dbRes.status}: ${errBody.message}`;
+      } catch (e) {}
+      return { ok: false, status: 'error', detail: errMsg };
     }
-    const bucketNote = stRes.ok ? 'DB & Storage Aktif' : `DB Aktif (Bucket HTTP ${stRes.status})`;
+
+    const bucketNote = stRes.ok ? 'DB & Storage Aktif' : `DB Aktif (Storage HTTP ${stRes.status})`;
     return { ok: true, status: 'online', detail: bucketNote };
   });
 
@@ -62,7 +85,7 @@ export default async function handler(req, res) {
     return { ok: true, status: 'online', detail: uJson.result === 'PONG' ? 'PONG (Connected)' : 'Connected' };
   });
 
-  // 3. Cek AI API Key (ambil dari /api/config atau env)
+  // 3. Cek AI API Key
   const checkApiKey = measure(async () => {
     let activeKey = process.env.AI_API_KEY || process.env.OPENAI_API_KEY || 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno';
     try {
@@ -129,7 +152,6 @@ export default async function handler(req, res) {
     pageTargets.map(async (item) => {
       const resMeasure = await measure(async () => {
         const pRes = await fetch(`${baseUrl}${item.path}`, { method: 'GET' });
-        // Untuk /api/limit, 404 (user tidak ditemukan) menandakan endpoint aktif merespons
         const isApiCheck = item.path.startsWith('/api/');
         const alive = pRes.ok || (isApiCheck && (pRes.status === 400 || pRes.status === 404));
         return {
