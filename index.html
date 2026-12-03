@@ -80,10 +80,13 @@
     .brand-sub { font-size: 0.68rem; font-weight: 700; color: var(--cyan); }
 
     .header-right-group { display: flex; align-items: center; gap: 8px; }
-    .owner-link {
-      font-size: 0.68rem; font-weight: 800; color: var(--muted);
-      text-decoration: none; border: 1px solid var(--border-subtle);
-      padding: 6px 10px; border-radius: 999px;
+    .install-app-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.68rem; font-weight: 900; color: #020617;
+      background: linear-gradient(135deg, #00f0ff 0%, #38bdf8 100%);
+      border: none; padding: 6px 11px; border-radius: 999px;
+      cursor: pointer; white-space: nowrap;
+      box-shadow: 0 2px 10px rgba(0, 240, 255, 0.3);
     }
     .header-profile-pill {
       display: inline-flex; align-items: center; gap: 8px;
@@ -106,6 +109,29 @@
     .header-profile-name {
       font-size: 0.76rem; font-weight: 800; color: #ffffff;
       max-width: 96px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* Modal Panduan Install Manual (iOS / Browser Tanpa Prompt Otomatis) */
+    .install-modal-overlay {
+      position: fixed; inset: 0; z-index: 9500;
+      background: rgba(4, 6, 9, 0.86); backdrop-filter: blur(12px);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .install-modal-box {
+      width: 100%; max-width: 400px; background: var(--glass-panel);
+      border: 1.5px solid rgba(0, 240, 255, 0.4); border-radius: 22px;
+      padding: 22px 18px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .install-modal-box h3 { font-size: 0.98rem; font-weight: 900; color: #ffffff; }
+    .install-modal-box p { font-size: 0.78rem; color: #cbd5e1; line-height: 1.5; }
+    .install-step-list {
+      background: rgba(6, 9, 15, 0.85); border: 1px solid var(--border-subtle);
+      border-radius: 14px; padding: 12px 14px; font-size: 0.76rem; color: #e2e8f0;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .install-close-btn {
+      background: linear-gradient(135deg, #00f0ff, #3b82f6); color: #020617;
+      border: none; padding: 11px; border-radius: 12px; font-size: 0.82rem; font-weight: 900; cursor: pointer;
     }
 
     .container { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 15px; }
@@ -412,6 +438,16 @@
     </div>
   </div>
 
+  <!-- Modal Panduan Install App jika browser tidak mendukung prompt otomatis (misal Safari iOS) -->
+  <div class="install-modal-overlay hidden" id="installGuideModal">
+    <div class="install-modal-box">
+      <h3>Install Aplikasi Ultra-HD</h3>
+      <p>Pasang Ultra-HD Studio ke layar utama perangkat Anda agar lebih cepat dan berjalan layar penuh:</p>
+      <div class="install-step-list" id="installGuideSteps"></div>
+      <button class="install-close-btn" id="closeInstallModalBtn" type="button">Mengerti</button>
+    </div>
+  </div>
+
   <header>
     <div>
       <div class="brand-title">ULTRA-HD STUDIO</div>
@@ -419,7 +455,15 @@
     </div>
 
     <div class="header-right-group">
-      <a class="owner-link" href="owner.html">Owner</a>
+      <!-- Tombol Install App (otomatis sembunyi jika app sudah terpasang) -->
+      <button class="install-app-btn hidden" id="installAppBtn" type="button">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Install App</span>
+      </button>
 
       <!-- Bulatan Profil di Pojok Kanan Atas -->
       <a class="header-profile-pill hidden" id="headerProfilePill" href="profile.html" title="Buka Profil">
@@ -686,6 +730,7 @@
     }
 
     let activeUsername = localStorage.getItem('uhd_account_user') || '';
+    let deferredInstallPrompt = null;
     let globalConfig = {
       siteOpen: true,
       maintenanceMsg: 'Website sedang dalam pemeliharaan oleh Owner.',
@@ -699,6 +744,11 @@
     const maintenanceText = document.getElementById('maintenanceText');
     const announcementBar = document.getElementById('announcementBar');
     const announcementText = document.getElementById('announcementText');
+
+    const installAppBtn = document.getElementById('installAppBtn');
+    const installGuideModal = document.getElementById('installGuideModal');
+    const installGuideSteps = document.getElementById('installGuideSteps');
+    const closeInstallModalBtn = document.getElementById('closeInstallModalBtn');
 
     const headerProfilePill = document.getElementById('headerProfilePill');
     const headerAvatarCircle = document.getElementById('headerAvatarCircle');
@@ -715,6 +765,67 @@
     const menuPotret = document.getElementById('menuPotret');
     const menuHdPhoto = document.getElementById('menuHdPhoto');
     const menuHdVideo = document.getElementById('menuHdVideo');
+
+    // Deteksi apakah aplikasi sudah terinstal / berjalan dalam mode PWA standalone
+    function isAppInstalled() {
+      return window.matchMedia('(display-mode: standalone)').matches ||
+             window.navigator.standalone === true ||
+             localStorage.getItem('uhd_pwa_installed') === 'true';
+    }
+
+    function updateInstallButtonVisibility() {
+      if (isAppInstalled()) {
+        installAppBtn.classList.add('hidden');
+      } else {
+        installAppBtn.classList.remove('hidden');
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallButtonVisibility();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      localStorage.setItem('uhd_pwa_installed', 'true');
+      deferredInstallPrompt = null;
+      installAppBtn.classList.add('hidden');
+    });
+
+    installAppBtn.addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          localStorage.setItem('uhd_pwa_installed', 'true');
+          installAppBtn.classList.add('hidden');
+        }
+        deferredInstallPrompt = null;
+        return;
+      }
+
+      // Fallback panduan jika dibuka dari Safari iOS atau browser tanpa prompt otomatis
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      if (isIOS) {
+        installGuideSteps.innerHTML = `
+          <div>1. Ketuk ikon <strong>Bagikan (Share)</strong> di bilah bawah Safari.</div>
+          <div>2. Gulir ke bawah lalu pilih <strong>Tambah ke Layar Utama (Add to Home Screen)</strong>.</div>
+          <div>3. Ketuk <strong>Tambah (Add)</strong> di pojok kanan atas.</div>
+        `;
+      } else {
+        installGuideSteps.innerHTML = `
+          <div>1. Ketuk ikon <strong>Menu (⋮)</strong> di pojok kanan atas browser.</div>
+          <div>2. Pilih <strong>Tambahkan ke layar utama</strong> atau <strong>Install aplikasi</strong>.</div>
+          <div>3. Konfirmasi <strong>Install</strong> untuk memasang Ultra-HD Studio.</div>
+        `;
+      }
+      installGuideModal.classList.remove('hidden');
+    });
+
+    closeInstallModalBtn.addEventListener('click', () => {
+      installGuideModal.classList.add('hidden');
+    });
 
     function applyGlobalSettings() {
       if (globalConfig.siteOpen === false) {
@@ -814,6 +925,8 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
+      updateInstallButtonVisibility();
+
       if (!activeUsername) {
         window.location.replace('login.html');
         return;
