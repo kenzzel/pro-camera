@@ -9,13 +9,15 @@
   <style>
     :root {
       --bg-obsidian: #040609;
-      --glass-panel: rgba(14, 18, 27, 0.86);
+      --glass-panel: rgba(14, 18, 27, 0.88);
       --cyan: #00f0ff;
       --indigo: #6366f1;
       --platinum: #f8fafc;
       --muted: #94a3b8;
       --border-subtle: rgba(255, 255, 255, 0.11);
       --border-glow: rgba(0, 240, 255, 0.45);
+      --green: #34d399;
+      --red: #f87171;
     }
 
     * {
@@ -30,7 +32,7 @@
         radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.08), transparent 38%),
         radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.09), transparent 42%);
       color: var(--platinum); min-height: 100vh;
-      display: flex; flex-direction: column; align-items: center; padding: 14px 14px 36px;
+      display: flex; flex-direction: column; align-items: center; padding: 14px 14px 40px;
     }
 
     .announcement-bar {
@@ -127,19 +129,24 @@
     .photo-top-bar { width: 100%; display: flex; gap: 10px; margin-bottom: 14px; }
     .photo-top-bar.hidden { display: none; }
     .gallery-upload-btn {
-      flex: 1; background: linear-gradient(135deg, rgba(0, 240, 255, 0.12), rgba(99, 102, 241, 0.15));
-      border: 1.5px solid rgba(0, 240, 255, 0.38); color: var(--platinum);
-      padding: 13px 16px; border-radius: 14px; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+      flex: 1; background: linear-gradient(135deg, rgba(0, 240, 255, 0.14), rgba(99, 102, 241, 0.18));
+      border: 1.5px solid rgba(0, 240, 255, 0.42); color: var(--platinum);
+      padding: 14px 16px; border-radius: 14px; font-size: 0.86rem; font-weight: 800; cursor: pointer;
     }
     .gallery-upload-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .photo-empty-state {
       width: 100%; background: var(--glass-panel); border: 1.5px dashed rgba(255, 255, 255, 0.16);
-      border-radius: 22px; padding: 46px 22px; text-align: center;
+      border-radius: 22px; padding: 48px 22px; text-align: center;
       display: flex; flex-direction: column; align-items: center; gap: 12px;
     }
+    .empty-icon-circle {
+      width: 54px; height: 54px; border-radius: 16px;
+      background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.35);
+      display: flex; align-items: center; justify-content: center;
+    }
     .photo-empty-state h3 { font-size: 1rem; font-weight: 800; color: #ffffff; }
-    .photo-empty-state p { font-size: 0.8rem; color: var(--muted); max-width: 350px; line-height: 1.45; }
+    .photo-empty-state p { font-size: 0.8rem; color: var(--muted); max-width: 360px; line-height: 1.5; }
 
     .studio-stage-card {
       width: 100%; background: var(--glass-panel); border: 1.5px solid var(--border-subtle);
@@ -147,7 +154,7 @@
     }
     .studio-stage-card.show { display: flex; }
     .photo-stage-preview {
-      position: relative; width: 100%; min-height: 260px; max-height: 62vh;
+      position: relative; width: 100%; min-height: 270px; max-height: 62vh;
       background: #020305; display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
     .photo-stage-preview img {
@@ -165,7 +172,7 @@
       position: absolute; top: 12px; right: 12px; z-index: 8;
       background: rgba(6, 10, 18, 0.85); backdrop-filter: blur(8px);
       border: 1px solid rgba(0, 240, 255, 0.42); color: var(--cyan);
-      padding: 5px 10px; border-radius: 8px; font-size: 0.66rem; font-weight: 800;
+      padding: 6px 11px; border-radius: 8px; font-size: 0.68rem; font-weight: 800;
       cursor: pointer; user-select: none;
     }
     .compare-hold-btn:active { background: var(--cyan); color: #020617; }
@@ -188,28 +195,38 @@
 
     .stage-controls { padding: 15px 16px 18px; display: flex; flex-direction: column; gap: 11px; }
 
+    .control-row-card {
+      background: rgba(6, 9, 15, 0.85); border: 1px solid var(--border-subtle);
+      padding: 10px 12px; border-radius: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
     .wm-toggle-label {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      background: rgba(6, 9, 15, 0.85); border: 1px solid var(--border-subtle);
-      padding: 9px 12px; border-radius: 11px; font-size: 0.74rem; font-weight: 700;
+      font-size: 0.75rem; font-weight: 700; color: #e2e8f0; cursor: pointer;
     }
     .wm-toggle-label input { accent-color: #00f0ff; width: 16px; height: 16px; }
+
+    .sharp-slider-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.74rem; font-weight: 700; color: #cbd5e1;
+    }
+    .sharp-slider-head span:last-child { color: var(--cyan); font-weight: 800; }
+    .control-row-card input[type="range"] { width: 100%; accent-color: #00f0ff; }
 
     .status-banner-box {
       padding: 10px 14px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; text-align: center;
       background: rgba(255, 255, 255, 0.04); border: 1.5px solid rgba(148, 163, 184, 0.35); color: #e2e8f0;
     }
-    .status-banner-box.enhanced { border-color: var(--cyan); color: #ffffff; }
+    .status-banner-box.enhanced { border-color: var(--cyan); color: #ffffff; background: rgba(0, 240, 255, 0.06); }
 
-    .res-selector-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .res-selector-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .res-card-btn {
       background: rgba(255, 255, 255, 0.035); border: 1.5px solid var(--border-subtle);
-      color: var(--muted); padding: 11px 6px; border-radius: 12px;
+      color: var(--muted); padding: 11px 4px; border-radius: 12px;
       display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
     }
-    .res-card-btn.active { border-color: var(--cyan); color: #ffffff; background: rgba(0, 240, 255, 0.12); }
-    .res-title { font-size: 0.88rem; font-weight: 800; }
-    .res-tag { font-size: 0.62rem; font-weight: 700; }
+    .res-card-btn.active { border-color: var(--cyan); color: #ffffff; background: rgba(0, 240, 255, 0.13); }
+    .res-title { font-size: 0.85rem; font-weight: 800; }
+    .res-tag { font-size: 0.6rem; font-weight: 700; }
 
     .hd-action-btn {
       width: 100%; padding: 14px 18px; border-radius: 14px; border: none;
@@ -275,8 +292,15 @@
     </div>
 
     <div class="photo-empty-state" id="photoEmptyState">
+      <div class="empty-icon-circle">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <polyline points="21 15 16 10 5 21"></polyline>
+        </svg>
+      </div>
       <h3 id="emptyTitle">Belum Ada Foto Dipilih</h3>
-      <p id="emptyDesc">Ketuk <strong>Pilih Foto dari Galeri HP</strong> untuk menajamkan foto buram/blur hingga <strong>4K Ultra-HD</strong>. Hasil otomatis tersimpan di riwayat akun Anda.</p>
+      <p id="emptyDesc">Ketuk <strong>Pilih Foto dari Galeri HP</strong> untuk menajamkan foto buram/blur hingga <strong>4K Ultra-HD</strong> tanpa mengubah kecerahan warna asli. Hasil otomatis tersimpan di riwayat akun Anda.</p>
     </div>
 
     <div class="studio-stage-card" id="studioStageCard">
@@ -300,37 +324,49 @@
       </div>
 
       <div class="stage-controls">
-        <label class="wm-toggle-label">
-          <span>Tambahkan Watermark Studio di Foto</span>
-          <input type="checkbox" id="watermarkToggle" />
-        </label>
+        <div class="control-row-card">
+          <div class="sharp-slider-head">
+            <span>Mode Ketajaman De-Blur</span>
+            <span id="sharpModeLabel">Otomatis AI</span>
+          </div>
+          <input type="range" id="sharpBoostSlider" min="0" max="3" step="1" value="0" />
+          <label class="wm-toggle-label">
+            <span>Tambahkan Watermark Studio di Foto</span>
+            <input type="checkbox" id="watermarkToggle" />
+          </label>
+        </div>
 
         <div class="status-banner-box" id="stageStatusBox">
           <span id="stageStatusText">Siap mempertajam foto.</span>
         </div>
 
         <div class="res-selector-grid">
-          <button class="res-card-btn active" data-preset="2x" type="button">
-            <span class="res-title">2× HD</span>
-            <span class="res-tag">1080p Crisp</span>
+          <button class="res-card-btn" data-preset="720p" type="button">
+            <span class="res-title">720p</span>
+            <span class="res-tag">HD Crisp</span>
           </button>
-          <button class="res-card-btn" data-preset="3x" type="button">
-            <span class="res-title">3× QHD</span>
-            <span class="res-tag">2K Detail</span>
+          <button class="res-card-btn active" data-preset="1080p" type="button">
+            <span class="res-title">1080p</span>
+            <span class="res-tag">Full HD</span>
           </button>
-          <button class="res-card-btn" data-preset="4x" type="button">
-            <span class="res-title">4× UHD</span>
-            <span class="res-tag">4K Maksimal</span>
+          <button class="res-card-btn" data-preset="2k" type="button">
+            <span class="res-title">2K</span>
+            <span class="res-tag">QHD Detail</span>
+          </button>
+          <button class="res-card-btn" data-preset="4k" type="button">
+            <span class="res-title">4K</span>
+            <span class="res-tag">Ultra-HD</span>
           </button>
         </div>
 
         <button class="hd-action-btn" id="runHdPhotoBtn" type="button">
-          <span id="runHdPhotoBtnLabel">Jernihkan & Tingkatkan ke Ultra-HD</span>
+          <span id="runHdPhotoBtnLabel">Jernihkan & Tingkatkan ke 1080p Full HD</span>
         </button>
 
         <div class="secondary-actions">
           <a class="sec-btn" id="stageDownloadBtn" href="#" download="UltraHD-Photo.jpg">Unduh Foto</a>
-          <button class="sec-btn danger" id="stageDeleteBtn" type="button">Hapus Foto</button>
+          <button class="sec-btn" id="changePhotoBtn" type="button">Ganti Foto</button>
+          <button class="sec-btn danger" id="stageDeleteBtn" type="button">Hapus</button>
         </div>
       </div>
     </div>
@@ -348,7 +384,7 @@
     let maxPhotoLimit = 5;
     let activeUsername = localStorage.getItem('uhd_account_user') || '';
     let remainingPhotoLimit = 5;
-    let selectedPreset = '2x';
+    let selectedPreset = '1080p';
     let globalConfig = {
       apiKey: 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno',
       model: 'blenger/deepseek-v4.1-flash',
@@ -363,10 +399,18 @@
     };
 
     const PRESETS = {
-      '2x': { label: '2× HD (1080p)', targetMax: 2048, sharp: 1.25 },
-      '3x': { label: '3× QHD (2K)', targetMax: 2880, sharp: 1.50 },
-      '4x': { label: '4× UHD (4K)', targetMax: 3840, sharp: 1.75 }
+      '720p': { label: '720p HD', targetMax: 1280, sharp: 1.05 },
+      '1080p': { label: '1080p Full HD', targetMax: 1920, sharp: 1.30 },
+      '2k': { label: '2K QHD', targetMax: 2560, sharp: 1.50 },
+      '4k': { label: '4K Ultra-HD', targetMax: 3840, sharp: 1.72 }
     };
+
+    const SHARP_MODES = [
+      { name: 'Otomatis AI', mult: 1.0 },
+      { name: 'Natural Lembut', mult: 0.8 },
+      { name: 'Tajam Presisi', mult: 1.2 },
+      { name: 'Ekstra De-Blur', mult: 1.42 }
+    ];
 
     const RING_CIRCUMFERENCE = 2 * Math.PI * 48;
 
@@ -391,6 +435,8 @@
     const stagePhotoImg = document.getElementById('stagePhotoImg');
     const photoMetaBadge = document.getElementById('photoMetaBadge');
     const compareHoldBtn = document.getElementById('compareHoldBtn');
+    const sharpBoostSlider = document.getElementById('sharpBoostSlider');
+    const sharpModeLabel = document.getElementById('sharpModeLabel');
     const watermarkToggle = document.getElementById('watermarkToggle');
     const stageStatusBox = document.getElementById('stageStatusBox');
     const stageStatusText = document.getElementById('stageStatusText');
@@ -399,6 +445,7 @@
     const runHdPhotoBtn = document.getElementById('runHdPhotoBtn');
     const runHdPhotoBtnLabel = document.getElementById('runHdPhotoBtnLabel');
     const stageDownloadBtn = document.getElementById('stageDownloadBtn');
+    const changePhotoBtn = document.getElementById('changePhotoBtn');
     const stageDeleteBtn = document.getElementById('stageDeleteBtn');
 
     const hdLoadingOverlay = document.getElementById('hdLoadingOverlay');
@@ -415,7 +462,12 @@
     let isProcessing = false;
     let currentPhoto = null;
 
-    // WebGL Edge Sharpening Shader (Zero brightness shift)
+    sharpBoostSlider.addEventListener('input', () => {
+      const idx = Number(sharpBoostSlider.value) || 0;
+      sharpModeLabel.textContent = SHARP_MODES[idx]?.name || 'Otomatis AI';
+    });
+
+    // WebGL Adaptive Edge De-Blur Shader (Menjaga warna & kecerahan asli 100%)
     const glPhotoSharpener = (() => {
       const gl = glPhotoCanvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
       if (!gl) return null;
@@ -495,13 +547,13 @@
       const uRadius = gl.getUniformLocation(prog, 'uRadius');
 
       return {
-        render(imgEl, srcW, srcH, outW, outH, sharpAmount) {
+        render(sourceEl, srcW, srcH, outW, outH, sharpAmount) {
           glPhotoCanvas.width = outW;
           glPhotoCanvas.height = outH;
           gl.viewport(0, 0, outW, outH);
           gl.useProgram(prog);
           gl.bindTexture(gl.TEXTURE_2D, tex);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imgEl);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sourceEl);
 
           const scaleRatio = Math.max(1, outW / Math.max(1, srcW));
           const radius = Math.min(2.4, Math.max(1.0, scaleRatio * 0.95));
@@ -518,10 +570,10 @@
     resCardBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         if (isProcessing) return;
-        selectedPreset = btn.dataset.preset || '2x';
+        selectedPreset = btn.dataset.preset || '1080p';
         resCardBtns.forEach(b => b.classList.toggle('active', b === btn));
-        if (currentPhoto) {
-          runHdPhotoBtnLabel.textContent = `Tingkatkan ke ${PRESETS[selectedPreset].label}`;
+        if (currentPhoto && remainingPhotoLimit > 0) {
+          runHdPhotoBtnLabel.textContent = `Jernihkan & Tingkatkan ke ${PRESETS[selectedPreset].label}`;
         }
       });
     });
@@ -612,7 +664,7 @@
         uploadPhotoBtn.disabled = false;
         uploadPhotoBtnLabel.textContent = 'Pilih Foto dari Galeri HP';
         emptyTitle.textContent = 'Belum Ada Foto Dipilih';
-        emptyDesc.innerHTML = `Ketuk <strong>Pilih Foto dari Galeri HP</strong> untuk menajamkan foto buram/blur hingga <strong>4K Ultra-HD</strong>. Hasil otomatis tersimpan di riwayat akun Anda.`;
+        emptyDesc.innerHTML = `Ketuk <strong>Pilih Foto dari Galeri HP</strong> untuk menajamkan foto buram/blur hingga <strong>4K Ultra-HD</strong> tanpa mengubah kecerahan warna asli. Hasil otomatis tersimpan di riwayat akun Anda.`;
       }
     }
 
@@ -664,7 +716,7 @@
     async function analyzePhotoBlurWithAI(imgEl, presetLabel, baseSharp) {
       try {
         const sampleUrl = capturePhotoSampleDataUrl(imgEl);
-        const promptText = `Analisa tingkat blur pada foto ini untuk target ${presetLabel}. Tentukan nilai sharpAmount (0.90 sampai 1.90) tanpa mengubah kecerahan warna asli. Balas JSON saja: {"sharpAmount": 1.35, "diagnosis": "ringkasan 4 kata"}`;
+        const promptText = `Analisa tingkat blur pada foto ini untuk target ${presetLabel}. Tentukan nilai sharpAmount (0.90 sampai 1.85) tanpa mengubah kecerahan warna asli. Balas JSON saja: {"sharpAmount": 1.35, "diagnosis": "ringkasan 4 kata"}`;
         const userContent = sampleUrl
           ? [{ type: 'text', text: promptText }, { type: 'image_url', image_url: { url: sampleUrl } }]
           : promptText;
@@ -678,7 +730,7 @@
         if (match) {
           const p = JSON.parse(match[0]);
           return {
-            sharpAmount: Math.max(0.85, Math.min(1.95, Number(p.sharpAmount) || baseSharp)),
+            sharpAmount: Math.max(0.85, Math.min(1.9, Number(p.sharpAmount) || baseSharp)),
             diagnosis: String(p.diagnosis || 'Penajaman detail aktif').slice(0, 45)
           };
         }
@@ -707,10 +759,13 @@
       });
     }
 
-    uploadPhotoBtn.addEventListener('click', () => {
+    function openGalleryPicker() {
       if (isProcessing || remainingPhotoLimit <= 0) return;
       photoFileInput.click();
-    });
+    }
+
+    uploadPhotoBtn.addEventListener('click', openGalleryPicker);
+    changePhotoBtn.addEventListener('click', openGalleryPicker);
 
     photoFileInput.addEventListener('change', (e) => {
       const file = e.target.files?.[0];
@@ -777,13 +832,13 @@
         runHdPhotoBtnLabel.textContent = `Limit Hari Ini Habis (0/${maxPhotoLimit})`;
       } else {
         runHdPhotoBtn.disabled = false;
-        runHdPhotoBtnLabel.textContent = `Tingkatkan ke ${PRESETS[selectedPreset].label}`;
+        runHdPhotoBtnLabel.textContent = `Jernihkan & Tingkatkan ke ${PRESETS[selectedPreset].label}`;
       }
 
       const stamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
       stageDownloadBtn.href = activeUrl;
       stageDownloadBtn.download = currentPhoto.isHD
-        ? `UltraHD-Photo-${stamp}.jpg`
+        ? `UltraHD-${currentPhoto.resLabel.replace(/\s+/g, '')}-${stamp}.jpg`
         : `Foto-Asli-${stamp}.jpg`;
     }
 
@@ -795,7 +850,10 @@
         return;
       }
 
-      const preset = PRESETS[selectedPreset] || PRESETS['2x'];
+      const preset = PRESETS[selectedPreset] || PRESETS['1080p'];
+      const modeIdx = Number(sharpBoostSlider.value) || 0;
+      const modeMult = SHARP_MODES[modeIdx]?.mult || 1.0;
+
       const srcImg = currentPhoto.imgElement;
       const srcW = currentPhoto.origW;
       const srcH = currentPhoto.origH;
@@ -808,15 +866,16 @@
       hdLoadingOverlay.classList.add('show');
 
       try {
-        await animateProgress(1, 22, 350);
+        await animateProgress(1, 22, 320);
         const aiParams = await analyzePhotoBlurWithAI(srcImg, preset.label, preset.sharp);
+        const finalSharpness = Math.max(0.75, Math.min(2.1, aiParams.sharpAmount * modeMult));
         loadingSubtext.textContent = `${aiParams.diagnosis} • Merender WebGL Ultra-HD...`;
 
-        const scale = Math.max(1.5, preset.targetMax / Math.max(srcW, srcH));
+        const scale = Math.max(1.25, preset.targetMax / Math.max(srcW, srcH));
         const outW = Math.min(4096, Math.round(srcW * scale));
         const outH = Math.min(4096, Math.round(srcH * scale));
 
-        await animateProgress(22, 58, 350);
+        await animateProgress(22, 58, 320);
 
         outPhotoCanvas.width = outW;
         outPhotoCanvas.height = outH;
@@ -824,8 +883,17 @@
         outCtx.imageSmoothingQuality = 'high';
 
         if (glPhotoSharpener) {
-          const sharpSurface = glPhotoSharpener.render(srcImg, srcW, srcH, outW, outH, aiParams.sharpAmount);
-          outCtx.drawImage(sharpSurface, 0, 0, outW, outH);
+          // Multi-pass rendering untuk upscale tinggi (2K/4K) agar hasil tetap renyah tanpa pecah
+          if (scale >= 2.2) {
+            const midW = Math.round((srcW + outW) * 0.5);
+            const midH = Math.round((srcH + outH) * 0.5);
+            const pass1 = glPhotoSharpener.render(srcImg, srcW, srcH, midW, midH, finalSharpness * 0.65);
+            const pass2 = glPhotoSharpener.render(pass1, midW, midH, outW, outH, finalSharpness * 0.72);
+            outCtx.drawImage(pass2, 0, 0, outW, outH);
+          } else {
+            const sharpSurface = glPhotoSharpener.render(srcImg, srcW, srcH, outW, outH, finalSharpness);
+            outCtx.drawImage(sharpSurface, 0, 0, outW, outH);
+          }
         } else {
           outCtx.drawImage(srcImg, 0, 0, outW, outH);
         }
@@ -844,7 +912,7 @@
           outCtx.restore();
         }
 
-        await animateProgress(58, 82, 300);
+        await animateProgress(58, 80, 280);
 
         const outBlob = await new Promise((resolve) => outPhotoCanvas.toBlob(resolve, 'image/jpeg', 0.94));
         if (!outBlob) throw new Error('Gagal membuat file gambar');
@@ -865,7 +933,7 @@
           savedCloud = Boolean(savedRes && savedRes.ok);
         }
 
-        await animateProgress(82, 100, 300);
+        await animateProgress(80, 100, 260);
 
         if (currentPhoto.enhancedUrl) URL.revokeObjectURL(currentPhoto.enhancedUrl);
         currentPhoto.enhancedUrl = URL.createObjectURL(outBlob);
@@ -876,8 +944,8 @@
 
         const cloudNote = savedCloud ? ' • Tersimpan di Riwayat Akun' : '';
         currentPhoto.statusText = remainingPhotoLimit > 0
-          ? `Berhasil: ${preset.label} (${outW}×${outH})${cloudNote}. Sisa limit: ${remainingPhotoLimit}/${maxPhotoLimit}.`
-          : `Berhasil: ${preset.label} (${outW}×${outH})${cloudNote}. Limit hari ini habis (0/${maxPhotoLimit}).`;
+          ? `Tajam & Alami: ${preset.label} (${outW}×${outH})${cloudNote}. Sisa limit: ${remainingPhotoLimit}/${maxPhotoLimit}.`
+          : `Tajam & Alami: ${preset.label} (${outW}×${outH})${cloudNote}. Limit hari ini habis (0/${maxPhotoLimit}).`;
       } catch (err) {
         currentPhoto.statusText = `Gagal memproses foto: ${err.message || 'Terjadi kesalahan'}`;
       }
