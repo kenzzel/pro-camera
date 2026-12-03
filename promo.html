@@ -16,7 +16,9 @@
       --muted: #94a3b8;
       --border-subtle: rgba(255, 255, 255, 0.11);
       --border-glow: rgba(0, 240, 255, 0.45);
-      --green: #34d399;
+      --green: #10b981;
+      --green-light: #34d399;
+      --blue-light: #38bdf8;
       --red: #f87171;
     }
 
@@ -36,7 +38,7 @@
     }
 
     header {
-      width: 100%; max-width: 720px; display: flex; justify-content: space-between; align-items: center;
+      width: 100%; max-width: 680px; display: flex; justify-content: space-between; align-items: center;
       padding: 10px 14px; margin-bottom: 12px; background: var(--glass-panel);
       border: 1.5px solid var(--border-subtle); border-radius: 16px;
     }
@@ -52,14 +54,14 @@
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .brand-by { font-size: 0.72rem; font-weight: 700; color: var(--cyan); }
-    .user-pill {
+    .user-badge {
       background: rgba(0, 240, 255, 0.1); color: var(--cyan);
-      border: 1px solid rgba(0, 240, 255, 0.32); padding: 5px 11px;
+      border: 1px solid rgba(0, 240, 255, 0.35); padding: 5px 11px;
       border-radius: 999px; font-size: 0.72rem; font-weight: 800;
     }
 
     .page-title-bar {
-      width: 100%; max-width: 720px;
+      width: 100%; max-width: 680px;
       background: var(--glass-panel);
       border: 1.5px solid var(--border-subtle);
       border-radius: 15px;
@@ -91,194 +93,119 @@
       border-radius: 999px;
     }
 
-    .promo-container {
-      width: 100%; max-width: 720px;
-      display: flex; flex-direction: column; gap: 14px;
-    }
+    .container { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 14px; }
 
-    /* Kartu Utama Penukaran Kode Promo */
-    .redeem-hero-card {
-      background: linear-gradient(145deg, rgba(99, 102, 241, 0.18) 0%, rgba(14, 18, 27, 0.94) 55%, rgba(0, 240, 255, 0.14) 100%);
+    .promo-hero-card {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(0, 240, 255, 0.14));
       border: 1.5px solid rgba(0, 240, 255, 0.38);
       border-radius: 22px;
-      padding: 22px 18px;
+      padding: 24px 20px;
+      text-align: center;
       display: flex;
       flex-direction: column;
-      gap: 15px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
-    }
-    .redeem-top-badge {
-      display: inline-flex; align-items: center; gap: 7px;
-      width: fit-content;
-      background: rgba(0, 240, 255, 0.12);
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      color: var(--cyan);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.68rem;
-      font-weight: 900;
-      letter-spacing: 0.05em;
-    }
-    .redeem-hero-card h2 {
-      font-size: 1.24rem; font-weight: 900; color: #ffffff;
-    }
-    .redeem-hero-card p.sub {
-      font-size: 0.78rem; color: #cbd5e1; line-height: 1.5;
-    }
-
-    .promo-input-stack {
-      display: flex;
-      flex-direction: column;
+      align-items: center;
       gap: 10px;
     }
-    .promo-code-field {
+    .gift-circle {
+      width: 56px; height: 56px; border-radius: 18px;
+      background: linear-gradient(135deg, #00f0ff 0%, #3b82f6 55%, #6366f1 100%);
+      color: #020617;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 22px rgba(0, 240, 255, 0.32);
+    }
+    .promo-hero-card h2 { font-size: 1.15rem; font-weight: 900; color: #ffffff; }
+    .promo-hero-card p { font-size: 0.78rem; color: #cbd5e1; max-width: 400px; line-height: 1.45; }
+
+    .card {
+      background: var(--glass-panel);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .card h3 { font-size: 0.94rem; font-weight: 800; color: #ffffff; }
+
+    .promo-input {
       width: 100%;
-      background: rgba(4, 7, 13, 0.94);
-      border: 1.5px solid rgba(0, 240, 255, 0.36);
+      background: rgba(6, 9, 15, 0.92);
+      border: 1.5px solid rgba(0, 240, 255, 0.32);
       color: #ffffff;
-      padding: 14px 15px;
+      padding: 14px 16px;
       border-radius: 14px;
-      font-size: 0.96rem;
-      font-weight: 800;
+      font-size: 1rem;
+      font-weight: 900;
       letter-spacing: 0.08em;
-      text-align: center;
       text-transform: uppercase;
+      text-align: center;
       outline: none;
     }
-    .promo-code-field::placeholder {
-      text-transform: none;
-      letter-spacing: normal;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    .promo-code-field:focus {
-      border-color: var(--cyan);
-      box-shadow: 0 0 16px rgba(0, 240, 255, 0.2);
-    }
+    .promo-input:focus { border-color: var(--cyan); box-shadow: 0 0 14px rgba(0, 240, 255, 0.2); }
 
-    .redeem-submit-btn {
+    .redeem-btn {
       width: 100%;
       background: linear-gradient(135deg, #00f0ff 0%, #3b82f6 55%, #6366f1 100%);
-      border: none;
       color: #020617;
-      padding: 14px 18px;
+      border: none;
+      padding: 14px 16px;
       border-radius: 14px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 900;
       cursor: pointer;
     }
-    .redeem-submit-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
+    .redeem-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .redeem-feedback {
-      display: none;
-      padding: 11px 14px;
+    .feedback-box {
+      padding: 11px 13px;
       border-radius: 12px;
       font-size: 0.78rem;
       font-weight: 800;
       text-align: center;
-      line-height: 1.45;
+      display: none;
     }
-    .redeem-feedback.success {
+    .feedback-box.ok {
       display: block;
       background: rgba(52, 211, 153, 0.14);
       border: 1px solid rgba(52, 211, 153, 0.42);
-      color: #6ee7b7;
+      color: var(--green-light);
     }
-    .redeem-feedback.error {
+    .feedback-box.err {
       display: block;
       background: rgba(248, 113, 113, 0.14);
       border: 1px solid rgba(248, 113, 113, 0.42);
       color: #fca5a5;
     }
 
-    /* Ringkasan Kuota Aktif */
-    .quota-summary-card {
-      background: var(--glass-panel);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: 20px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
-    .quota-summary-card h3 {
-      font-size: 0.88rem; font-weight: 800; color: #ffffff;
-    }
-    .quota-pair {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    .quota-mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
     .quota-mini-box {
-      background: rgba(6, 9, 15, 0.88);
+      background: rgba(6, 9, 15, 0.85);
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
       padding: 12px;
       text-align: center;
-      display: flex; flex-direction: column; gap: 4px;
-    }
-    .quota-mini-val {
-      font-size: 1.18rem; font-weight: 900; color: var(--cyan);
-    }
-    .quota-mini-lbl {
-      font-size: 0.7rem; font-weight: 700; color: var(--muted);
-    }
-
-    /* Panduan & Riwayat Klaim Lokal */
-    .info-card {
-      background: var(--glass-panel);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: 20px;
-      padding: 16px 18px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      align-items: center;
+      gap: 4px;
     }
-    .info-card h3 {
-      font-size: 0.88rem; font-weight: 800; color: #ffffff;
-    }
-    .step-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 0.76rem;
-      color: #cbd5e1;
-    }
-    .step-list li {
-      display: flex; align-items: flex-start; gap: 9px; line-height: 1.45;
-    }
-    .step-num {
-      width: 20px; height: 20px; border-radius: 50%;
-      background: rgba(0, 240, 255, 0.14);
-      border: 1px solid rgba(0, 240, 255, 0.38);
-      color: var(--cyan);
-      font-size: 0.68rem; font-weight: 900;
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0; margin-top: 1px;
-    }
+    .quota-mini-box.photo { border-color: rgba(52, 211, 153, 0.38); }
+    .quota-mini-box.video { border-color: rgba(56, 189, 248, 0.38); }
 
-    .claim-history-list {
-      display: flex; flex-direction: column; gap: 7px;
+    .quota-mini-box span { font-size: 0.68rem; color: var(--muted); font-weight: 700; }
+    .token-val-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 1.15rem;
+      font-weight: 900;
     }
-    .claim-row {
-      background: rgba(6, 9, 15, 0.85);
-      border: 1px solid var(--border-subtle);
-      border-radius: 11px;
-      padding: 9px 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 0.75rem;
-    }
-    .claim-code-tag {
-      font-weight: 900; color: var(--cyan); letter-spacing: 0.04em;
-    }
-    .claim-bonus-tag {
-      font-weight: 800; color: var(--green);
-    }
-    .claim-empty {
-      font-size: 0.75rem; color: var(--muted); text-align: center; padding: 10px 0;
-    }
+    .quota-mini-box.photo .token-val-inline { color: var(--green-light); }
+    .quota-mini-box.video .token-val-inline { color: var(--blue-light); }
   </style>
 </head>
 <body>
@@ -295,11 +222,11 @@
         </svg>
       </div>
       <div>
-        <span class="brand-title">PROMO STUDIO</span>
+        <span class="brand-title">VOUCHER STUDIO</span>
         <span class="brand-by">by kenzz</span>
       </div>
     </div>
-    <span class="user-pill" id="headerUserPill">@tamu</span>
+    <span class="user-badge" id="promoUserBadge">@tamu</span>
   </header>
 
   <div class="page-title-bar">
@@ -307,54 +234,50 @@
     <span class="page-name-badge">KODE PROMO</span>
   </div>
 
-  <main class="promo-container">
-    <!-- Kartu Penukaran Kode Promo -->
-    <section class="redeem-hero-card">
-      <span class="redeem-top-badge">VOUCHER KUOTA GRATIS</span>
-      <div>
-        <h2>Tukar Kode Promo Studio</h2>
-        <p class="sub">Masukkan kode voucher resmi dari Owner untuk menambah kuota harian <strong>HD Foto 4K</strong> dan <strong>HD Video 4K</strong> secara instan ke akun Anda.</p>
+  <main class="container">
+    <section class="promo-hero-card">
+      <div class="gift-circle">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <path d="M20 12v10H4V12"></path>
+          <path d="M2 7h20v5H2z"></path>
+          <path d="M12 22V7"></path>
+          <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+          <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+        </svg>
       </div>
-
-      <div class="promo-input-stack">
-        <input type="text" class="promo-code-field" id="voucherCodeInput" placeholder="Ketik kode promo di sini..." autocomplete="off" />
-        <button class="redeem-submit-btn" id="redeemVoucherBtn" type="button">Klaim Kode Promo</button>
-      </div>
-
-      <div class="redeem-feedback" id="redeemFeedback"></div>
+      <h2>Klaim Token Ekstra</h2>
+      <p>Masukkan kode promo resmi dari Owner untuk langsung menambahkan saldo Token HD Foto & Token HD Video Anda tanpa batas.</p>
     </section>
 
-    <!-- Kuota Akun Saat Ini -->
-    <section class="quota-summary-card">
-      <h3>Kuota Aktif Akun Anda</h3>
-      <div class="quota-pair">
-        <div class="quota-mini-box">
-          <span class="quota-mini-val" id="remPhotoVal">-/-</span>
-          <span class="quota-mini-lbl">Sisa Limit HD Foto</span>
+    <section class="card">
+      <h3>Masukkan Kode Voucher</h3>
+      <input type="text" class="promo-input" id="promoCodeInput" placeholder="KETIK KODE PROMO..." />
+      <button class="redeem-btn" id="redeemPromoBtn" type="button">Klaim Kode Promo Sekarang</button>
+      <div class="feedback-box" id="promoFeedbackBox"></div>
+    </section>
+
+    <section class="card">
+      <h3>Saldo Token Akun Anda</h3>
+      <div class="quota-mini-grid">
+        <div class="quota-mini-box photo">
+          <span>Token HD Foto</span>
+          <div class="token-val-inline">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path>
+            </svg>
+            <strong id="promoPhotoToken">0</strong>
+          </div>
         </div>
-        <div class="quota-mini-box">
-          <span class="quota-mini-val" id="remVideoVal">-/-</span>
-          <span class="quota-mini-lbl">Sisa Limit HD Video</span>
+        <div class="quota-mini-box video">
+          <span>Token HD Video</span>
+          <div class="token-val-inline">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path>
+            </svg>
+            <strong id="promoVideoToken">0</strong>
+          </div>
         </div>
       </div>
-    </section>
-
-    <!-- Riwayat Klaim Kode Promo -->
-    <section class="info-card">
-      <h3>Riwayat Klaim Kode Akun Ini</h3>
-      <div class="claim-history-list" id="claimHistoryList">
-        <div class="claim-empty">Belum ada kode promo yang diklaim.</div>
-      </div>
-    </section>
-
-    <!-- Panduan Singkat -->
-    <section class="info-card">
-      <h3>Ketentuan Penukaran</h3>
-      <ul class="step-list">
-        <li><span class="step-num">1</span><span>Setiap kode promo memiliki batas kuota klaim dan hanya dapat digunakan 1 kali per akun.</span></li>
-        <li><span class="step-num">2</span><span>Bonus kuota langsung ditambahkan ke jatah HD Foto & HD Video akun Anda setelah berhasil diklaim.</span></li>
-        <li><span class="step-num">3</span><span>Pantau pengumuman resmi di halaman utama untuk mendapatkan kode promo terbaru dari Owner.</span></li>
-      </ul>
     </section>
   </main>
 
@@ -364,86 +287,38 @@
     }
 
     const activeUsername = localStorage.getItem('uhd_account_user') || '';
-    let maxDailyLimit = 5;
 
-    const headerUserPill = document.getElementById('headerUserPill');
-    const voucherCodeInput = document.getElementById('voucherCodeInput');
-    const redeemVoucherBtn = document.getElementById('redeemVoucherBtn');
-    const redeemFeedback = document.getElementById('redeemFeedback');
-    const remPhotoVal = document.getElementById('remPhotoVal');
-    const remVideoVal = document.getElementById('remVideoVal');
-    const claimHistoryList = document.getElementById('claimHistoryList');
+    const promoUserBadge = document.getElementById('promoUserBadge');
+    const promoCodeInput = document.getElementById('promoCodeInput');
+    const redeemPromoBtn = document.getElementById('redeemPromoBtn');
+    const promoFeedbackBox = document.getElementById('promoFeedbackBox');
+    const promoPhotoToken = document.getElementById('promoPhotoToken');
+    const promoVideoToken = document.getElementById('promoVideoToken');
 
-    function getClaimStorageKey() {
-      return `uhd_claimed_promos_${activeUsername}`;
-    }
-
-    function renderClaimHistory() {
-      let list = [];
-      try {
-        list = JSON.parse(localStorage.getItem(getClaimStorageKey()) || '[]');
-      } catch (e) {}
-
-      if (!Array.isArray(list) || list.length === 0) {
-        claimHistoryList.innerHTML = '<div class="claim-empty">Belum ada kode promo yang diklaim pada perangkat ini.</div>';
+    async function loadUserTokens() {
+      if (!activeUsername) {
+        window.location.href = 'index.html';
         return;
       }
+      promoUserBadge.textContent = `@${activeUsername}`;
 
-      claimHistoryList.innerHTML = list.map(item => `
-        <div class="claim-row">
-          <div>
-            <span class="claim-code-tag">${item.code}</span>
-            <div style="font-size:0.65rem;color:#94a3b8;margin-top:2px;">${item.time}</div>
-          </div>
-          <span class="claim-bonus-tag">+${item.bonus} Kuota</span>
-        </div>
-      `).join('');
-    }
-
-    function recordClaimedPromo(code, bonus) {
-      let list = [];
       try {
-        list = JSON.parse(localStorage.getItem(getClaimStorageKey()) || '[]');
+        const limRes = await fetch(`/api/limit?username=${encodeURIComponent(activeUsername)}`);
+        if (limRes.ok) {
+          const lim = await limRes.json();
+          promoPhotoToken.textContent = String(lim.photoTokens ?? 0);
+          promoVideoToken.textContent = String(lim.videoTokens ?? 0);
+        }
       } catch (e) {}
-      if (!Array.isArray(list)) list = [];
-      const nowStr = new Date().toLocaleDateString('id-ID', {
-        day: '2-digit', month: 'short', year: 'numeric',
-        hour: '2-digit', minute: '2-digit'
-      });
-      list.unshift({ code: code.toUpperCase(), bonus, time: nowStr });
-      localStorage.setItem(getClaimStorageKey(), JSON.stringify(list.slice(0, 15)));
-      renderClaimHistory();
     }
 
-    async function refreshAccountQuota() {
-      const [cfgRes, limRes] = await Promise.all([
-        fetch('/api/config'),
-        fetch(`/api/limit?username=${encodeURIComponent(activeUsername)}`)
-      ]);
-
-      if (cfgRes.ok) {
-        const cfg = await cfgRes.json();
-        if (cfg.dailyLimit) maxDailyLimit = Number(cfg.dailyLimit);
-      }
-
-      if (limRes.ok) {
-        const data = await limRes.json();
-        if (data.dailyLimit) maxDailyLimit = Number(data.dailyLimit);
-        remPhotoVal.textContent = `${data.remPhoto ?? 0}/${maxDailyLimit}`;
-        remVideoVal.textContent = `${data.remVideo ?? 0}/${maxDailyLimit}`;
-      } else {
-        localStorage.removeItem('uhd_account_user');
-        window.location.href = 'index.html';
-      }
-    }
-
-    async function handleRedeemPromo() {
-      const code = voucherCodeInput.value.trim();
+    redeemPromoBtn.addEventListener('click', async () => {
+      const code = promoCodeInput.value.trim().toUpperCase();
       if (!code || !activeUsername) return;
 
-      redeemVoucherBtn.disabled = true;
-      redeemFeedback.className = 'redeem-feedback';
-      redeemFeedback.textContent = '';
+      promoFeedbackBox.className = 'feedback-box';
+      redeemPromoBtn.disabled = true;
+      redeemPromoBtn.textContent = 'Memeriksa Kode...';
 
       try {
         const res = await fetch('/api/limit', {
@@ -452,38 +327,26 @@
           body: JSON.stringify({ action: 'redeem_voucher', username: activeUsername, code })
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Kode promo tidak valid atau sudah habis.');
+        if (!res.ok) throw new Error(data.error || 'Kode promo tidak valid');
 
-        const bonus = data.bonus || 0;
-        voucherCodeInput.value = '';
-        redeemFeedback.className = 'redeem-feedback success';
-        redeemFeedback.textContent = `Kode berhasil ditukarkan! Kuota akun @${activeUsername} bertambah +${bonus}.`;
-        recordClaimedPromo(code, bonus);
-        await refreshAccountQuota();
+        promoCodeInput.value = '';
+        promoFeedbackBox.className = 'feedback-box ok';
+        promoFeedbackBox.textContent = `Berhasil! +${data.bonus} Token Foto & +${data.bonus} Token Video ditambahkan ke akun Anda.`;
+        await loadUserTokens();
       } catch (err) {
-        redeemFeedback.className = 'redeem-feedback error';
-        redeemFeedback.textContent = err.message;
+        promoFeedbackBox.className = 'feedback-box err';
+        promoFeedbackBox.textContent = err.message;
       } finally {
-        redeemVoucherBtn.disabled = false;
+        redeemPromoBtn.disabled = false;
+        redeemPromoBtn.textContent = 'Klaim Kode Promo Sekarang';
       }
-    }
-
-    redeemVoucherBtn.addEventListener('click', handleRedeemPromo);
-    voucherCodeInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') handleRedeemPromo();
     });
 
-    window.addEventListener('DOMContentLoaded', async () => {
-      if (!activeUsername) {
-        window.location.href = 'index.html';
-        return;
-      }
-      headerUserPill.textContent = `@${activeUsername}`;
-      renderClaimHistory();
-      try {
-        await refreshAccountQuota();
-      } catch (e) {}
+    promoCodeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') redeemPromoBtn.click();
     });
+
+    window.addEventListener('DOMContentLoaded', loadUserTokens);
   </script>
 </body>
 </html>
