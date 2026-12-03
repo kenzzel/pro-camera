@@ -299,7 +299,7 @@
 
     <div class="video-empty-state" id="videoEmptyState">
       <h3 id="emptyTitle">Belum Ada Video Dipilih</h3>
-      <p id="emptyDesc">Ketuk <strong>Pilih Video dari Galeri HP</strong> untuk menajamkan tepi blur tanpa mengubah kecerahan warna asli hingga <strong>4K UHD</strong>.</p>
+      <p id="emptyDesc">Ketuk <strong>Pilih Video dari Galeri HP</strong> untuk menajamkan tepi blur tanpa mengubah kecerahan warna asli hingga <strong>4K UHD</strong>. Hasil otomatis tersimpan di riwayat akun Anda.</p>
     </div>
 
     <div class="studio-stage-card" id="studioStageCard">
@@ -389,6 +389,7 @@
   <canvas id="glShaderCanvas"></canvas>
   <canvas id="videoCanvas"></canvas>
 
+  <script src="supabase-history.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -477,11 +478,6 @@
     let currentVideo = null;
     let isShowingOriginalCompare = false;
 
-    /**
-     * WebGL Real-Time De-Blur & Edge Sharpening Engine
-     * Menajamkan tepi objek (Unsharp Mask + Laplacian Edge) 100% di GPU tanpa menambah
-     * kecerahan putih (zero brightness shift).
-     */
     const glSharpener = (() => {
       const gl = glShaderCanvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
       if (!gl) return null;
@@ -495,8 +491,6 @@
         }
       `;
 
-      // Zero-sum edge sharpening shader: bobot tetangga saling meniadakan (total bobot = 1.0),
-      // sehingga kecerahan & warna asli tetap akurat, hanya garis tepi blur yang menjadi tegas.
       const fsSource = `
         precision highp float;
         varying vec2 vUv;
@@ -504,10 +498,6 @@
         uniform vec2 uTexel;
         uniform float uSharpness;
         uniform float uRadius;
-
-        float luma(vec3 c) {
-          return dot(c, vec3(0.299, 0.587, 0.114));
-        }
 
         void main() {
           vec2 step1 = uTexel * uRadius;
@@ -524,13 +514,9 @@
           vec3 sw = texture2D(uTex, vUv + vec2(-step2.x,  step2.y)).rgb;
           vec3 se = texture2D(uTex, vUv + vec2( step2.x,  step2.y)).rgb;
 
-          // Rata-rata halus area sekitar (low-pass)
           vec3 blurLocal = (n + s + w + e) * 0.175 + (nw + ne + sw + se) * 0.075;
-
-          // Ekstraksi frekuensi tinggi (detail tepi saja, netral terhadap kecerahan)
           vec3 highFreq = c - blurLocal;
 
-          // Edge-aware clamping agar tidak menimbulkan halo putih berlebihan di tepi kontras tinggi
           float edgeStrength = length(highFreq);
           float adaptiveGain = uSharpness * clamp(1.15 - edgeStrength * 1.4, 0.45, 1.15);
 
@@ -713,7 +699,7 @@
         uploadVideoBtn.disabled = false;
         uploadVideoBtnLabel.textContent = 'Pilih Video dari Galeri HP';
         emptyTitle.textContent = 'Belum Ada Video Dipilih';
-        emptyDesc.innerHTML = `Ketuk <strong>Pilih Video dari Galeri HP</strong> untuk menajamkan tepi blur tanpa mengubah kecerahan warna asli hingga <strong>4K UHD</strong>.`;
+        emptyDesc.innerHTML = `Ketuk <strong>Pilih Video dari Galeri HP</strong> untuk menajamkan tepi blur tanpa mengubah kecerahan warna asli hingga <strong>4K UHD</strong>. Hasil otomatis tersimpan di riwayat akun Anda.`;
       }
     }
 
@@ -1220,8 +1206,9 @@
               cleanup();
               const finalMime = recorder.mimeType || chosenMime || 'video/webm';
               const outExt = finalMime.includes('mp4') ? 'mp4' : 'webm';
-              const url = URL.createObjectURL(new Blob(chunks, { type: finalMime }));
-              resolve({ url, outExt, width: outW, height: outH, fps });
+              const blob = new Blob(chunks, { type: finalMime });
+              const url = URL.createObjectURL(blob);
+              resolve({ url, blob, outExt, width: outW, height: outH, fps });
             };
 
             safetyTimer = setTimeout(() => {
@@ -1243,7 +1230,7 @@
               renderSharpenedFrame(hiddenSourceVideo, srcW, srcH, outW, outH, sharpAmount);
               drawVideoWatermark(vCtx, outW, outH);
               const elapsed = Math.max(0, hiddenSourceVideo.currentTime - effectiveStart);
-              setVideoProgress(18 + Math.min(0.99, elapsed / duration) * 68);
+              setVideoProgress(18 + Math.min(0.99, elapsed / duration) * 66);
             }
 
             function onVideoFrame() {
@@ -1338,7 +1325,7 @@
           );
         }
 
-        await animateProgressSmoothly(86, 100, 750);
+        await animateProgressSmoothly(84, 92, 350);
         await consumeAccountVideoLimit();
 
         if (currentVideo.enhancedUrl) URL.revokeObjectURL(currentVideo.enhancedUrl);
@@ -1353,9 +1340,25 @@
         currentVideo.isHD = true;
         currentVideo.resLabel = actualOut.fullName;
 
+        // Simpan otomatis ke riwayat Supabase akun pengguna
+        loadingSubtext.textContent = 'Menyimpan hasil video ke riwayat akun...';
+        let savedCloud = false;
+        if (window.StudioHistory && result.blob) {
+          const savedRes = await window.StudioHistory.saveMediaToAccount({
+            username: activeUsername,
+            mediaType: 'video',
+            resolutionLabel: actualOut.fullName,
+            fileBlob: result.blob,
+            fileExt: result.outExt
+          });
+          savedCloud = Boolean(savedRes && savedRes.ok);
+        }
+        await animateProgressSmoothly(92, 100, 300);
+
+        const cloudNote = savedCloud ? ' • Tersimpan di Riwayat Akun' : '';
         currentVideo.statusText = remainingVideoLimit > 0
-          ? `Tajam & Alami: ${origLabel} → ${actualOut.fullName} (${aiParams.diagnosis}). Sisa limit: ${remainingVideoLimit}/${maxVideoLimit}.`
-          : `Tajam & Alami: ${origLabel} → ${actualOut.fullName}. Limit hari ini habis (0/${maxVideoLimit}).`;
+          ? `Tajam & Alami: ${origLabel} → ${actualOut.fullName}${cloudNote}. Sisa limit: ${remainingVideoLimit}/${maxVideoLimit}.`
+          : `Tajam & Alami: ${origLabel} → ${actualOut.fullName}${cloudNote}. Limit hari ini habis (0/${maxVideoLimit}).`;
       } catch (err) {
         const reason = err && err.message ? ` (${err.message})` : '';
         currentVideo.statusText = `Gagal memproses video di perangkat ini${reason}.`;
