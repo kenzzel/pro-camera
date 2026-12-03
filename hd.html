@@ -225,6 +225,7 @@
     .linear-bar-fill { width: 1%; height: 100%; background: linear-gradient(90deg, #00f0ff, #6366f1); }
 
     .stage-controls { padding: 15px 16px 18px; display: flex; flex-direction: column; gap: 11px; }
+    .pre-hd-setup-group { display: flex; flex-direction: column; gap: 11px; }
 
     .control-row-card {
       background: rgba(6, 9, 15, 0.85); border: 1px solid var(--border-subtle);
@@ -270,6 +271,10 @@
       flex: 1; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-subtle);
       color: var(--platinum); padding: 10px 12px; border-radius: 11px;
       font-size: 0.8rem; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none;
+    }
+    .sec-btn.primary-dl {
+      background: linear-gradient(135deg, #00f0ff 0%, #38bdf8 100%);
+      color: #020617; border-color: transparent; font-weight: 900;
     }
     .sec-btn.danger { color: #fca5a5; border-color: rgba(248, 113, 113, 0.28); background: rgba(248, 113, 113, 0.07); }
     .hidden { display: none !important; }
@@ -338,7 +343,7 @@
       <div class="photo-stage-preview">
         <img id="stagePhotoImg" alt="Preview Foto" />
 
-        <!-- Lapisan Split Before/After (muncul saat mode Geser dipilih) -->
+        <!-- Lapisan Split Before/After -->
         <div class="split-orig-layer hidden" id="splitOrigLayer">
           <img id="splitOrigImg" alt="Foto Asli" />
         </div>
@@ -358,57 +363,61 @@
             <span class="progress-percent-text" id="progressPercentText">1%</span>
           </div>
           <p class="loading-headline" id="loadingHeadlineText">MENAJAMKAN FOTO ULTRA-HD...</p>
-          <p class="loading-subtext" id="loadingSubtext">AI menganalisa area blur & detail wajah...</p>
+          <p class="loading-subtext" id="loadingSubtext">Foto sedang diproses...</p>
           <div class="linear-bar-track"><div class="linear-bar-fill" id="linearBarFill"></div></div>
         </div>
       </div>
 
-      <!-- Tombol Manual Bandingkan Gambar (Muncul setelah foto di-HD-kan) -->
+      <!-- Tombol Bandingkan (Muncul hanya setelah foto selesai di-HD-kan) -->
       <div class="manual-compare-bar hidden" id="manualCompareBar">
         <button class="cmp-mode-btn active" id="btnViewHd" type="button">Hasil HD</button>
         <button class="cmp-mode-btn" id="btnViewOrig" type="button">Foto Asli</button>
-        <button class="cmp-mode-btn" id="btnViewSplit" type="button">Geser Split</button>
+        <button class="cmp-mode-btn" id="btnViewSplit" type="button">Bandingkan Split</button>
       </div>
 
-      <div class="stage-controls">
-        <div class="control-row-card">
-          <div class="sharp-slider-head">
-            <span>Mode Ketajaman De-Blur</span>
-            <span id="sharpModeLabel">Otomatis AI</span>
-          </div>
-          <input type="range" id="sharpBoostSlider" min="0" max="3" step="1" value="0" />
-          <label class="wm-toggle-label">
-            <span>Tambahkan Watermark Studio di Foto</span>
-            <input type="checkbox" id="watermarkToggle" />
-          </label>
-        </div>
-
+      <!-- Panel Kontrol (Hilang saat memproses; setelah selesai HD hanya tampil Unduh, Ganti, Hapus) -->
+      <div class="stage-controls" id="stageControls">
         <div class="status-banner-box" id="stageStatusBox">
           <span id="stageStatusText">Siap mempertajam foto.</span>
         </div>
 
-        <div class="res-selector-grid">
-          <button class="res-card-btn" data-preset="720p" type="button">
-            <span class="res-title">720p</span>
-            <span class="res-tag">HD Crisp</span>
-          </button>
-          <button class="res-card-btn active" data-preset="1080p" type="button">
-            <span class="res-title">1080p</span>
-            <span class="res-tag">Full HD</span>
-          </button>
-          <button class="res-card-btn" data-preset="2k" type="button">
-            <span class="res-title">2K</span>
-            <span class="res-tag">QHD Detail</span>
-          </button>
-          <button class="res-card-btn" data-preset="4k" type="button">
-            <span class="res-title">4K</span>
-            <span class="res-tag">Ultra-HD</span>
+        <!-- Pengaturan sebelum di-HD-kan (otomatis hilang saat proses & setelah selesai HD) -->
+        <div class="pre-hd-setup-group" id="preHdSetupGroup">
+          <div class="control-row-card">
+            <div class="sharp-slider-head">
+              <span>Mode Ketajaman De-Blur</span>
+              <span id="sharpModeLabel">Otomatis AI</span>
+            </div>
+            <input type="range" id="sharpBoostSlider" min="0" max="3" step="1" value="0" />
+            <label class="wm-toggle-label">
+              <span>Tambahkan Watermark Studio di Foto</span>
+              <input type="checkbox" id="watermarkToggle" />
+            </label>
+          </div>
+
+          <div class="res-selector-grid">
+            <button class="res-card-btn" data-preset="720p" type="button">
+              <span class="res-title">720p</span>
+              <span class="res-tag">HD Crisp</span>
+            </button>
+            <button class="res-card-btn active" data-preset="1080p" type="button">
+              <span class="res-title">1080p</span>
+              <span class="res-tag">Full HD</span>
+            </button>
+            <button class="res-card-btn" data-preset="2k" type="button">
+              <span class="res-title">2K</span>
+              <span class="res-tag">QHD Detail</span>
+            </button>
+            <button class="res-card-btn" data-preset="4k" type="button">
+              <span class="res-title">4K</span>
+              <span class="res-tag">Ultra-HD</span>
+            </button>
+          </div>
+
+          <button class="hd-action-btn" id="runHdPhotoBtn" type="button">
+            <span id="runHdPhotoBtnLabel">Jernihkan & Tingkatkan ke 1080p Full HD</span>
           </button>
         </div>
-
-        <button class="hd-action-btn" id="runHdPhotoBtn" type="button">
-          <span id="runHdPhotoBtnLabel">Jernihkan & Tingkatkan ke 1080p Full HD</span>
-        </button>
 
         <div class="secondary-actions">
           <a class="sec-btn" id="stageDownloadBtn" href="#" download="UltraHD-Photo.jpg">Unduh Foto</a>
@@ -432,7 +441,7 @@
     let activeUsername = localStorage.getItem('uhd_account_user') || '';
     let remainingPhotoLimit = 5;
     let selectedPreset = '1080p';
-    let compareViewMode = 'hd'; // 'hd' | 'orig' | 'split'
+    let compareViewMode = 'hd';
 
     let globalConfig = {
       apiKey: 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno',
@@ -494,6 +503,8 @@
     const splitDividerLine = document.getElementById('splitDividerLine');
     const splitRangeInput = document.getElementById('splitRangeInput');
 
+    const stageControls = document.getElementById('stageControls');
+    const preHdSetupGroup = document.getElementById('preHdSetupGroup');
     const sharpBoostSlider = document.getElementById('sharpBoostSlider');
     const sharpModeLabel = document.getElementById('sharpModeLabel');
     const watermarkToggle = document.getElementById('watermarkToggle');
@@ -526,7 +537,6 @@
       sharpModeLabel.textContent = SHARP_MODES[idx]?.name || 'Otomatis AI';
     });
 
-    // Kontrol Mode Perbandingan Manual (Hasil HD / Foto Asli / Geser Split)
     function applyCompareViewMode(mode) {
       compareViewMode = mode;
       btnViewHd.classList.toggle('active', mode === 'hd');
@@ -906,11 +916,27 @@
       photoTopBar.classList.add('hidden');
       photoEmptyState.style.display = 'none';
       studioStageCard.classList.add('show');
+
+      // 1. Jika sedang memproses: sembunyikan semua tombol/kontrol agar hanya tampil "foto sedang diproses"
+      if (isProcessing) {
+        manualCompareBar.classList.add('hidden');
+        stageControls.classList.add('hidden');
+        hdLoadingOverlay.classList.add('show');
+        return;
+      }
+
+      // 2. Selesai memproses atau belum diproses: tampilkan panel kontrol kembali
+      hdLoadingOverlay.classList.remove('show');
+      stageControls.classList.remove('hidden');
+
+      // 3. Jika sudah di-HD-kan: sembunyikan mode ketajaman/resolusi/tombol jernihkan,
+      //    dan tampilkan hanya tombol Bandingkan, Unduh, Ganti, dan Hapus
+      preHdSetupGroup.classList.toggle('hidden', currentPhoto.isHD);
       manualCompareBar.classList.toggle('hidden', !currentPhoto.isHD);
+      stageDownloadBtn.classList.toggle('primary-dl', currentPhoto.isHD);
 
       stageStatusText.textContent = currentPhoto.statusText;
       stageStatusBox.classList.toggle('enhanced', currentPhoto.isHD);
-      hdLoadingOverlay.classList.remove('show');
 
       if (currentPhoto.isHD) {
         applyCompareViewMode(compareViewMode);
@@ -921,14 +947,14 @@
         stagePhotoImg.src = currentPhoto.originalUrl;
         photoMetaBadge.textContent = `ASLI (${currentPhoto.origW}×${currentPhoto.origH})`;
         photoMetaBadge.classList.remove('hd');
-      }
 
-      if (remainingPhotoLimit <= 0) {
-        runHdPhotoBtn.disabled = true;
-        runHdPhotoBtnLabel.textContent = `Limit Hari Ini Habis (0/${maxPhotoLimit})`;
-      } else {
-        runHdPhotoBtn.disabled = false;
-        runHdPhotoBtnLabel.textContent = `Jernihkan & Tingkatkan ke ${PRESETS[selectedPreset].label}`;
+        if (remainingPhotoLimit <= 0) {
+          runHdPhotoBtn.disabled = true;
+          runHdPhotoBtnLabel.textContent = `Limit Hari Ini Habis (0/${maxPhotoLimit})`;
+        } else {
+          runHdPhotoBtn.disabled = false;
+          runHdPhotoBtnLabel.textContent = `Jernihkan & Tingkatkan ke ${PRESETS[selectedPreset].label}`;
+        }
       }
 
       const activeDownloadUrl = currentPhoto.enhancedUrl || currentPhoto.originalUrl;
@@ -956,11 +982,10 @@
       const srcH = currentPhoto.origH;
 
       isProcessing = true;
-      runHdPhotoBtn.disabled = true;
-      loadingHeadlineText.textContent = `MENAJAMKAN FOTO → ${preset.label}`;
-      loadingSubtext.textContent = 'AI Vision menganalisa detail wajah & tepi objek...';
+      loadingHeadlineText.textContent = 'FOTO SEDANG DIPROSES...';
+      loadingSubtext.textContent = `Meningkatkan ketajaman ke ${preset.label}...`;
       setPhotoProgress(1);
-      hdLoadingOverlay.classList.add('show');
+      renderPhotoPage(); // Langsung menyembunyikan semua kontrol di bawah foto
 
       try {
         await animateProgress(1, 22, 320);
@@ -1046,7 +1071,6 @@
         currentPhoto.statusText = `Gagal memproses foto: ${err.message || 'Terjadi kesalahan'}`;
       }
 
-      hdLoadingOverlay.classList.remove('show');
       isProcessing = false;
       renderPhotoPage();
     });
