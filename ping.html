@@ -43,6 +43,17 @@
       50% { opacity: 0.3; transform: scale(0.75); }
     }
 
+    /* Animasi Lingkaran Radar & Jarum Jam */
+    @keyframes radarSweepSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes radarWavePing {
+      0% { transform: scale(0.35); opacity: 0.9; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+
     body {
       background-color: var(--bg-obsidian);
       background-image:
@@ -131,12 +142,63 @@
 
     .container { width: 100%; max-width: 820px; display: flex; flex-direction: column; gap: 14px; }
 
-    /* Summary Live Banner */
+    /* Summary Live Banner + Lingkaran Radar Ping & Jam */
     .summary-card {
       border: 1.5px solid var(--border-subtle);
       border-radius: 18px; padding: 16px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
     }
+    .summary-hero-left {
+      display: flex; align-items: center; gap: 14px;
+    }
+
+    /* Lingkaran Radar Ping Utama */
+    .radar-ping-orb {
+      position: relative;
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 240, 255, 0.16) 0%, rgba(4, 6, 9, 0.92) 72%);
+      border: 2px solid rgba(0, 240, 255, 0.45);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.2), inset 0 0 12px rgba(0, 240, 255, 0.15);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .radar-ping-orb::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1px dashed rgba(52, 211, 153, 0.45);
+    }
+    .radar-ping-orb::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1.5px solid var(--cyan);
+      animation: radarWavePing 2s ease-out infinite;
+    }
+    .radar-sweep-cone {
+      position: absolute;
+      inset: 2px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(0, 240, 255, 0.42) 0deg, rgba(52, 211, 153, 0.15) 55deg, transparent 95deg);
+      animation: radarSweepSpin 2.2s linear infinite;
+    }
+    .radar-ping-orb.paused .radar-sweep-cone,
+    .radar-ping-orb.paused::after {
+      animation-play-state: paused;
+    }
+    .radar-center-ms {
+      position: relative; z-index: 2;
+      font-size: 0.68rem; font-weight: 900; color: #ffffff;
+      text-shadow: 0 0 6px rgba(0, 240, 255, 0.8);
+      text-align: center; line-height: 1.1;
+    }
+    .radar-center-ms small {
+      display: block; font-size: 0.52rem; color: var(--cyan); font-weight: 800;
+    }
+
     .summary-left { display: flex; flex-direction: column; gap: 4px; }
     .overall-status {
       font-size: 1.02rem; font-weight: 900; display: flex; align-items: center; gap: 8px;
@@ -150,6 +212,42 @@
     .pulse-dot.offline { background: var(--red); box-shadow: 0 0 10px var(--red); }
 
     .summary-meta { font-size: 0.73rem; color: var(--muted); font-weight: 600; }
+
+    /* Jam Analog & Digital Live di Summary */
+    .live-clock-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      margin-top: 2px; width: fit-content;
+      background: rgba(6, 9, 15, 0.88);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      padding: 4px 10px 4px 5px; border-radius: 999px;
+    }
+    .mini-analog-clock {
+      position: relative; width: 20px; height: 20px; border-radius: 50%;
+      border: 1.5px solid var(--cyan);
+      background: rgba(0, 240, 255, 0.08);
+    }
+    .clock-hand-sec {
+      position: absolute; bottom: 50%; left: calc(50% - 0.75px);
+      width: 1.5px; height: 7px; background: var(--green);
+      transform-origin: bottom center;
+      border-radius: 2px;
+    }
+    .clock-hand-min {
+      position: absolute; bottom: 50%; left: calc(50% - 1px);
+      width: 2px; height: 5px; background: #ffffff;
+      transform-origin: bottom center;
+      border-radius: 2px;
+    }
+    .clock-center-pin {
+      position: absolute; top: 50%; left: 50%;
+      width: 3px; height: 3px; border-radius: 50%;
+      background: var(--cyan); transform: translate(-50%, -50%);
+    }
+    .live-digital-clock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem; font-weight: 800; color: var(--cyan);
+      letter-spacing: 0.04em;
+    }
 
     .summary-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .interval-select {
@@ -208,6 +306,55 @@
       background: rgba(255, 255, 255, 0.06); padding: 3px 9px; border-radius: 999px;
     }
 
+    /* Lingkaran Gauge Seperti Jam di Kartu & Baris */
+    .clock-gauge-ring {
+      position: relative;
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: conic-gradient(var(--gauge-color, #00f0ff) calc(var(--gauge-pct, 75) * 1%), rgba(255, 255, 255, 0.09) 0);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.16);
+    }
+    .clock-gauge-ring::before {
+      content: "";
+      position: absolute;
+      inset: 3.5px;
+      border-radius: 50%;
+      background: #070b13;
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+    }
+    .clock-gauge-needle {
+      position: absolute;
+      bottom: 50%;
+      left: calc(50% - 0.75px);
+      width: 1.5px;
+      height: 13px;
+      background: var(--gauge-color, #00f0ff);
+      transform-origin: bottom center;
+      animation: radarSweepSpin var(--needle-speed, 2.4s) linear infinite;
+      opacity: 0.75;
+      border-radius: 2px;
+    }
+    .clock-gauge-text {
+      position: relative; z-index: 2;
+      font-size: 0.56rem; font-weight: 900; color: #ffffff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .clock-gauge-ring.sm {
+      width: 32px; height: 32px;
+    }
+    .clock-gauge-ring.sm::before {
+      inset: 3px;
+    }
+    .clock-gauge-ring.sm .clock-gauge-needle {
+      height: 10px;
+    }
+    .clock-gauge-ring.sm .clock-gauge-text {
+      font-size: 0.52rem;
+    }
+
     /* Core Services Grid */
     .services-grid {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
@@ -250,6 +397,9 @@
 
     .svc-top {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .svc-title-group {
+      display: flex; align-items: center; gap: 10px; min-width: 0;
     }
     .svc-name { font-size: 0.9rem; font-weight: 800; color: #ffffff; }
     .status-pill {
@@ -348,7 +498,10 @@
       background: linear-gradient(90deg, transparent, var(--red), var(--amber), transparent);
     }
 
-    .page-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; position: relative; z-index: 1; }
+    .page-left-group {
+      display: flex; align-items: center; gap: 10px; min-width: 0; position: relative; z-index: 1;
+    }
+    .page-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
     .page-title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .page-title { font-size: 0.84rem; font-weight: 800; color: #f8fafc; }
     .page-type-tag {
@@ -419,12 +572,29 @@
 
   <main class="container">
     <section class="summary-card rtl-lines-panel">
-      <div class="summary-left">
-        <div class="overall-status">
-          <span class="pulse-dot" id="overallDot"></span>
-          <span id="overallStatusText">Menghubungkan Live Monitor...</span>
+      <div class="summary-hero-left">
+        <!-- Lingkaran Radar Ping -->
+        <div class="radar-ping-orb" id="radarPingOrb" title="Live Radar Ping">
+          <div class="radar-sweep-cone"></div>
+          <div class="radar-center-ms" id="radarCenterMs">--<small>ms</small></div>
         </div>
-        <div class="summary-meta" id="summaryMetaText">Memulai ping otomatis pertama...</div>
+
+        <div class="summary-left">
+          <div class="overall-status">
+            <span class="pulse-dot" id="overallDot"></span>
+            <span id="overallStatusText">Menghubungkan Live Monitor...</span>
+          </div>
+          <div class="summary-meta" id="summaryMetaText">Memulai ping otomatis pertama...</div>
+          <!-- Jam Analog & Digital Live -->
+          <div class="live-clock-chip" title="Waktu Sistem Real-Time">
+            <div class="mini-analog-clock">
+              <div class="clock-hand-min" id="clockHandMin"></div>
+              <div class="clock-hand-sec" id="clockHandSec"></div>
+              <div class="clock-center-pin"></div>
+            </div>
+            <span class="live-digital-clock" id="liveDigitalClock">--:--:-- WIB</span>
+          </div>
+        </div>
       </div>
 
       <div class="summary-actions">
@@ -506,6 +676,11 @@
   <script>
     const liveBadgePill = document.getElementById('liveBadgePill');
     const liveBadgeText = document.getElementById('liveBadgeText');
+    const radarPingOrb = document.getElementById('radarPingOrb');
+    const radarCenterMs = document.getElementById('radarCenterMs');
+    const clockHandSec = document.getElementById('clockHandSec');
+    const clockHandMin = document.getElementById('clockHandMin');
+    const liveDigitalClock = document.getElementById('liveDigitalClock');
     const overallDot = document.getElementById('overallDot');
     const overallStatusText = document.getElementById('overallStatusText');
     const summaryMetaText = document.getElementById('summaryMetaText');
@@ -549,6 +724,54 @@
       whatsapp: []
     };
 
+    // Update Jam Analog & Digital setiap detik
+    function updateLiveClock() {
+      const now = new Date();
+      const sec = now.getSeconds();
+      const min = now.getMinutes();
+      const secDeg = sec * 6;
+      const minDeg = (min * 6) + (sec * 0.1);
+      clockHandSec.style.transform = `rotate(${secDeg}deg)`;
+      clockHandMin.style.transform = `rotate(${minDeg}deg)`;
+      liveDigitalClock.textContent = now.toLocaleTimeString('id-ID', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+    }
+    setInterval(updateLiveClock, 1000);
+    updateLiveClock();
+
+    // Helper Lingkaran Gauge Seperti Jam (Radial Dial)
+    function renderClockGauge(ms, ok, sizeClass = '') {
+      const val = Number(ms) || 0;
+      let color = '#34d399';
+      let pct = 92;
+      let speed = '1.8s';
+
+      if (!ok) {
+        color = '#f87171';
+        pct = 24;
+        speed = '5s';
+      } else if (val > 800) {
+        color = '#fbbf24';
+        pct = 55;
+        speed = '3.2s';
+      } else if (val > 250) {
+        color = '#00f0ff';
+        pct = 78;
+        speed = '2.3s';
+      }
+
+      const shortLabel = val >= 1000 ? `${(val / 1000).toFixed(1)}s` : `${val}`;
+      return `
+        <div class="clock-gauge-ring ${sizeClass}" style="--gauge-color:${color};--gauge-pct:${pct};--needle-speed:${speed}" title="Latensi: ${val} ms">
+          <div class="clock-gauge-needle"></div>
+          <span class="clock-gauge-text">${shortLabel}</span>
+        </div>
+      `;
+    }
+
     function pushLatencySample(key, ms, ok) {
       if (!latencyHistory[key]) latencyHistory[key] = [];
       latencyHistory[key].push({ ms: Number(ms) || 0, ok: Boolean(ok) });
@@ -587,7 +810,7 @@
     }
 
     function renderServiceCard(key, title, data) {
-      const info = data || { status: 'error', detail: 'Tidak ada respons', latencyMs: 0 };
+      const info = data || { status: 'error', detail: 'Tidak ada respons', latencyMs: 0, ok: false };
       const st = info.status || 'error';
       const detailHtml = info.url
         ? `<a class="svc-link" href="${info.url}" target="_blank" rel="noopener">${info.detail || info.url} ↗</a>`
@@ -596,7 +819,10 @@
       return `
         <div class="service-card ${st}">
           <div class="svc-top">
-            <span class="svc-name">${title}</span>
+            <div class="svc-title-group">
+              ${renderClockGauge(info.latencyMs, info.ok)}
+              <span class="svc-name">${title}</span>
+            </div>
             <span class="status-pill ${st}">${badgeLabel(st)}</span>
           </div>
           ${renderSparkBars(key)}
@@ -655,12 +881,15 @@
 
         return `
           <div class="${rowClass}" style="--scan-delay:${scanDelay}">
-            <div class="page-info">
-              <div class="page-title-row">
-                <span class="page-title">${p.name}</span>
-                <span class="page-type-tag ${p.kind}">${tagLabel}</span>
+            <div class="page-left-group">
+              ${renderClockGauge(p.latencyMs, p.ok, 'sm')}
+              <div class="page-info">
+                <div class="page-title-row">
+                  <span class="page-title">${p.name}</span>
+                  <span class="page-type-tag ${p.kind}">${tagLabel}</span>
+                </div>
+                <span class="page-path">${p.path} • ${p.detail}</span>
               </div>
-              <span class="page-path">${p.path} • ${p.detail}</span>
             </div>
             <div class="page-right">
               ${openBtnHtml}
@@ -691,6 +920,8 @@
         const allWebOk = webPageResults.every(p => p.ok);
         const isBackendOnline = apiResult.status === 'online';
         const isEverythingOnline = isBackendOnline && allWebOk;
+
+        radarCenterMs.innerHTML = `${apiResult.totalLatencyMs || 0}<small>ms</small>`;
 
         overallDot.className = `pulse-dot ${isEverythingOnline ? 'online' : 'degraded'}`;
         overallStatusText.textContent = isEverythingOnline
@@ -727,12 +958,15 @@
             const scanDelay = `${(idx * 0.22).toFixed(2)}s`;
             return `
               <div class="${rowClass}" style="--scan-delay:${scanDelay}">
-                <div class="page-info">
-                  <div class="page-title-row">
-                    <span class="page-title">${p.name}</span>
-                    <span class="page-type-tag api">API</span>
+                <div class="page-left-group">
+                  ${renderClockGauge(p.latencyMs, p.ok, 'sm')}
+                  <div class="page-info">
+                    <div class="page-title-row">
+                      <span class="page-title">${p.name}</span>
+                      <span class="page-type-tag api">API</span>
+                    </div>
+                    <span class="page-path">${p.path} • ${p.detail}</span>
                   </div>
-                  <span class="page-path">${p.path} • ${p.detail}</span>
                 </div>
                 <div class="page-right">
                   <span class="latency-badge">${p.latencyMs} ms</span>
@@ -748,6 +982,7 @@
           `Pages: ${activePagesCount}/${webPageResults.length} OK | Supabase: ${svc.supabase?.status || '-'} | Store: ${svc.kenzzstore?.latencyMs || 0}ms`
         );
       } catch (err) {
+        radarCenterMs.innerHTML = `ERR<small>ping</small>`;
         overallDot.className = 'pulse-dot offline';
         overallStatusText.textContent = 'Gagal Menghubungi /api/ping';
         summaryMetaText.textContent = err.message || 'Periksa koneksi atau deployment Vercel.';
@@ -778,6 +1013,7 @@
     toggleLiveBtn.addEventListener('click', () => {
       isLiveRunning = !isLiveRunning;
       liveBadgePill.classList.toggle('paused', !isLiveRunning);
+      radarPingOrb.classList.toggle('paused', !isLiveRunning);
       liveBadgeText.textContent = isLiveRunning ? 'LIVE' : 'PAUSED';
       toggleLiveBtn.classList.toggle('paused', !isLiveRunning);
       toggleLiveBtn.textContent = isLiveRunning ? 'Jeda Live' : 'Lanjut Live';
