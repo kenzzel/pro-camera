@@ -299,7 +299,7 @@
 
     <div class="video-empty-state" id="videoEmptyState">
       <h3 id="emptyTitle">Belum Ada Video Dipilih</h3>
-      <p id="emptyDesc">Ketuk <strong>Pilih Video dari Galeri HP</strong> untuk menjernihkan video buram/blur menjadi tajam hingga <strong>4K UHD</strong>.</p>
+      <p id="emptyDesc">Ketuk <strong>Pilih Video dari Galeri HP</strong> untuk menajamkan tepi blur tanpa mengubah kecerahan warna asli hingga <strong>4K UHD</strong>.</p>
     </div>
 
     <div class="studio-stage-card" id="studioStageCard">
@@ -327,8 +327,8 @@
             </svg>
             <span class="progress-percent-text" id="progressPercentText">1%</span>
           </div>
-          <p class="loading-headline" id="loadingHeadlineText">MEMPERTAJAM HD VIDEO...</p>
-          <p class="loading-subtext" id="loadingSubtext">AI menganalisa tingkat blur & detail frame...</p>
+          <p class="loading-headline" id="loadingHeadlineText">MEMPERTAJAM TEPI VIDEO...</p>
+          <p class="loading-subtext" id="loadingSubtext">AI menganalisa ketajaman garis tanpa mengubah kecerahan...</p>
           <div class="linear-bar-track"><div class="linear-bar-fill" id="linearBarFill"></div></div>
         </div>
       </div>
@@ -386,9 +386,8 @@
   </main>
 
   <div class="viewport-decoder-box"><video id="hiddenSourceVideo" playsinline muted preload="auto"></video></div>
+  <canvas id="glShaderCanvas"></canvas>
   <canvas id="videoCanvas"></canvas>
-  <canvas id="pyramidCanvas"></canvas>
-  <canvas id="edgeDetailCanvas"></canvas>
 
   <script>
     if ('serviceWorker' in navigator) {
@@ -414,10 +413,10 @@
     const RING_CIRCUMFERENCE = 2 * Math.PI * 48;
     const MAX_CLIP_SECONDS = 60;
     const RES_PRESETS = {
-      '720p': { key: '720p', rank: 720, label: '720p', tag: 'HD', fps: 30, targetLong: 1280, targetShort: 720, deblurPower: 0.42, bitrate: 7500000 },
-      '1080p': { key: '1080p', rank: 1080, label: '1080p', tag: 'FHD', fps: 60, targetLong: 1920, targetShort: 1080, deblurPower: 0.52, bitrate: 12000000 },
-      '2k': { key: '2k', rank: 1440, label: '2K', tag: 'QHD', fps: 60, targetLong: 2560, targetShort: 1440, deblurPower: 0.60, bitrate: 16000000 },
-      '4k': { key: '4k', rank: 2160, label: '4K', tag: 'UHD', fps: 120, targetLong: 3840, targetShort: 2160, deblurPower: 0.68, bitrate: 22000000 }
+      '720p': { key: '720p', rank: 720, label: '720p', tag: 'HD', fps: 30, targetLong: 1280, targetShort: 720, sharpAmount: 0.95, bitrate: 8000000 },
+      '1080p': { key: '1080p', rank: 1080, label: '1080p', tag: 'FHD', fps: 60, targetLong: 1920, targetShort: 1080, sharpAmount: 1.25, bitrate: 13000000 },
+      '2k': { key: '2k', rank: 1440, label: '2K', tag: 'QHD', fps: 60, targetLong: 2560, targetShort: 1440, sharpAmount: 1.45, bitrate: 18000000 },
+      '4k': { key: '4k', rank: 2160, label: '4K', tag: 'UHD', fps: 120, targetLong: 3840, targetShort: 2160, sharpAmount: 1.65, bitrate: 24000000 }
     };
 
     const maintenanceOverlay = document.getElementById('maintenanceOverlay');
@@ -470,16 +469,129 @@
     const linearBarFill = document.getElementById('linearBarFill');
 
     const hiddenSourceVideo = document.getElementById('hiddenSourceVideo');
+    const glShaderCanvas = document.getElementById('glShaderCanvas');
     const videoCanvas = document.getElementById('videoCanvas');
     const vCtx = videoCanvas.getContext('2d', { alpha: false });
-    const pyramidCanvas = document.getElementById('pyramidCanvas');
-    const pCtx = pyramidCanvas.getContext('2d', { alpha: false });
-    const edgeDetailCanvas = document.getElementById('edgeDetailCanvas');
-    const eCtx = edgeDetailCanvas.getContext('2d', { alpha: false });
 
     let isProcessing = false;
     let currentVideo = null;
     let isShowingOriginalCompare = false;
+
+    /**
+     * WebGL Real-Time De-Blur & Edge Sharpening Engine
+     * Menajamkan tepi objek (Unsharp Mask + Laplacian Edge) 100% di GPU tanpa menambah
+     * kecerahan putih (zero brightness shift).
+     */
+    const glSharpener = (() => {
+      const gl = glShaderCanvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
+      if (!gl) return null;
+
+      const vsSource = `
+        attribute vec2 aPos;
+        varying vec2 vUv;
+        void main() {
+          vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5);
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }
+      `;
+
+      // Zero-sum edge sharpening shader: bobot tetangga saling meniadakan (total bobot = 1.0),
+      // sehingga kecerahan & warna asli tetap akurat, hanya garis tepi blur yang menjadi tegas.
+      const fsSource = `
+        precision highp float;
+        varying vec2 vUv;
+        uniform sampler2D uTex;
+        uniform vec2 uTexel;
+        uniform float uSharpness;
+        uniform float uRadius;
+
+        float luma(vec3 c) {
+          return dot(c, vec3(0.299, 0.587, 0.114));
+        }
+
+        void main() {
+          vec2 step1 = uTexel * uRadius;
+          vec2 step2 = uTexel * (uRadius * 1.85);
+
+          vec3 c  = texture2D(uTex, vUv).rgb;
+          vec3 n  = texture2D(uTex, vUv + vec2(0.0, -step1.y)).rgb;
+          vec3 s  = texture2D(uTex, vUv + vec2(0.0,  step1.y)).rgb;
+          vec3 w  = texture2D(uTex, vUv + vec2(-step1.x, 0.0)).rgb;
+          vec3 e  = texture2D(uTex, vUv + vec2( step1.x, 0.0)).rgb;
+
+          vec3 nw = texture2D(uTex, vUv + vec2(-step2.x, -step2.y)).rgb;
+          vec3 ne = texture2D(uTex, vUv + vec2( step2.x, -step2.y)).rgb;
+          vec3 sw = texture2D(uTex, vUv + vec2(-step2.x,  step2.y)).rgb;
+          vec3 se = texture2D(uTex, vUv + vec2( step2.x,  step2.y)).rgb;
+
+          // Rata-rata halus area sekitar (low-pass)
+          vec3 blurLocal = (n + s + w + e) * 0.175 + (nw + ne + sw + se) * 0.075;
+
+          // Ekstraksi frekuensi tinggi (detail tepi saja, netral terhadap kecerahan)
+          vec3 highFreq = c - blurLocal;
+
+          // Edge-aware clamping agar tidak menimbulkan halo putih berlebihan di tepi kontras tinggi
+          float edgeStrength = length(highFreq);
+          float adaptiveGain = uSharpness * clamp(1.15 - edgeStrength * 1.4, 0.45, 1.15);
+
+          vec3 sharpened = clamp(c + highFreq * adaptiveGain, 0.0, 1.0);
+          gl_FragColor = vec4(sharpened, 1.0);
+        }
+      `;
+
+      function compile(type, src) {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        return sh;
+      }
+
+      const prog = gl.createProgram();
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSource));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSource));
+      gl.linkProgram(prog);
+      gl.useProgram(prog);
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const aPos = gl.getAttribLocation(prog, 'aPos');
+      gl.enableVertexAttribArray(aPos);
+      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+      const uTexel = gl.getUniformLocation(prog, 'uTexel');
+      const uSharpness = gl.getUniformLocation(prog, 'uSharpness');
+      const uRadius = gl.getUniformLocation(prog, 'uRadius');
+
+      return {
+        render(videoEl, srcW, srcH, outW, outH, sharpAmount) {
+          if (glShaderCanvas.width !== outW || glShaderCanvas.height !== outH) {
+            glShaderCanvas.width = outW;
+            glShaderCanvas.height = outH;
+            gl.viewport(0, 0, outW, outH);
+          }
+          gl.useProgram(prog);
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, videoEl);
+
+          const scaleRatio = Math.max(1, outW / Math.max(1, srcW));
+          const radius = Math.min(2.4, Math.max(1.0, scaleRatio * 0.95));
+
+          gl.uniform2f(uTexel, 1.0 / outW, 1.0 / outH);
+          gl.uniform1f(uSharpness, sharpAmount);
+          gl.uniform1f(uRadius, radius);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          return glShaderCanvas;
+        }
+      };
+    })();
 
     function formatMMSS(sec) {
       const s = Math.max(0, Math.floor(sec));
@@ -601,7 +713,7 @@
         uploadVideoBtn.disabled = false;
         uploadVideoBtnLabel.textContent = 'Pilih Video dari Galeri HP';
         emptyTitle.textContent = 'Belum Ada Video Dipilih';
-        emptyDesc.innerHTML = `Ketuk <strong>Pilih Video dari Galeri HP</strong> untuk menjernihkan video buram/blur menjadi tajam hingga <strong>4K UHD</strong>. Kuota harian akun: <strong>${maxVideoLimit}× per hari</strong>.`;
+        emptyDesc.innerHTML = `Ketuk <strong>Pilih Video dari Galeri HP</strong> untuk menajamkan tepi blur tanpa mengubah kecerahan warna asli hingga <strong>4K UHD</strong>.`;
       }
     }
 
@@ -653,18 +765,15 @@
       }
     }
 
-    async function analyzeVideoBlurWithAI(videoEl, fromShort, targetLabel, baseDeblurPower) {
-      const defaultParams = {
-        deblur: baseDeblurPower,
-        clarity: 0.24,
-        contrast: 1.09,
-        saturate: 1.07,
-        diagnosis: 'Restorasi ketajaman HD aktif'
+    async function analyzeVideoBlurWithAI(videoEl, fromShort, targetLabel, baseSharpAmount) {
+      const fallback = {
+        sharpAmount: baseSharpAmount,
+        diagnosis: 'Penajaman tepi presisi aktif'
       };
 
       try {
         const frameDataUrl = captureSampleFrameDataUrl(videoEl);
-        const promptText = `Analisa sampel frame video (${fromShort} → ${targetLabel}) yang buram/blur ini. Tentukan parameter penajaman agar wajah, mata, rambut, garis tepi, dan teks menjadi sangat jernih bebas blur. Balas HANYA JSON valid: {"deblur": 0.35-0.78, "clarity": 0.15-0.38, "contrast": 1.05-1.16, "saturate": 1.03-1.12, "diagnosis": "ringkasan 4 kata"}`;
+        const promptText = `Analisa tingkat blur pada frame video (${fromShort} → ${targetLabel}) ini. Tentukan kekuatan penajaman tepi (sharpAmount antara 0.85 sampai 1.85) tanpa mengubah kecerahan warna asli. Balas HANYA JSON: {"sharpAmount": 1.25, "diagnosis": "ringkasan 4 kata"}`;
 
         const userContent = frameDataUrl
           ? [
@@ -676,7 +785,7 @@
         const data = await callVercelAI({
           model: globalConfig.model,
           messages: [{ role: 'user', content: userContent }],
-          max_tokens: 130
+          max_tokens: 90
         });
 
         const rawReply = data.choices?.[0]?.message?.content || '';
@@ -684,16 +793,13 @@
         if (match) {
           const parsed = JSON.parse(match[0]);
           return {
-            deblur: Math.max(0.30, Math.min(0.80, Number(parsed.deblur) || baseDeblurPower)),
-            clarity: Math.max(0.10, Math.min(0.42, Number(parsed.clarity) || 0.24)),
-            contrast: Math.max(1.03, Math.min(1.18, Number(parsed.contrast) || 1.09)),
-            saturate: Math.max(1.01, Math.min(1.15, Number(parsed.saturate) || 1.07)),
-            diagnosis: String(parsed.diagnosis || 'De-blur & HD detail aktif').slice(0, 45)
+            sharpAmount: Math.max(0.8, Math.min(1.9, Number(parsed.sharpAmount) || baseSharpAmount)),
+            diagnosis: String(parsed.diagnosis || 'De-blur tepi objek aktif').slice(0, 45)
           };
         }
       } catch (e) {}
 
-      return defaultParams;
+      return fallback;
     }
 
     function syncPlayStopButtonUI() {
@@ -973,54 +1079,18 @@
       ].filter(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
     }
 
-    /**
-     * GPU-Accelerated Progressive Super-Resolution + High-Frequency De-Blurring
-     * Berjalan 100% di GPU tanpa memblokir CPU HP (anti-freeze di 1080p, 2K, maupun 4K).
-     */
-    function renderCrispGpuFrame(videoEl, srcW, srcH, outW, outH, params) {
-      // 1. Progressive 2-stage upscale untuk mencegah blok piksel & kabur saat memperbesar resolusi
-      const midW = Math.max(2, Math.round((srcW + outW) * 0.5));
-      const midH = Math.max(2, Math.round((srcH + outH) * 0.5));
-      if (pyramidCanvas.width !== midW || pyramidCanvas.height !== midH) {
-        pyramidCanvas.width = midW;
-        pyramidCanvas.height = midH;
-      }
-      pCtx.globalCompositeOperation = 'source-over';
-      pCtx.globalAlpha = 1;
-      pCtx.imageSmoothingEnabled = true;
-      pCtx.imageSmoothingQuality = 'high';
-      pCtx.drawImage(videoEl, 0, 0, midW, midH);
-
-      // 2. Gambar base tajam ke output utama
+    function renderSharpenedFrame(videoEl, srcW, srcH, outW, outH, sharpAmount) {
       vCtx.globalCompositeOperation = 'source-over';
       vCtx.globalAlpha = 1;
       vCtx.imageSmoothingEnabled = true;
       vCtx.imageSmoothingQuality = 'high';
-      vCtx.drawImage(pyramidCanvas, 0, 0, outW, outH);
 
-      // 3. Ekstraksi detail tepi frekuensi tinggi (High-Pass Unsharp Mask via GPU)
-      const blurW = Math.max(64, Math.round(outW * 0.36));
-      const blurH = Math.max(64, Math.round(outH * 0.36));
-      if (edgeDetailCanvas.width !== blurW || edgeDetailCanvas.height !== blurH) {
-        edgeDetailCanvas.width = blurW;
-        edgeDetailCanvas.height = blurH;
+      if (glSharpener) {
+        const sharpenedSurface = glSharpener.render(videoEl, srcW, srcH, outW, outH, sharpAmount);
+        vCtx.drawImage(sharpenedSurface, 0, 0, outW, outH);
+      } else {
+        vCtx.drawImage(videoEl, 0, 0, outW, outH);
       }
-      eCtx.imageSmoothingEnabled = true;
-      eCtx.imageSmoothingQuality = 'low';
-      eCtx.drawImage(pyramidCanvas, 0, 0, blurW, blurH);
-
-      // 4. Kembalikan ketajaman tepi (deblur) + micro-contrast tanpa lag
-      const deblurAlpha = Math.max(0.25, Math.min(0.75, params.deblur || 0.5));
-      vCtx.save();
-      vCtx.globalCompositeOperation = 'overlay';
-      vCtx.globalAlpha = deblurAlpha;
-      vCtx.drawImage(pyramidCanvas, 0, 0, outW, outH);
-
-      // Lapisan soft-light untuk mempertegas garis mata, rambut, teks & kontras warna
-      vCtx.globalCompositeOperation = 'soft-light';
-      vCtx.globalAlpha = Math.max(0.15, Math.min(0.45, params.clarity || 0.25));
-      vCtx.drawImage(pyramidCanvas, 0, 0, outW, outH);
-      vCtx.restore();
     }
 
     function drawVideoWatermark(ctx, w, h) {
@@ -1054,7 +1124,7 @@
       return { outW: Math.max(2, Math.round(outW / 2) * 2), outH: Math.max(2, Math.round(outH / 2) * 2) };
     }
 
-    function attemptVideoEncode(sourceUrl, targetLong, targetShort, fps, bitrate, params, withAudio, startSec, clipDurSec) {
+    function attemptVideoEncode(sourceUrl, targetLong, targetShort, fps, bitrate, sharpAmount, withAudio, startSec, clipDurSec) {
       return new Promise((resolve, reject) => {
         hiddenSourceVideo.pause();
         hiddenSourceVideo.removeAttribute('src');
@@ -1094,7 +1164,7 @@
 
             videoCanvas.width = outW;
             videoCanvas.height = outH;
-            renderCrispGpuFrame(hiddenSourceVideo, srcW, srcH, outW, outH, params);
+            renderSharpenedFrame(hiddenSourceVideo, srcW, srcH, outW, outH, sharpAmount);
 
             const canvasStream = videoCanvas.captureStream(Math.min(60, fps));
             const combinedStream = new MediaStream();
@@ -1170,7 +1240,7 @@
             }
 
             function paintCurrentFrame() {
-              renderCrispGpuFrame(hiddenSourceVideo, srcW, srcH, outW, outH, params);
+              renderSharpenedFrame(hiddenSourceVideo, srcW, srcH, outW, outH, sharpAmount);
               drawVideoWatermark(vCtx, outW, outH);
               const elapsed = Math.max(0, hiddenSourceVideo.currentTime - effectiveStart);
               setVideoProgress(18 + Math.min(0.99, elapsed / duration) * 68);
@@ -1228,34 +1298,32 @@
       isProcessing = true;
       isShowingOriginalCompare = false;
       runHdVideoBtn.disabled = true;
-      loadingHeadlineText.textContent = `MENJERNIHKAN ${fromShort} → ${preset.label} ${preset.tag}`;
-      loadingSubtext.textContent = 'AI Vision menganalisa area blur & ketajaman tepi...';
+      loadingHeadlineText.textContent = `MENAJAMKAN TEPI ${fromShort} → ${preset.label} ${preset.tag}`;
+      loadingSubtext.textContent = 'AI menganalisa tingkat blur tanpa mengubah kecerahan...';
       stageVideoPlayer.pause();
       syncPlayStopButtonUI();
       setVideoProgress(1);
       hdLoadingOverlay.classList.add('show');
 
       await animateProgressSmoothly(1, 14, 350);
-      const aiParams = await analyzeVideoBlurWithAI(stageVideoPlayer, fromShort, preset.label, preset.deblurPower);
-      loadingSubtext.textContent = `${aiParams.diagnosis} • Merender frame tajam...`;
+      const aiParams = await analyzeVideoBlurWithAI(stageVideoPlayer, fromShort, preset.label, preset.sharpAmount);
+      loadingSubtext.textContent = `${aiParams.diagnosis} • Merender WebGL Shader...`;
 
       try {
         let result;
         try {
-          // Percobaan 1: Dengan audio track asli
           result = await attemptVideoEncode(
             inputVideoUrl,
             preset.targetLong,
             preset.targetShort,
             preset.fps,
             preset.bitrate,
-            aiParams,
+            aiParams.sharpAmount,
             true,
             startSec,
             currentVideo.origDurationSec
           );
         } catch (audioErr) {
-          // Percobaan 2 (Fallback HP): Tanpa audio track jika browser HP menolak muxing audio
           loadingSubtext.textContent = 'Menyesuaikan encoder perangkat HP...';
           result = await attemptVideoEncode(
             inputVideoUrl,
@@ -1263,7 +1331,7 @@
             preset.targetShort,
             preset.fps,
             preset.bitrate,
-            aiParams,
+            aiParams.sharpAmount,
             false,
             startSec,
             currentVideo.origDurationSec
@@ -1286,11 +1354,11 @@
         currentVideo.resLabel = actualOut.fullName;
 
         currentVideo.statusText = remainingVideoLimit > 0
-          ? `Jernih & Tajam: ${origLabel} → ${actualOut.fullName} (${aiParams.diagnosis}). Sisa limit: ${remainingVideoLimit}/${maxVideoLimit}.`
-          : `Jernih & Tajam: ${origLabel} → ${actualOut.fullName}. Limit hari ini habis (0/${maxVideoLimit}).`;
+          ? `Tajam & Alami: ${origLabel} → ${actualOut.fullName} (${aiParams.diagnosis}). Sisa limit: ${remainingVideoLimit}/${maxVideoLimit}.`
+          : `Tajam & Alami: ${origLabel} → ${actualOut.fullName}. Limit hari ini habis (0/${maxVideoLimit}).`;
       } catch (err) {
         const reason = err && err.message ? ` (${err.message})` : '';
-        currentVideo.statusText = `Gagal memproses video di perangkat ini${reason}. Coba ulangi atau gunakan browser Chrome.`;
+        currentVideo.statusText = `Gagal memproses video di perangkat ini${reason}.`;
       }
 
       hdLoadingOverlay.classList.remove('show');
