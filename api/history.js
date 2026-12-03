@@ -1,17 +1,25 @@
 // api/history.js
 export default async function handler(req, res) {
-  const SUPABASE_URL = process.env.SUPABASE_URL;
-  const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim().replace(/\/$/, '');
+  const SUPABASE_KEY = (
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_KEY ||
+    process.env.SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    ''
+  ).trim();
 
-  if (!SUPABASE_URL || !SERVICE_KEY) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) {
     return res.status(500).json({ error: 'Konfigurasi SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY belum diisi di Vercel.' });
   }
 
   const headers = {
-    apikey: SERVICE_KEY,
-    Authorization: `Bearer ${SERVICE_KEY}`,
+    apikey: SUPABASE_KEY,
     'Content-Type': 'application/json'
   };
+  if (SUPABASE_KEY.startsWith('eyJ')) {
+    headers.Authorization = `Bearer ${SUPABASE_KEY}`;
+  }
 
   try {
     // 1. AMBIL DAFTAR RIWAYAT MILIK AKUN TERTENTU
@@ -23,7 +31,7 @@ export default async function handler(req, res) {
       const dbRes = await fetch(queryUrl, { headers });
       const items = await dbRes.json();
 
-      if (!dbRes.ok) throw new Error(items.message || 'Gagal mengambil riwayat Supabase');
+      if (!dbRes.ok) throw new Error(items.message || `Supabase HTTP ${dbRes.status}`);
       return res.status(200).json({ items: Array.isArray(items) ? items : [] });
     }
 
@@ -33,7 +41,6 @@ export default async function handler(req, res) {
       const cleanUser = String(username || '').trim().toLowerCase();
       if (!cleanUser) return res.status(400).json({ error: 'Username tidak valid' });
 
-      // Langkah A: Minta URL upload langsung ke Supabase Storage
       if (action === 'sign_upload') {
         const ext = (fileExt || (mediaType === 'video' ? 'webm' : 'jpg')).replace(/[^a-z0-9]/gi, '');
         const objectPath = `${cleanUser}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
@@ -54,7 +61,6 @@ export default async function handler(req, res) {
         return res.status(200).json({ signedUrl, publicUrl, storagePath: objectPath });
       }
 
-      // Langkah B: Simpan catatan riwayat ke tabel hd_history
       if (action === 'save_record') {
         if (!fileUrl || !storagePath) return res.status(400).json({ error: 'URL file wajib ada' });
 
