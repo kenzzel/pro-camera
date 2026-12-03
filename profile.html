@@ -124,15 +124,9 @@
       border: 2px solid rgba(0, 240, 255, 0.5);
       box-shadow: 0 0 18px rgba(0, 240, 255, 0.25);
     }
-    .avatar-circle img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-    }
-    .profile-name-block h2 {
-      font-size: 1.12rem; font-weight: 900; color: #ffffff; margin-bottom: 3px;
-    }
-    .profile-name-block p {
-      font-size: 0.74rem; color: var(--muted); font-weight: 600;
-    }
+    .avatar-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .profile-name-block h2 { font-size: 1.12rem; font-weight: 900; color: #ffffff; margin-bottom: 3px; }
+    .profile-name-block p { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
     .change-avatar-link {
       display: inline-block; margin-top: 4px;
       font-size: 0.7rem; font-weight: 800; color: var(--cyan);
@@ -166,51 +160,44 @@
       text-align: center;
       gap: 4px;
     }
-    .stat-label {
-      font-size: 0.66rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em;
-    }
-    .stat-value {
-      font-size: 1.08rem; font-weight: 900; color: var(--cyan);
-    }
+    .stat-label { font-size: 0.66rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-value { font-size: 1.08rem; font-weight: 900; color: var(--cyan); }
     .stat-value.exhausted { color: var(--red); }
-    .stat-sub {
-      font-size: 0.63rem; color: #cbd5e1; font-weight: 600;
-    }
+    .stat-sub { font-size: 0.63rem; color: #cbd5e1; font-weight: 600; }
 
-    /* Kartu Tukar Kode Promo / Voucher */
-    .promo-card {
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.16) 0%, rgba(0, 240, 255, 0.12) 100%);
-      border: 1.5px solid rgba(129, 140, 248, 0.42);
-      border-radius: 22px;
-      padding: 18px;
+    /* Banner Pintas ke Halaman Kode Promo */
+    .promo-link-banner {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(0, 240, 255, 0.12));
+      border: 1.5px solid rgba(0, 240, 255, 0.36);
+      border-radius: 18px;
+      padding: 14px 16px;
       display: flex;
-      flex-direction: column;
-      gap: 11px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-decoration: none;
+      color: #ffffff;
     }
-    .promo-head { display: flex; align-items: center; gap: 10px; }
-    .promo-icon-box {
-      width: 38px; height: 38px; border-radius: 12px;
-      background: linear-gradient(135deg, #00f0ff 0%, #6366f1 100%);
+    .promo-link-left { display: flex; align-items: center; gap: 11px; }
+    .promo-link-icon {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, #00f0ff, #6366f1);
       color: #020617;
       display: flex; align-items: center; justify-content: center;
       flex-shrink: 0;
     }
-    .promo-title-wrap h3 { font-size: 0.92rem; font-weight: 900; color: #ffffff; }
-    .promo-title-wrap p { font-size: 0.72rem; color: #cbd5e1; margin-top: 2px; }
-    .voucher-row { display: flex; gap: 8px; }
-    .voucher-row input {
-      flex: 1; background: rgba(4, 7, 13, 0.92); border: 1.5px solid rgba(0, 240, 255, 0.32);
-      color: #ffffff; padding: 12px 13px; border-radius: 12px; font-size: 0.84rem;
-      font-weight: 700; letter-spacing: 0.04em; outline: none;
+    .promo-link-left strong { display: block; font-size: 0.86rem; font-weight: 900; color: #ffffff; }
+    .promo-link-left span { display: block; font-size: 0.71rem; color: #cbd5e1; margin-top: 2px; }
+    .promo-link-cta {
+      background: rgba(0, 240, 255, 0.14);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      color: var(--cyan);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      white-space: nowrap;
     }
-    .voucher-row input:focus { border-color: var(--cyan); }
-    .voucher-btn {
-      background: linear-gradient(135deg, #00f0ff 0%, #38bdf8 100%);
-      border: none; color: #020617; padding: 12px 18px; border-radius: 12px;
-      font-size: 0.82rem; font-weight: 900; cursor: pointer; white-space: nowrap;
-    }
-    .voucher-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .voucher-msg { font-size: 0.75rem; font-weight: 800; min-height: 16px; }
 
     /* Seksi Riwayat Media */
     .history-section-card {
@@ -222,12 +209,7 @@
       flex-direction: column;
       gap: 12px;
     }
-    .history-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+    .history-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .history-header h3 { font-size: 0.94rem; font-weight: 800; color: #ffffff; }
     .refresh-btn {
       background: rgba(255, 255, 255, 0.06);
@@ -240,11 +222,7 @@
       cursor: pointer;
     }
 
-    .filter-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-    }
+    .filter-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
     .filter-tab-btn {
       background: rgba(255, 255, 255, 0.04);
       border: 1.5px solid var(--border-subtle);
@@ -261,11 +239,7 @@
       color: #020617;
     }
 
-    .history-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
+    .history-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (min-width: 640px) {
       .history-grid { grid-template-columns: repeat(3, 1fr); }
     }
@@ -279,17 +253,11 @@
       flex-direction: column;
     }
     .history-thumb-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      background: #020305;
-      overflow: hidden;
-      cursor: pointer;
+      position: relative; width: 100%; aspect-ratio: 1 / 1;
+      background: #020305; overflow: hidden; cursor: pointer;
     }
     .history-thumb-wrap img,
-    .history-thumb-wrap video {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-    }
+    .history-thumb-wrap video { width: 100%; height: 100%; object-fit: cover; display: block; }
     .history-type-badge {
       position: absolute; top: 8px; left: 8px;
       background: rgba(4, 7, 13, 0.86);
@@ -300,12 +268,7 @@
       font-size: 0.62rem;
       font-weight: 800;
     }
-    .history-item-body {
-      padding: 9px 10px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
+    .history-item-body { padding: 9px 10px 10px; display: flex; flex-direction: column; gap: 7px; }
     .history-res-title {
       font-size: 0.75rem; font-weight: 800; color: #ffffff;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -325,23 +288,12 @@
       text-decoration: none;
       cursor: pointer;
     }
-    .h-btn.dl {
-      background: rgba(0, 240, 255, 0.14);
-      border-color: rgba(0, 240, 255, 0.35);
-      color: var(--cyan);
-    }
-    .h-btn.del {
-      color: #fca5a5;
-      border-color: rgba(248, 113, 113, 0.28);
-      background: rgba(248, 113, 113, 0.08);
-    }
+    .h-btn.dl { background: rgba(0, 240, 255, 0.14); border-color: rgba(0, 240, 255, 0.35); color: var(--cyan); }
+    .h-btn.del { color: #fca5a5; border-color: rgba(248, 113, 113, 0.28); background: rgba(248, 113, 113, 0.08); }
 
     .empty-history-box {
-      padding: 32px 16px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.8rem;
-      line-height: 1.5;
+      padding: 32px 16px; text-align: center; color: var(--muted);
+      font-size: 0.8rem; line-height: 1.5;
       border: 1px dashed rgba(255, 255, 255, 0.14);
       border-radius: 14px;
     }
@@ -367,13 +319,8 @@
       display: flex; align-items: center; justify-content: center;
     }
     .preview-media-box img,
-    .preview-media-box video {
-      width: 100%; max-height: 68vh; object-fit: contain; display: block;
-    }
-    .preview-modal-footer {
-      padding: 12px 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
+    .preview-media-box video { width: 100%; max-height: 68vh; object-fit: contain; display: block; }
+    .preview-modal-footer { padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .preview-modal-info { font-size: 0.78rem; font-weight: 800; color: #ffffff; }
     .preview-modal-btns { display: flex; gap: 8px; }
     .modal-btn {
@@ -381,11 +328,7 @@
       text-decoration: none; cursor: pointer; border: 1px solid var(--border-subtle);
       background: rgba(255, 255, 255, 0.08); color: #ffffff;
     }
-    .modal-btn.primary {
-      background: linear-gradient(135deg, #00f0ff, #38bdf8);
-      color: #020617; border-color: transparent;
-    }
-    .hidden { display: none !important; }
+    .modal-btn.primary { background: linear-gradient(135deg, #00f0ff, #38bdf8); color: #020617; border-color: transparent; }
   </style>
 </head>
 <body>
@@ -403,7 +346,7 @@
         <span class="brand-by">by kenzz</span>
       </div>
     </div>
-    <span class="status-pill" id="accountStatusPill">AKUN AKTIF</span>
+    <span class="status-pill">AKUN AKTIF</span>
   </header>
 
   <div class="page-title-bar">
@@ -447,10 +390,10 @@
       </div>
     </section>
 
-    <!-- Tukar Kode Promo / Voucher (Dipindahkan ke Profil) -->
-    <section class="promo-card">
-      <div class="promo-head">
-        <div class="promo-icon-box">
+    <!-- Akses Cepat ke Halaman Kode Promo -->
+    <a class="promo-link-banner" href="promo.html">
+      <div class="promo-link-left">
+        <div class="promo-link-icon">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
             <path d="M20 12v10H4V12"></path>
             <path d="M2 7h20v5H2z"></path>
@@ -459,18 +402,13 @@
             <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
           </svg>
         </div>
-        <div class="promo-title-wrap">
-          <h3>Tukar Kode Promo & Voucher</h3>
-          <p>Masukkan kode promo dari Owner untuk menambah bonus limit HD Foto & Video.</p>
+        <div>
+          <strong>Punya Kode Promo?</strong>
+          <span>Buka halaman kode promo untuk menambah bonus kuota.</span>
         </div>
       </div>
-
-      <div class="voucher-row">
-        <input type="text" id="voucherCodeInput" placeholder="Masukkan kode promo..." />
-        <button class="voucher-btn" id="redeemVoucherBtn" type="button">Tukar Kode</button>
-      </div>
-      <div class="voucher-msg" id="voucherStatusMsg"></div>
-    </section>
+      <span class="promo-link-cta">Tukar →</span>
+    </a>
 
     <!-- Seksi Riwayat Media Akun -->
     <section class="history-section-card">
@@ -527,10 +465,6 @@
     const statVideoLimit = document.getElementById('statVideoLimit');
     const statHistoryCount = document.getElementById('statHistoryCount');
 
-    const voucherCodeInput = document.getElementById('voucherCodeInput');
-    const redeemVoucherBtn = document.getElementById('redeemVoucherBtn');
-    const voucherStatusMsg = document.getElementById('voucherStatusMsg');
-
     const refreshHistoryBtn = document.getElementById('refreshHistoryBtn');
     const filterTabBtns = document.querySelectorAll('.filter-tab-btn');
     const historyListContainer = document.getElementById('historyListContainer');
@@ -550,10 +484,7 @@
       }
     }
 
-    function openAvatarPicker() {
-      avatarFileInput.click();
-    }
-
+    function openAvatarPicker() { avatarFileInput.click(); }
     avatarCircle.addEventListener('click', openAvatarPicker);
     changeAvatarBtn.addEventListener('click', openAvatarPicker);
 
@@ -778,32 +709,6 @@
       statVideoLimit.classList.toggle('exhausted', remVideo <= 0);
       return true;
     }
-
-    redeemVoucherBtn.addEventListener('click', async () => {
-      const code = voucherCodeInput.value.trim();
-      if (!code || !activeUsername) return;
-      redeemVoucherBtn.disabled = true;
-      voucherStatusMsg.textContent = '';
-
-      try {
-        const res = await fetch('/api/limit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'redeem_voucher', username: activeUsername, code })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Kode promo tidak valid');
-        voucherCodeInput.value = '';
-        voucherStatusMsg.style.color = '#34d399';
-        voucherStatusMsg.textContent = `Berhasil! Kuota bertambah +${data.bonus} untuk akun @${activeUsername}.`;
-        await refreshQuotaStats();
-      } catch (err) {
-        voucherStatusMsg.style.color = '#f87171';
-        voucherStatusMsg.textContent = err.message;
-      } finally {
-        redeemVoucherBtn.disabled = false;
-      }
-    });
 
     async function initProfilePage() {
       if (!activeUsername) {
