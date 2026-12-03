@@ -167,6 +167,10 @@
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       font-size: 0.74rem; color: var(--muted);
     }
+    .svc-link {
+      color: var(--cyan); text-decoration: none; font-weight: 700;
+    }
+    .svc-link:hover { text-decoration: underline; }
     .latency-badge {
       font-weight: 800; color: var(--cyan);
       background: rgba(0, 240, 255, 0.08); padding: 2px 8px; border-radius: 6px;
@@ -223,7 +227,7 @@
         <div class="brand-title">SYSTEM PING MONITOR</div>
         <span class="live-pill" id="liveBadgePill"><span class="live-dot"></span><span id="liveBadgeText">LIVE</span></span>
       </div>
-      <div class="brand-sub">Supabase • Upstash • API Key • KenzzStore • Pages</div>
+      <div class="brand-sub">Supabase • Upstash • API Key • KenzzStore • WhatsApp Channel</div>
     </div>
     <a class="back-btn" href="index.html">← Menu Utama</a>
   </header>
@@ -254,7 +258,7 @@
       <div class="live-progress-bar" id="liveProgressBar"></div>
     </div>
 
-    <div class="section-title">Layanan Inti & Grafik Latensi Live</div>
+    <div class="section-title">Layanan Inti, Store & Channel</div>
     <section class="services-grid" id="servicesGrid">
       <div class="service-card">
         <div class="svc-top"><span class="svc-name">Supabase (DB & Storage)</span><span class="status-pill loading">PING...</span></div>
@@ -270,7 +274,11 @@
       </div>
       <div class="service-card">
         <div class="svc-top"><span class="svc-name">KenzzStore</span><span class="status-pill loading">PING...</span></div>
-        <div class="svc-bottom"><span>Memeriksa server store...</span><span class="latency-badge">-- ms</span></div>
+        <div class="svc-bottom"><span>Memeriksa kenzzstore.web.id...</span><span class="latency-badge">-- ms</span></div>
+      </div>
+      <div class="service-card">
+        <div class="svc-top"><span class="svc-name">Channel WhatsApp</span><span class="status-pill loading">PING...</span></div>
+        <div class="svc-bottom"><span>Memeriksa saluran WhatsApp...</span><span class="latency-badge">-- ms</span></div>
       </div>
     </section>
 
@@ -309,12 +317,12 @@
     let elapsedMs = 0;
     let tickTimer = null;
 
-    // Menyimpan 14 sampel latensi terakhir untuk grafik batang live
     const latencyHistory = {
       supabase: [],
       upstash: [],
       apikey: [],
-      kenzzstore: []
+      kenzzstore: [],
+      whatsapp: []
     };
 
     function pushLatencySample(key, ms, ok) {
@@ -357,6 +365,10 @@
     function renderServiceCard(key, title, data) {
       const info = data || { status: 'error', detail: 'Tidak ada respons', latencyMs: 0 };
       const st = info.status || 'error';
+      const detailHtml = info.url
+        ? `<a class="svc-link" href="${info.url}" target="_blank" rel="noopener">${info.detail || info.url} ↗</a>`
+        : `<span>${info.detail || '-'}</span>`;
+
       return `
         <div class="service-card ${st}">
           <div class="svc-top">
@@ -365,7 +377,7 @@
           </div>
           ${renderSparkBars(key)}
           <div class="svc-bottom">
-            <span>${info.detail || '-'}</span>
+            ${detailHtml}
             <span class="latency-badge">${info.latencyMs ?? 0} ms</span>
           </div>
         </div>
@@ -398,12 +410,14 @@
         pushLatencySample('upstash', svc.upstash?.latencyMs, svc.upstash?.ok);
         pushLatencySample('apikey', svc.apikey?.latencyMs, svc.apikey?.ok);
         pushLatencySample('kenzzstore', svc.kenzzstore?.latencyMs, svc.kenzzstore?.ok);
+        pushLatencySample('whatsapp', svc.whatsapp?.latencyMs, svc.whatsapp?.ok);
 
         servicesGrid.innerHTML = [
           renderServiceCard('supabase', 'Supabase (DB & Storage)', svc.supabase),
           renderServiceCard('upstash', 'Upstash Redis (Uptas)', svc.upstash),
           renderServiceCard('apikey', 'AI API Key', svc.apikey),
-          renderServiceCard('kenzzstore', 'KenzzStore', svc.kenzzstore)
+          renderServiceCard('kenzzstore', 'KenzzStore', svc.kenzzstore),
+          renderServiceCard('whatsapp', 'Channel WhatsApp', svc.whatsapp)
         ].join('');
 
         const pages = Array.isArray(data.pages) ? data.pages : [];
@@ -427,7 +441,7 @@
 
         appendLiveLog(
           isOnline,
-          `Supabase: ${svc.supabase?.status || '-'} (${svc.supabase?.latencyMs || 0}ms) | Upstash: ${svc.upstash?.latencyMs || 0}ms | API Key: ${svc.apikey?.latencyMs || 0}ms`
+          `Supabase: ${svc.supabase?.status || '-'} | Store: ${svc.kenzzstore?.latencyMs || 0}ms | WA Channel: ${svc.whatsapp?.latencyMs || 0}ms`
         );
       } catch (err) {
         overallDot.className = 'pulse-dot offline';
