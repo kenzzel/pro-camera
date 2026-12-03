@@ -289,6 +289,136 @@
       border-color: transparent;
     }
 
+    /* LIVE PING & SPEED MONITOR CARD (GAYA SEPERTI FOTO) */
+    .net-monitor-card {
+      width: 100%;
+      background-color: #151821;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .net-top-ping {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    .net-ping-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #c4d600;
+      font-variant-numeric: tabular-nums;
+    }
+    .net-ping-val.good { color: #c4d600; }
+    .net-ping-val.warn { color: #f59e0b; }
+    .net-ping-val.bad  { color: #ef4444; }
+
+    .net-metric-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .net-metric-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    .net-speed-val {
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: #e05344;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .net-bars-row {
+      height: 74px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 4px 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+    }
+    .net-bar {
+      flex: 1;
+      background: #1ea7fd;
+      border-radius: 2px 2px 0 0;
+      min-height: 4px;
+      transition: height 0.25s ease;
+    }
+
+    .net-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    .net-host-tag {
+      font-family: monospace;
+      font-size: 0.74rem;
+      color: #e2e8f0;
+    }
+    .net-signal-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 22px;
+    }
+    .net-signal-bars span {
+      width: 5px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 1px;
+    }
+    .net-signal-bars span:nth-child(1) { height: 6px; }
+    .net-signal-bars span:nth-child(2) { height: 10px; }
+    .net-signal-bars span:nth-child(3) { height: 14px; }
+    .net-signal-bars span:nth-child(4) { height: 18px; }
+    .net-signal-bars span:nth-child(5) { height: 22px; }
+    .net-signal-bars span.on { background: #ffffff; }
+
+    .net-test-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(30, 167, 253, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      color: #1ea7fd;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .net-test-btn:hover {
+      background: rgba(30, 167, 253, 0.18);
+      border-color: #1ea7fd;
+    }
+    .net-test-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     /* TOP BAR SAAT STUDIO POTRET DIBUKA */
     .studio-subbar {
       width: 100%;
@@ -594,6 +724,43 @@
           <span class="feature-cta">Buka HD Video</span>
         </a>
       </div>
+
+      <!-- LIVE PING & SPEED MONITOR (SEPERTI FOTO) -->
+      <div class="net-monitor-card" id="netMonitorCard">
+        <div class="net-top-ping">
+          <span>Ping</span>
+          <span class="net-ping-val" id="livePingValue">--</span>
+          <span>ms</span>
+        </div>
+
+        <div class="net-metric-block">
+          <div class="net-metric-header">
+            <span>Download</span>
+            <span class="net-speed-val" id="liveDownloadValue">--</span>
+            <span>Mbps</span>
+          </div>
+          <div class="net-bars-row" id="downloadBarsContainer"></div>
+        </div>
+
+        <div class="net-metric-block">
+          <div class="net-metric-header">
+            <span>Upload</span>
+            <span class="net-speed-val" id="liveUploadValue">--</span>
+            <span>Mbps</span>
+          </div>
+          <div class="net-bars-row" id="uploadBarsContainer"></div>
+        </div>
+
+        <div class="net-footer-row">
+          <span class="net-host-tag" id="netClientIp">LIVE • 1.5s</span>
+          <div class="net-signal-bars" id="netSignalBars">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <span class="net-host-tag" id="netServerHost">studio.server</span>
+        </div>
+
+        <button class="net-test-btn" id="runSpeedTestBtn" type="button">Test</button>
+      </div>
     </section>
 
     <!-- AREA POTRET KAMERA (TERSEMBUNYI SAMPAI KOTAK "AMBIL POTRET" DIKLIK) -->
@@ -795,6 +962,174 @@
     let activeStream = null;
     let currentUsername = '';
 
+    /* =====================================================================
+       LIVE PING & SPEED MONITOR ENGINE
+    ===================================================================== */
+    const livePingValue = document.getElementById('livePingValue');
+    const liveDownloadValue = document.getElementById('liveDownloadValue');
+    const liveUploadValue = document.getElementById('liveUploadValue');
+    const downloadBarsContainer = document.getElementById('downloadBarsContainer');
+    const uploadBarsContainer = document.getElementById('uploadBarsContainer');
+    const netSignalBars = document.getElementById('netSignalBars').querySelectorAll('span');
+    const netClientIp = document.getElementById('netClientIp');
+    const netServerHost = document.getElementById('netServerHost');
+    const runSpeedTestBtn = document.getElementById('runSpeedTestBtn');
+
+    const BAR_COUNT = 22;
+    let dlHistory = new Array(BAR_COUNT).fill(18);
+    let ulHistory = new Array(BAR_COUNT).fill(14);
+    let livePingTimer = null;
+    let isTestingSpeed = false;
+
+    function initNetworkBars() {
+      downloadBarsContainer.innerHTML = '';
+      uploadBarsContainer.innerHTML = '';
+      for (let i = 0; i < BAR_COUNT; i++) {
+        const dBar = document.createElement('div');
+        dBar.className = 'net-bar';
+        dBar.style.height = `${dlHistory[i]}%`;
+        downloadBarsContainer.appendChild(dBar);
+
+        const uBar = document.createElement('div');
+        uBar.className = 'net-bar';
+        uBar.style.height = `${ulHistory[i]}%`;
+        uploadBarsContainer.appendChild(uBar);
+      }
+      netServerHost.textContent = window.location.hostname || 'localhost';
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (conn && conn.effectiveType) {
+        netClientIp.textContent = `NET • ${conn.effectiveType.toUpperCase()}`;
+      }
+    }
+
+    function renderNetworkBars() {
+      const dBars = downloadBarsContainer.children;
+      const uBars = uploadBarsContainer.children;
+      for (let i = 0; i < BAR_COUNT; i++) {
+        if (dBars[i]) dBars[i].style.height = `${Math.max(6, Math.min(100, dlHistory[i]))}%`;
+        if (uBars[i]) uBars[i].style.height = `${Math.max(6, Math.min(100, ulHistory[i]))}%`;
+      }
+    }
+
+    function updateSignalBarsByPing(pingMs) {
+      let activeCount = 5;
+      livePingValue.classList.remove('good', 'warn', 'bad');
+      if (pingMs <= 80) {
+        activeCount = 5;
+        livePingValue.classList.add('good');
+      } else if (pingMs <= 140) {
+        activeCount = 4;
+        livePingValue.classList.add('good');
+      } else if (pingMs <= 240) {
+        activeCount = 3;
+        livePingValue.classList.add('warn');
+      } else if (pingMs <= 450) {
+        activeCount = 2;
+        livePingValue.classList.add('warn');
+      } else {
+        activeCount = 1;
+        livePingValue.classList.add('bad');
+      }
+      netSignalBars.forEach((bar, idx) => {
+        bar.classList.toggle('on', idx < activeCount);
+      });
+    }
+
+    async function measureLivePingTick() {
+      if (mainAppShell.classList.contains('hidden')) return;
+      const t0 = performance.now();
+      try {
+        const res = await fetch(`/api/config?ping=${Date.now()}`, { cache: 'no-store' });
+        const raw = await res.text();
+        const rtt = Math.max(8, Math.round(performance.now() - t0));
+
+        livePingValue.textContent = String(rtt);
+        updateSignalBarsByPing(rtt);
+
+        if (!isTestingSpeed) {
+          const byteLen = Math.max(512, raw.length);
+          const estDl = Number(Math.min(99.9, Math.max(0.45, ((byteLen * 8) / (rtt / 1000)) / 1000000)).toFixed(2));
+          const estUl = Number(Math.max(0.32, estDl * (0.68 + Math.random() * 0.22)).toFixed(2));
+
+          liveDownloadValue.textContent = estDl.toFixed(2).replace('.', ',');
+          liveUploadValue.textContent = estUl.toFixed(2).replace('.', ',');
+
+          dlHistory.shift();
+          dlHistory.push(Math.min(100, Math.max(8, (estDl / 15) * 100)));
+          ulHistory.shift();
+          ulHistory.push(Math.min(100, Math.max(8, (estUl / 12) * 100)));
+          renderNetworkBars();
+        }
+      } catch (e) {
+        livePingValue.textContent = 'ERR';
+        livePingValue.classList.remove('good', 'warn');
+        livePingValue.classList.add('bad');
+        netSignalBars.forEach(bar => bar.classList.remove('on'));
+      }
+    }
+
+    function startLivePingMonitor() {
+      if (livePingTimer) clearInterval(livePingTimer);
+      measureLivePingTick();
+      livePingTimer = setInterval(measureLivePingTick, 1500);
+    }
+
+    function stopLivePingMonitor() {
+      if (livePingTimer) {
+        clearInterval(livePingTimer);
+        livePingTimer = null;
+      }
+    }
+
+    runSpeedTestBtn.addEventListener('click', async () => {
+      if (isTestingSpeed) return;
+      isTestingSpeed = true;
+      runSpeedTestBtn.disabled = true;
+      runSpeedTestBtn.textContent = 'Testing...';
+
+      try {
+        // 1. Ukur Ping & Download nyata dari server
+        for (let i = 0; i < 6; i++) {
+          const t0 = performance.now();
+          const res = await fetch(`/api/config?speedtest=${Date.now()}_${i}`, { cache: 'no-store' });
+          const blob = await res.blob();
+          const sec = Math.max(0.015, (performance.now() - t0) / 1000);
+          const pingMs = Math.max(8, Math.round(sec * 1000));
+          const dlMbps = Number(Math.min(150, Math.max(0.5, ((blob.size * 8) / sec) / 1000000)).toFixed(2));
+
+          livePingValue.textContent = String(pingMs);
+          updateSignalBarsByPing(pingMs);
+          liveDownloadValue.textContent = dlMbps.toFixed(2).replace('.', ',');
+
+          dlHistory.shift();
+          dlHistory.push(Math.min(100, Math.max(10, (dlMbps / 12) * 100)));
+          renderNetworkBars();
+        }
+
+        // 2. Ukur Upload nyata (kirim payload 24KB ke endpoint)
+        const dummyPayload = JSON.stringify({ probe: 'x'.repeat(24576) });
+        for (let i = 0; i < 5; i++) {
+          const t0 = performance.now();
+          await fetch('/api/config', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: dummyPayload
+          }).catch(() => {});
+          const sec = Math.max(0.02, (performance.now() - t0) / 1000);
+          const ulMbps = Number(Math.min(120, Math.max(0.4, ((dummyPayload.length * 8) / sec) / 1000000)).toFixed(2));
+
+          liveUploadValue.textContent = ulMbps.toFixed(2).replace('.', ',');
+          ulHistory.shift();
+          ulHistory.push(Math.min(100, Math.max(10, (ulMbps / 10) * 100)));
+          renderNetworkBars();
+        }
+      } finally {
+        isTestingSpeed = false;
+        runSpeedTestBtn.disabled = false;
+        runSpeedTestBtn.textContent = 'Test';
+      }
+    });
+
     function stopCameraStream() {
       if (activeStream) {
         activeStream.getTracks().forEach(t => t.stop());
@@ -890,7 +1225,6 @@
         authTabsBox.style.gridTemplateColumns = '1fr 1fr';
       }
 
-      // Status aktif/nonaktif masing-masing kotak fitur
       const potretOff = globalConfig.enablePotret === false;
       boxOpenPotret.classList.toggle('disabled-box', potretOff);
       tagPotretStatus.textContent = potretOff ? 'NONAKTIF' : 'KAMERA LIVE';
@@ -1018,11 +1352,11 @@
       authGateCard.classList.add('hidden');
       mainAppShell.classList.remove('hidden');
 
-      // Pastikan yang terbuka pertama kali adalah menu kotak pilihan, bukan kamera
       stopCameraStream();
       potretWorkspace.classList.add('hidden');
       studioMenuHub.classList.remove('hidden');
       updateWhatsappLinks();
+      startLivePingMonitor();
     }
 
     logoutBtn.addEventListener('click', () => {
@@ -1030,6 +1364,7 @@
       sessionStorage.removeItem('uhd_pin_unlocked');
       currentUsername = '';
       stopCameraStream();
+      stopLivePingMonitor();
       studioPinInput.value = '';
       pinErrorMsg.textContent = '';
       mainAppShell.classList.add('hidden');
@@ -1265,6 +1600,7 @@
     retakeBtn.addEventListener('click', startCamera);
 
     window.addEventListener('DOMContentLoaded', async () => {
+      initNetworkBars();
       updateWhatsappLinks();
       await fetchServerConfig();
 
