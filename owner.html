@@ -145,11 +145,11 @@
     .ping-bar-line {
       width: 100%; height: 4px; border-radius: 2px;
       background: rgba(148, 163, 184, 0.2);
-      transition: height 0.25s ease, background-color 0.25s ease, opacity 0.25s ease;
+      transition: height 0.15s ease, background-color 0.25s ease, opacity 0.15s ease;
     }
-    .ping-bars-track.online .ping-bar-line { background: #00f0ff; }
-    .ping-bars-track.warn .ping-bar-line { background: #fbbf24; }
-    .ping-bars-track.offline .ping-bar-line { background: #f43f5e; }
+    .ping-bars-track.online .ping-bar-line { background: #10b981; box-shadow: 0 0 6px rgba(16, 185, 129, 0.55); }
+    .ping-bars-track.warn .ping-bar-line { background: #fbbf24; box-shadow: 0 0 5px rgba(251, 191, 36, 0.4); }
+    .ping-bars-track.offline .ping-bar-line { background: #f43f5e; box-shadow: none; }
 
     .ping-footer-bar {
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
@@ -301,7 +301,7 @@
         </div>
       </section>
 
-      <!-- LIVE PING MONITOR (GARIS-GARIS MAJU MUNDUR SERAGAM) -->
+      <!-- LIVE PING MONITOR (GARIS CAHAYA SEARAH KIRI KE KANAN SESUAI KECEPATAN) -->
       <section class="card">
         <div class="card-header-row">
           <h2>Live Ping & Status Sistem</h2>
@@ -337,7 +337,7 @@
           <div class="ping-node">
             <div class="ping-node-top">
               <div class="ping-node-info">
-                <span class="ping-node-name">Halaman Potret (index.html)</span>
+                <span class="ping-node-name">Halaman Potret (potret.html)</span>
                 <span class="ping-node-detail" id="pingPotretDetail">Memeriksa halaman...</span>
               </div>
               <span class="ping-status-pill online" id="pingPotretBadge">CEK...</span>
@@ -502,7 +502,7 @@
         <div class="logs-box" id="activityLogsBox">Memuat log aktivitas...</div>
 
         <div class="nav-links">
-          <a class="sec-btn" href="index.html">Buka Potret</a>
+          <a class="sec-btn" href="potret.html">Buka Potret</a>
           <a class="sec-btn" href="hd.html">Buka HD Foto</a>
           <a class="sec-btn" href="video.html">Buka HD Video</a>
         </div>
@@ -589,11 +589,11 @@
     let isPingRunning = false;
 
     const pingBarTracks = [
-      { el: barsRedis, state: 'online', pos: 0, dir: 1 },
-      { el: barsApi, state: 'online', pos: 6, dir: 1 },
-      { el: barsPotret, state: 'online', pos: 12, dir: -1 },
-      { el: barsPhoto, state: 'online', pos: 18, dir: 1 },
-      { el: barsVideo, state: 'online', pos: 24, dir: -1 }
+      { el: barsRedis, state: 'online', pos: 0, speed: 1.0 },
+      { el: barsApi, state: 'online', pos: 6, speed: 1.0 },
+      { el: barsPotret, state: 'online', pos: 12, speed: 1.0 },
+      { el: barsPhoto, state: 'online', pos: 18, speed: 1.0 },
+      { el: barsVideo, state: 'online', pos: 24, speed: 1.0 }
     ];
 
     function initPingBarTracks() {
@@ -616,68 +616,82 @@
           const lines = track.el.children;
           if (!lines || lines.length === 0) return;
 
-          if (autoPingEnabled) {
-            track.pos += track.dir;
-            if (track.pos >= BAR_COUNT - 1) {
-              track.pos = BAR_COUNT - 1;
-              track.dir = -1;
-            } else if (track.pos <= 0) {
-              track.pos = 0;
-              track.dir = 1;
-            }
+          // Gerak searah dari KIRI ke KANAN sesuai kecepatan jaringan:
+          // - Hijau (online): melaju kencang (speed 1.0 - 1.4)
+          // - Kuning (warn): melaju pelan (speed 0.25)
+          // - Merah (offline): berhenti (speed 0)
+          if (autoPingEnabled && track.state !== 'offline' && track.speed > 0) {
+            track.pos = (track.pos + track.speed) % BAR_COUNT;
           }
 
+          const headIdx = Math.floor(track.pos);
+
           for (let i = 0; i < BAR_COUNT; i++) {
-            const dist = Math.abs(i - track.pos);
+            // Hitung jarak ekor cahaya di belakang titik kepala (kiri ke kanan)
+            const tailDist = (headIdx - i + BAR_COUNT) % BAR_COUNT;
             let h = 4;
             let op = 0.22;
 
             if (track.state === 'offline') {
-              h = dist <= 1 ? 6 : 4;
-              op = dist <= 1 ? 0.65 : 0.2;
-            } else if (dist === 0) {
-              h = 12; op = 1;
-            } else if (dist === 1) {
-              h = 10; op = 0.85;
-            } else if (dist === 2) {
-              h = 8; op = 0.65;
-            } else if (dist === 3) {
-              h = 6; op = 0.45;
+              // Merah berhenti diam
+              h = tailDist <= 2 ? 7 : 4;
+              op = tailDist <= 2 ? 0.85 : 0.22;
+            } else if (tailDist === 0) {
+              h = 13; op = 1;
+            } else if (tailDist === 1) {
+              h = 11; op = 0.88;
+            } else if (tailDist === 2) {
+              h = 9; op = 0.72;
+            } else if (tailDist === 3) {
+              h = 7; op = 0.52;
+            } else if (tailDist === 4) {
+              h = 5; op = 0.35;
             }
 
             lines[i].style.height = `${h}px`;
             lines[i].style.opacity = String(op);
           }
         });
-      }, 65);
+      }, 50);
     }
 
-    function setNodeState(badgeEl, trackObj, state, text) {
+    function setNodeState(badgeEl, trackObj, state, text, customSpeed) {
       badgeEl.className = `ping-status-pill ${state}`;
       badgeEl.textContent = text;
       trackObj.state = state;
       trackObj.el.className = `ping-bars-track ${state}`;
+
+      if (state === 'offline') {
+        trackObj.speed = 0; // Merah berhenti
+      } else if (state === 'warn') {
+        trackObj.speed = 0.22; // Kuning melaju pelan
+      } else {
+        trackObj.speed = typeof customSpeed === 'number' ? customSpeed : 1.1; // Hijau melaju kencang
+      }
     }
 
     async function measurePagePing(url, isEnabledByOwner) {
       if (!isEnabledByOwner) {
-        return { ok: false, state: 'warn', badge: 'NONAKTIF', detail: 'Dimatikan oleh Owner' };
+        return { ok: false, state: 'warn', speed: 0.2, badge: 'NONAKTIF', detail: 'Dimatikan oleh Owner' };
       }
       const t0 = performance.now();
       try {
         const res = await fetch(`${url}?_ping=${Date.now()}`, { method: 'GET', cache: 'no-store' });
         const ms = Math.max(1, Math.round(performance.now() - t0));
         if (res.ok) {
+          const isSlow = ms > 500;
+          const fastSpeed = ms <= 150 ? 1.35 : (ms <= 350 ? 1.0 : 0.75);
           return {
             ok: true,
-            state: ms > 900 ? 'warn' : 'online',
+            state: isSlow ? 'warn' : 'online',
+            speed: isSlow ? 0.25 : fastSpeed,
             badge: `ONLINE • ${ms} ms`,
             detail: `HTTP ${res.status} • Aktif & Siap`
           };
         }
-        return { ok: false, state: 'offline', badge: `HTTP ${res.status}`, detail: 'Halaman bermasalah' };
+        return { ok: false, state: 'offline', speed: 0, badge: `HTTP ${res.status}`, detail: 'Halaman bermasalah' };
       } catch (err) {
-        return { ok: false, state: 'offline', badge: 'OFFLINE', detail: 'Gagal menjangkau halaman' };
+        return { ok: false, state: 'offline', speed: 0, badge: 'OFFLINE', detail: 'Gagal menjangkau halaman' };
       }
     }
 
@@ -694,10 +708,18 @@
         if (!cfgRes.ok) throw new Error(`HTTP ${cfgRes.status}`);
         cfgData = await cfgRes.json();
 
-        setNodeState(pingRedisBadge, pingBarTracks[0], redisMs > 900 ? 'warn' : 'online', `ONLINE • ${redisMs} ms`);
+        const isRedisSlow = redisMs > 500;
+        const redisSpeed = isRedisSlow ? 0.25 : (redisMs <= 200 ? 1.3 : 0.95);
+        setNodeState(
+          pingRedisBadge,
+          pingBarTracks[0],
+          isRedisSlow ? 'warn' : 'online',
+          `ONLINE • ${redisMs} ms`,
+          redisSpeed
+        );
         pingRedisDetail.textContent = `Tersambung • Web: ${cfgData.siteOpen !== false ? 'BUKA' : 'TUTUP'}`;
       } catch (err) {
-        setNodeState(pingRedisBadge, pingBarTracks[0], 'offline', 'ERROR');
+        setNodeState(pingRedisBadge, pingBarTracks[0], 'offline', 'ERROR', 0);
         pingRedisDetail.textContent = err.message || 'Gagal koneksi Redis';
       }
 
@@ -707,18 +729,18 @@
       const videoOn = siteOpen && (cfgData ? cfgData.enableHdVideo !== false : enableHdVideoToggle.checked);
 
       const [potretRes, photoRes, videoRes] = await Promise.all([
-        measurePagePing('index.html', potretOn),
+        measurePagePing('potret.html', potretOn),
         measurePagePing('hd.html', photoOn),
         measurePagePing('video.html', videoOn)
       ]);
 
-      setNodeState(pingPotretBadge, pingBarTracks[2], potretRes.state, potretRes.badge);
+      setNodeState(pingPotretBadge, pingBarTracks[2], potretRes.state, potretRes.badge, potretRes.speed);
       pingPotretDetail.textContent = !siteOpen ? 'Tutup (Mode Maintenance)' : potretRes.detail;
 
-      setNodeState(pingPhotoBadge, pingBarTracks[3], photoRes.state, photoRes.badge);
+      setNodeState(pingPhotoBadge, pingBarTracks[3], photoRes.state, photoRes.badge, photoRes.speed);
       pingPhotoDetail.textContent = !siteOpen ? 'Tutup (Mode Maintenance)' : photoRes.detail;
 
-      setNodeState(pingVideoBadge, pingBarTracks[4], videoRes.state, videoRes.badge);
+      setNodeState(pingVideoBadge, pingBarTracks[4], videoRes.state, videoRes.badge, videoRes.speed);
       pingVideoDetail.textContent = !siteOpen ? 'Tutup (Mode Maintenance)' : videoRes.detail;
 
       const shouldCheckApi = forceApiCheck || (pingCycleCount % 3 === 0);
@@ -729,7 +751,7 @@
         const activeModel = ((cfgData && cfgData.model) || modelInput.value || 'blenger/deepseek-v4.1-flash').trim();
 
         if (!activeKey) {
-          setNodeState(pingApiBadge, pingBarTracks[1], 'offline', 'KOSONG');
+          setNodeState(pingApiBadge, pingBarTracks[1], 'offline', 'KOSONG', 0);
           pingApiDetail.textContent = 'API Key belum diisi';
         } else {
           const tApi0 = performance.now();
@@ -749,10 +771,18 @@
             const apiMs = Math.max(1, Math.round(performance.now() - tApi0));
             if (!aiRes.ok) throw new Error(`HTTP ${aiRes.status}`);
 
-            setNodeState(pingApiBadge, pingBarTracks[1], apiMs > 2500 ? 'warn' : 'online', `AKTIF • ${apiMs} ms`);
+            const isApiSlow = apiMs > 1200;
+            const apiSpeed = isApiSlow ? 0.25 : (apiMs <= 400 ? 1.3 : 0.95);
+            setNodeState(
+              pingApiBadge,
+              pingBarTracks[1],
+              isApiSlow ? 'warn' : 'online',
+              `AKTIF • ${apiMs} ms`,
+              apiSpeed
+            );
             pingApiDetail.textContent = `Key Valid • ${activeModel}`;
           } catch (err) {
-            setNodeState(pingApiBadge, pingBarTracks[1], 'offline', 'GAGAL');
+            setNodeState(pingApiBadge, pingBarTracks[1], 'offline', 'GAGAL', 0);
             pingApiDetail.textContent = `API Key Error (${err.message})`;
           }
         }
