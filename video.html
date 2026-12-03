@@ -149,24 +149,38 @@
     .video-stage-preview { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 60vh; background: #020305; overflow: hidden; }
     .video-stage-preview video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #020305; cursor: pointer; }
 
+    /* Lapisan Split Before/After Video */
+    .split-orig-layer {
+      position: absolute; inset: 0; pointer-events: none;
+      clip-path: inset(0 50% 0 0); z-index: 3;
+    }
+    .split-orig-layer video {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #020305;
+    }
+    .split-divider-line {
+      position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+      background: var(--cyan); box-shadow: 0 0 10px var(--cyan);
+      z-index: 6; pointer-events: none;
+    }
+    .split-divider-knob {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      background: var(--cyan); color: #020617; font-size: 0.65rem; font-weight: 900;
+      padding: 4px 8px; border-radius: 999px; white-space: nowrap;
+    }
+    .split-range-input {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      opacity: 0; cursor: ew-resize; z-index: 7;
+    }
+
     .video-meta-badge {
-      position: absolute; top: 12px; left: 12px; z-index: 5; background: rgba(9, 13, 22, 0.88);
+      position: absolute; top: 12px; left: 12px; z-index: 8; background: rgba(9, 13, 22, 0.88);
       color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.24);
       padding: 5px 10px; border-radius: 8px; font-size: 0.68rem; font-weight: 800;
     }
     .video-meta-badge.hd { background: linear-gradient(135deg, #00f0ff, #38bdf8); color: #020617; border-color: transparent; }
 
-    .compare-hold-btn {
-      position: absolute; top: 12px; right: 12px; z-index: 8;
-      background: rgba(6, 10, 18, 0.85); backdrop-filter: blur(8px);
-      border: 1px solid rgba(0, 240, 255, 0.42); color: var(--cyan);
-      padding: 5px 10px; border-radius: 8px; font-size: 0.66rem; font-weight: 800;
-      cursor: pointer; user-select: none;
-    }
-    .compare-hold-btn:active { background: var(--cyan); color: #020617; }
-
     .custom-video-controls {
-      position: absolute; bottom: 12px; right: 12px; z-index: 8; display: flex; align-items: center; gap: 8px;
+      position: absolute; bottom: 12px; right: 12px; z-index: 9; display: flex; align-items: center; gap: 8px;
       background: rgba(6, 10, 18, 0.78); backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.16); padding: 6px 10px; border-radius: 999px;
     }
@@ -176,6 +190,22 @@
       cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
     }
     .vid-ctrl-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; }
+
+    /* Bar Tombol Bandingkan Manual */
+    .manual-compare-bar {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px;
+      padding: 10px 14px; background: rgba(6, 9, 15, 0.94);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .cmp-mode-btn {
+      background: rgba(255, 255, 255, 0.05); border: 1.5px solid var(--border-subtle);
+      color: var(--muted); padding: 8px 6px; border-radius: 10px;
+      font-size: 0.74rem; font-weight: 800; cursor: pointer; text-align: center;
+    }
+    .cmp-mode-btn.active {
+      border-color: var(--cyan); color: #020617;
+      background: linear-gradient(135deg, #00f0ff, #38bdf8);
+    }
 
     .hd-loading-overlay {
       position: absolute; inset: 0; z-index: 20; background: rgba(4, 7, 13, 0.88);
@@ -194,6 +224,7 @@
     .linear-bar-fill { width: 1%; height: 100%; background: linear-gradient(90deg, #00f0ff, #6366f1); }
 
     .stage-controls { padding: 15px 16px 18px; display: flex; flex-direction: column; gap: 11px; }
+    .pre-hd-setup-group { display: flex; flex-direction: column; gap: 11px; }
 
     .trim-card {
       background: rgba(245, 158, 11, 0.09); border: 1px solid rgba(245, 158, 11, 0.38);
@@ -217,7 +248,7 @@
       padding: 10px 14px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; text-align: center;
       background: rgba(255, 255, 255, 0.04); border: 1.5px solid rgba(148, 163, 184, 0.35); color: #e2e8f0;
     }
-    .status-banner-box.enhanced { border-color: var(--cyan); color: #ffffff; }
+    .status-banner-box.enhanced { border-color: var(--cyan); color: #ffffff; background: rgba(0, 240, 255, 0.06); }
     .step-ladder-hint { text-align: center; font-size: 0.7rem; font-weight: 700; color: var(--cyan); }
 
     .res-selector-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -245,6 +276,10 @@
       flex: 1; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-subtle);
       color: var(--platinum); padding: 10px 12px; border-radius: 11px;
       font-size: 0.8rem; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none;
+    }
+    .sec-btn.primary-dl {
+      background: linear-gradient(135deg, #00f0ff 0%, #38bdf8 100%);
+      color: #020617; border-color: transparent; font-weight: 900;
     }
     .sec-btn.danger { color: #fca5a5; border-color: rgba(248, 113, 113, 0.28); background: rgba(248, 113, 113, 0.07); }
     .viewport-decoder-box { position: fixed; right: 0; bottom: 0; width: 2px; height: 2px; opacity: 0.005; pointer-events: none; overflow: hidden; }
@@ -305,10 +340,19 @@
     <div class="studio-stage-card" id="studioStageCard">
       <div class="video-stage-preview" id="videoStagePreview">
         <video id="stageVideoPlayer" playsinline preload="metadata"></video>
-        <span class="video-meta-badge" id="videoMetaBadge">MENDETEKSI...</span>
-        <button class="compare-hold-btn hidden" id="compareHoldBtn" type="button">Tahan: Lihat Asli</button>
 
-        <div class="custom-video-controls">
+        <!-- Lapisan Split Before/After Video -->
+        <div class="split-orig-layer hidden" id="splitOrigLayer">
+          <video id="splitOrigVideo" playsinline muted preload="metadata"></video>
+        </div>
+        <div class="split-divider-line hidden" id="splitDividerLine">
+          <span class="split-divider-knob">ASLI | HD</span>
+        </div>
+        <input type="range" class="split-range-input hidden" id="splitRangeInput" min="0" max="100" value="50" />
+
+        <span class="video-meta-badge" id="videoMetaBadge">MENDETEKSI...</span>
+
+        <div class="custom-video-controls" id="customVideoControls">
           <button class="vid-ctrl-btn" id="videoPlayStopBtn" type="button">
             <svg id="playStopIcon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
             <span id="playStopLabel">Play</span>
@@ -327,59 +371,71 @@
             </svg>
             <span class="progress-percent-text" id="progressPercentText">1%</span>
           </div>
-          <p class="loading-headline" id="loadingHeadlineText">MEMPERTAJAM TEPI VIDEO...</p>
+          <p class="loading-headline" id="loadingHeadlineText">VIDEO SEDANG DIPROSES...</p>
           <p class="loading-subtext" id="loadingSubtext">AI menganalisa ketajaman garis tanpa mengubah kecerahan...</p>
           <div class="linear-bar-track"><div class="linear-bar-fill" id="linearBarFill"></div></div>
         </div>
       </div>
 
-      <div class="stage-controls">
-        <div class="trim-card hidden" id="trimCard">
-          <div class="trim-header">
-            <span>Potong Durasi 60 Detik (Trim)</span>
-            <span id="trimRangeLabel">00:00 – 01:00</span>
-          </div>
-          <input type="range" id="trimStartSlider" min="0" max="60" value="0" step="1" />
-          <span class="trim-hint">Video berdurasi lebih dari 1 menit. Geser titik awal 60 detik terbaik yang ingin di-HD-kan.</span>
-        </div>
+      <!-- Tombol Bandingkan Manual (Muncul hanya setelah video selesai di-HD-kan) -->
+      <div class="manual-compare-bar hidden" id="manualCompareBar">
+        <button class="cmp-mode-btn active" id="btnViewHd" type="button">Hasil HD</button>
+        <button class="cmp-mode-btn" id="btnViewOrig" type="button">Video Asli</button>
+        <button class="cmp-mode-btn" id="btnViewSplit" type="button">Bandingkan Split</button>
+      </div>
 
-        <label class="wm-toggle-label">
-          <span>Tambahkan Watermark Studio di Video</span>
-          <input type="checkbox" id="watermarkToggle" />
-        </label>
-
+      <!-- Panel Kontrol (Hilang saat memproses; setelah selesai HD hanya tampil Unduh, Ganti, Hapus) -->
+      <div class="stage-controls" id="stageControls">
         <div class="status-banner-box" id="stageStatusBox">
           <span id="stageStatusText">Mendeteksi resolusi video asli...</span>
         </div>
 
-        <div class="step-ladder-hint" id="stepLadderHint">Tahap bertingkat: 720p → 1080p → 2K → 4K</div>
+        <!-- Pengaturan sebelum di-HD-kan (otomatis hilang saat proses & setelah selesai HD) -->
+        <div class="pre-hd-setup-group" id="preHdSetupGroup">
+          <div class="trim-card hidden" id="trimCard">
+            <div class="trim-header">
+              <span>Potong Durasi 60 Detik (Trim)</span>
+              <span id="trimRangeLabel">00:00 – 01:00</span>
+            </div>
+            <input type="range" id="trimStartSlider" min="0" max="60" value="0" step="1" />
+            <span class="trim-hint">Video berdurasi lebih dari 1 menit. Geser titik awal 60 detik terbaik yang ingin di-HD-kan.</span>
+          </div>
 
-        <div class="res-selector-grid">
-          <button class="res-card-btn" data-res="720p" type="button">
-            <span class="res-state-badge" data-badge="720p"></span>
-            <span class="res-title">720p</span><span class="res-tag">HD</span><span class="res-fps-sub">30 FPS</span>
-          </button>
-          <button class="res-card-btn" data-res="1080p" type="button">
-            <span class="res-state-badge" data-badge="1080p"></span>
-            <span class="res-title">1080p</span><span class="res-tag">FHD</span><span class="res-fps-sub">60 FPS</span>
-          </button>
-          <button class="res-card-btn" data-res="2k" type="button">
-            <span class="res-state-badge" data-badge="2k"></span>
-            <span class="res-title">2K</span><span class="res-tag">QHD</span><span class="res-fps-sub">60 FPS</span>
-          </button>
-          <button class="res-card-btn" data-res="4k" type="button">
-            <span class="res-state-badge" data-badge="4k"></span>
-            <span class="res-title">4K</span><span class="res-tag">UHD</span><span class="res-fps-sub">120 FPS</span>
+          <label class="wm-toggle-label">
+            <span>Tambahkan Watermark Studio di Video</span>
+            <input type="checkbox" id="watermarkToggle" />
+          </label>
+
+          <div class="step-ladder-hint" id="stepLadderHint">Tahap bertingkat: 720p → 1080p → 2K → 4K</div>
+
+          <div class="res-selector-grid">
+            <button class="res-card-btn" data-res="720p" type="button">
+              <span class="res-state-badge" data-badge="720p"></span>
+              <span class="res-title">720p</span><span class="res-tag">HD</span><span class="res-fps-sub">30 FPS</span>
+            </button>
+            <button class="res-card-btn" data-res="1080p" type="button">
+              <span class="res-state-badge" data-badge="1080p"></span>
+              <span class="res-title">1080p</span><span class="res-tag">FHD</span><span class="res-fps-sub">60 FPS</span>
+            </button>
+            <button class="res-card-btn" data-res="2k" type="button">
+              <span class="res-state-badge" data-badge="2k"></span>
+              <span class="res-title">2K</span><span class="res-tag">QHD</span><span class="res-fps-sub">60 FPS</span>
+            </button>
+            <button class="res-card-btn" data-res="4k" type="button">
+              <span class="res-state-badge" data-badge="4k"></span>
+              <span class="res-title">4K</span><span class="res-tag">UHD</span><span class="res-fps-sub">120 FPS</span>
+            </button>
+          </div>
+
+          <button class="hd-action-btn" id="runHdVideoBtn" type="button">
+            <span id="runHdVideoBtnLabel">Tingkatkan (720p HD)</span>
           </button>
         </div>
 
-        <button class="hd-action-btn" id="runHdVideoBtn" type="button">
-          <span id="runHdVideoBtnLabel">Tingkatkan (720p HD)</span>
-        </button>
-
         <div class="secondary-actions">
           <a class="sec-btn" id="stageDownloadBtn" href="#" download="UltraHD-Video.webm">Unduh Video</a>
-          <button class="sec-btn danger" id="stageDeleteBtn" type="button">Hapus Video</button>
+          <button class="sec-btn" id="changeVideoBtn" type="button">Ganti Video</button>
+          <button class="sec-btn danger" id="stageDeleteBtn" type="button">Hapus</button>
         </div>
       </div>
     </div>
@@ -398,6 +454,8 @@
     let maxVideoLimit = 5;
     let activeUsername = localStorage.getItem('uhd_account_user') || '';
     let remainingVideoLimit = 5;
+    let compareViewMode = 'hd'; // 'hd' | 'orig' | 'split'
+
     let globalConfig = {
       apiKey: 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno',
       model: 'blenger/deepseek-v4.1-flash',
@@ -441,7 +499,20 @@
     const videoStagePreview = document.getElementById('videoStagePreview');
     const stageVideoPlayer = document.getElementById('stageVideoPlayer');
     const videoMetaBadge = document.getElementById('videoMetaBadge');
-    const compareHoldBtn = document.getElementById('compareHoldBtn');
+    const customVideoControls = document.getElementById('customVideoControls');
+
+    // Elemen Perbandingan Manual
+    const manualCompareBar = document.getElementById('manualCompareBar');
+    const btnViewHd = document.getElementById('btnViewHd');
+    const btnViewOrig = document.getElementById('btnViewOrig');
+    const btnViewSplit = document.getElementById('btnViewSplit');
+    const splitOrigLayer = document.getElementById('splitOrigLayer');
+    const splitOrigVideo = document.getElementById('splitOrigVideo');
+    const splitDividerLine = document.getElementById('splitDividerLine');
+    const splitRangeInput = document.getElementById('splitRangeInput');
+
+    const stageControls = document.getElementById('stageControls');
+    const preHdSetupGroup = document.getElementById('preHdSetupGroup');
     const stageStatusBox = document.getElementById('stageStatusBox');
     const stageStatusText = document.getElementById('stageStatusText');
     const stepLadderHint = document.getElementById('stepLadderHint');
@@ -460,6 +531,7 @@
     const runHdVideoBtn = document.getElementById('runHdVideoBtn');
     const runHdVideoBtnLabel = document.getElementById('runHdVideoBtnLabel');
     const stageDownloadBtn = document.getElementById('stageDownloadBtn');
+    const changeVideoBtn = document.getElementById('changeVideoBtn');
     const stageDeleteBtn = document.getElementById('stageDeleteBtn');
 
     const hdLoadingOverlay = document.getElementById('hdLoadingOverlay');
@@ -476,7 +548,7 @@
 
     let isProcessing = false;
     let currentVideo = null;
-    let isShowingOriginalCompare = false;
+    let isSwitchingSource = false;
 
     const glSharpener = (() => {
       const gl = glShaderCanvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
@@ -595,41 +667,124 @@
       try { stageVideoPlayer.currentTime = start; } catch (e) {}
     });
 
-    function showOriginalPreview() {
-      if (!currentVideo || !currentVideo.isHD || !currentVideo.originalUrl || isShowingOriginalCompare) return;
-      isShowingOriginalCompare = true;
-      const savedTime = stageVideoPlayer.currentTime;
-      const wasPlaying = !stageVideoPlayer.paused;
-      stageVideoPlayer.src = currentVideo.originalUrl;
-      stageVideoPlayer.onloadedmetadata = () => {
-        try { stageVideoPlayer.currentTime = savedTime; } catch (e) {}
-        if (wasPlaying) stageVideoPlayer.play().catch(() => {});
-        stageVideoPlayer.onloadedmetadata = null;
-      };
-      videoMetaBadge.textContent = `ASLI (SEBELUM HD) • ${currentVideo.origInfo ? currentVideo.origInfo.fullName : ''}`;
-      videoMetaBadge.classList.remove('hd');
+    // Kontrol Perbandingan Manual (Hasil HD / Video Asli / Bandingkan Split)
+    function updateSplitPosition(pct) {
+      const val = Math.max(0, Math.min(100, pct));
+      splitOrigLayer.style.clipPath = `inset(0 ${100 - val}% 0 0)`;
+      splitDividerLine.style.left = `${val}%`;
     }
 
-    function restoreHdPreview() {
-      if (!currentVideo || !currentVideo.isHD || !currentVideo.enhancedUrl || !isShowingOriginalCompare) return;
-      isShowingOriginalCompare = false;
-      const savedTime = stageVideoPlayer.currentTime;
-      const wasPlaying = !stageVideoPlayer.paused;
-      stageVideoPlayer.src = currentVideo.enhancedUrl;
-      stageVideoPlayer.onloadedmetadata = () => {
-        try { stageVideoPlayer.currentTime = savedTime; } catch (e) {}
-        if (wasPlaying) stageVideoPlayer.play().catch(() => {});
-        stageVideoPlayer.onloadedmetadata = null;
-      };
+    function syncSplitVideoTimeline(autoPlayIfPlaying) {
+      if (!currentVideo || compareViewMode !== 'split') return;
+      const trimOffset = currentVideo.trimStartSec || 0;
+      const targetOrigTime = Math.max(0, (stageVideoPlayer.currentTime || 0) + trimOffset);
+      try {
+        if (Math.abs((splitOrigVideo.currentTime || 0) - targetOrigTime) > 0.15) {
+          splitOrigVideo.currentTime = targetOrigTime;
+        }
+      } catch (e) {}
+      if (autoPlayIfPlaying && !stageVideoPlayer.paused && !stageVideoPlayer.ended) {
+        splitOrigVideo.play().catch(() => {});
+      } else {
+        splitOrigVideo.pause();
+      }
+    }
+
+    function applyCompareViewMode(mode) {
+      compareViewMode = mode;
+      btnViewHd.classList.toggle('active', mode === 'hd');
+      btnViewOrig.classList.toggle('active', mode === 'orig');
+      btnViewSplit.classList.toggle('active', mode === 'split');
+
+      if (!currentVideo || !currentVideo.isHD) {
+        splitOrigLayer.classList.add('hidden');
+        splitDividerLine.classList.add('hidden');
+        splitRangeInput.classList.add('hidden');
+        splitOrigVideo.pause();
+        return;
+      }
+
+      const wasPlaying = !stageVideoPlayer.paused && !stageVideoPlayer.ended;
+      const prevTime = stageVideoPlayer.currentTime || 0;
+      const trimOffset = currentVideo.trimStartSec || 0;
       const outDims = currentVideo.outWidth && currentVideo.outHeight ? ` (${currentVideo.outWidth}×${currentVideo.outHeight})` : '';
-      videoMetaBadge.textContent = `${currentVideo.resLabel}${outDims}`;
-      videoMetaBadge.classList.add('hd');
+
+      if (mode === 'orig') {
+        splitOrigLayer.classList.add('hidden');
+        splitDividerLine.classList.add('hidden');
+        splitRangeInput.classList.add('hidden');
+        splitOrigVideo.pause();
+
+        if (stageVideoPlayer.src !== currentVideo.originalUrl) {
+          isSwitchingSource = true;
+          stageVideoPlayer.src = currentVideo.originalUrl;
+          stageVideoPlayer.onloadedmetadata = () => {
+            try { stageVideoPlayer.currentTime = prevTime + trimOffset; } catch (e) {}
+            if (wasPlaying) stageVideoPlayer.play().catch(() => {});
+            syncPlayStopButtonUI();
+            isSwitchingSource = false;
+            stageVideoPlayer.onloadedmetadata = null;
+          };
+        }
+        videoMetaBadge.textContent = `VIDEO ASLI • ${currentVideo.origInfo ? currentVideo.origInfo.fullName : ''}`;
+        videoMetaBadge.classList.remove('hd');
+      } else if (mode === 'split') {
+        splitOrigLayer.classList.remove('hidden');
+        splitDividerLine.classList.remove('hidden');
+        splitRangeInput.classList.remove('hidden');
+        updateSplitPosition(Number(splitRangeInput.value) || 50);
+
+        if (splitOrigVideo.src !== currentVideo.originalUrl) {
+          splitOrigVideo.src = currentVideo.originalUrl;
+        }
+
+        if (stageVideoPlayer.src !== currentVideo.enhancedUrl) {
+          isSwitchingSource = true;
+          stageVideoPlayer.src = currentVideo.enhancedUrl;
+          stageVideoPlayer.onloadedmetadata = () => {
+            const mappedHdTime = Math.max(0, prevTime - trimOffset);
+            try { stageVideoPlayer.currentTime = mappedHdTime; } catch (e) {}
+            if (wasPlaying) stageVideoPlayer.play().catch(() => {});
+            syncPlayStopButtonUI();
+            syncSplitVideoTimeline(wasPlaying);
+            isSwitchingSource = false;
+            stageVideoPlayer.onloadedmetadata = null;
+          };
+        } else {
+          syncSplitVideoTimeline(wasPlaying);
+        }
+
+        videoMetaBadge.textContent = `BANDINGKAN: ASLI vs ${currentVideo.resLabel}`;
+        videoMetaBadge.classList.add('hd');
+      } else {
+        splitOrigLayer.classList.add('hidden');
+        splitDividerLine.classList.add('hidden');
+        splitRangeInput.classList.add('hidden');
+        splitOrigVideo.pause();
+
+        if (stageVideoPlayer.src !== currentVideo.enhancedUrl) {
+          isSwitchingSource = true;
+          stageVideoPlayer.src = currentVideo.enhancedUrl;
+          stageVideoPlayer.onloadedmetadata = () => {
+            const mappedHdTime = Math.max(0, prevTime - trimOffset);
+            try { stageVideoPlayer.currentTime = mappedHdTime; } catch (e) {}
+            if (wasPlaying) stageVideoPlayer.play().catch(() => {});
+            syncPlayStopButtonUI();
+            isSwitchingSource = false;
+            stageVideoPlayer.onloadedmetadata = null;
+          };
+        }
+        videoMetaBadge.textContent = `${currentVideo.resLabel}${outDims}`;
+        videoMetaBadge.classList.add('hd');
+      }
     }
 
-    compareHoldBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); showOriginalPreview(); });
-    compareHoldBtn.addEventListener('pointerup', restoreHdPreview);
-    compareHoldBtn.addEventListener('pointerleave', restoreHdPreview);
-    compareHoldBtn.addEventListener('pointercancel', restoreHdPreview);
+    btnViewHd.addEventListener('click', () => applyCompareViewMode('hd'));
+    btnViewOrig.addEventListener('click', () => applyCompareViewMode('orig'));
+    btnViewSplit.addEventListener('click', () => applyCompareViewMode('split'));
+    splitRangeInput.addEventListener('input', () => {
+      updateSplitPosition(Number(splitRangeInput.value) || 50);
+    });
 
     function applyOwnerGlobalControls() {
       if (globalConfig.siteOpen === false) {
@@ -799,9 +954,14 @@
     }
 
     function togglePlayStopVideo() {
-      if (!stageVideoPlayer.src) return;
-      if (stageVideoPlayer.paused || stageVideoPlayer.ended) stageVideoPlayer.play().catch(() => {});
-      else stageVideoPlayer.pause();
+      if (!stageVideoPlayer.src || isProcessing) return;
+      if (stageVideoPlayer.paused || stageVideoPlayer.ended) {
+        stageVideoPlayer.play().catch(() => {});
+        if (compareViewMode === 'split') syncSplitVideoTimeline(true);
+      } else {
+        stageVideoPlayer.pause();
+        splitOrigVideo.pause();
+      }
       syncPlayStopButtonUI();
     }
 
@@ -809,14 +969,28 @@
     stageVideoPlayer.addEventListener('click', togglePlayStopVideo);
     videoReplayBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (!stageVideoPlayer.src) return;
-      try { stageVideoPlayer.currentTime = currentVideo && !currentVideo.isHD ? (currentVideo.trimStartSec || 0) : 0; } catch (err) {}
+      if (!stageVideoPlayer.src || isProcessing) return;
+      const startPos = (currentVideo && (!currentVideo.isHD || compareViewMode === 'orig')) ? (currentVideo.trimStartSec || 0) : 0;
+      try { stageVideoPlayer.currentTime = startPos; } catch (err) {}
       stageVideoPlayer.play().catch(() => {});
+      if (compareViewMode === 'split') syncSplitVideoTimeline(true);
       syncPlayStopButtonUI();
     });
-    stageVideoPlayer.addEventListener('play', syncPlayStopButtonUI);
-    stageVideoPlayer.addEventListener('pause', syncPlayStopButtonUI);
-    stageVideoPlayer.addEventListener('ended', syncPlayStopButtonUI);
+    stageVideoPlayer.addEventListener('play', () => {
+      syncPlayStopButtonUI();
+      if (compareViewMode === 'split') syncSplitVideoTimeline(true);
+    });
+    stageVideoPlayer.addEventListener('pause', () => {
+      syncPlayStopButtonUI();
+      splitOrigVideo.pause();
+    });
+    stageVideoPlayer.addEventListener('ended', () => {
+      syncPlayStopButtonUI();
+      splitOrigVideo.pause();
+    });
+    stageVideoPlayer.addEventListener('seeked', () => {
+      if (compareViewMode === 'split') syncSplitVideoTimeline(!stageVideoPlayer.paused);
+    });
 
     function classifyVideoResolution(w, h) {
       if (!w || !h) return { shortName: 'SD', fullName: 'SD', rank: 480, dims: '' };
@@ -879,10 +1053,13 @@
       }
     }
 
-    uploadVideoBtn.addEventListener('click', () => {
+    function openVideoGalleryPicker() {
       if (isProcessing || remainingVideoLimit <= 0) return;
       videoFileInput.click();
-    });
+    }
+
+    uploadVideoBtn.addEventListener('click', openVideoGalleryPicker);
+    changeVideoBtn.addEventListener('click', openVideoGalleryPicker);
 
     videoFileInput.addEventListener('change', (e) => {
       if (remainingVideoLimit <= 0) return;
@@ -898,6 +1075,7 @@
       const extMatch = file.name.match(/\.([a-zA-Z0-9]+)$/);
       const origExt = extMatch ? extMatch[1].toLowerCase() : 'mp4';
 
+      compareViewMode = 'hd';
       currentVideo = {
         name: file.name, originalUrl, enhancedUrl: null, isHD: false,
         origWidth: 0, origHeight: 0, origInfo: null,
@@ -912,7 +1090,7 @@
     });
 
     stageVideoPlayer.addEventListener('loadedmetadata', () => {
-      if (isShowingOriginalCompare) return;
+      if (isSwitchingSource) return;
       const vw = stageVideoPlayer.videoWidth;
       const vh = stageVideoPlayer.videoHeight;
       if (vw > 0 && vh > 0) videoStagePreview.style.aspectRatio = `${vw} / ${vh}`;
@@ -957,8 +1135,10 @@
         const actualOut = classifyVideoResolution(vw, vh);
         currentVideo.outInfo = actualOut;
         syncStepLadderUI();
-        videoMetaBadge.textContent = `${actualOut.fullName} (${vw}×${vh})`;
-        videoMetaBadge.classList.add('hd');
+        if (compareViewMode === 'hd') {
+          videoMetaBadge.textContent = `${actualOut.fullName} (${vw}×${vh})`;
+          videoMetaBadge.classList.add('hd');
+        }
         stageStatusText.textContent = currentVideo.statusText;
         updateActionButtonLabel();
       }
@@ -993,11 +1173,13 @@
         videoTopBar.classList.remove('hidden');
         videoEmptyState.style.display = 'flex';
         studioStageCard.classList.remove('show');
-        compareHoldBtn.classList.add('hidden');
+        manualCompareBar.classList.add('hidden');
         trimCard.classList.add('hidden');
         videoStagePreview.style.aspectRatio = '1 / 1';
         stageVideoPlayer.pause();
         stageVideoPlayer.removeAttribute('src');
+        splitOrigVideo.pause();
+        splitOrigVideo.removeAttribute('src');
         syncPlayStopButtonUI();
         return;
       }
@@ -1005,30 +1187,52 @@
       videoTopBar.classList.add('hidden');
       videoEmptyState.style.display = 'none';
       studioStageCard.classList.add('show');
-      compareHoldBtn.classList.toggle('hidden', !currentVideo.isHD);
 
-      const activeSrc = currentVideo.enhancedUrl || currentVideo.originalUrl;
-      if (stageVideoPlayer.src !== activeSrc) stageVideoPlayer.src = activeSrc;
-
-      syncPlayStopButtonUI();
-      syncStepLadderUI();
-      stageStatusText.textContent = currentVideo.statusText;
-      stageStatusBox.classList.toggle('enhanced', currentVideo.isHD);
-      hdLoadingOverlay.classList.remove('show');
-
-      if (currentVideo.isHD) {
-        const outDims = currentVideo.outWidth && currentVideo.outHeight ? ` (${currentVideo.outWidth}×${currentVideo.outHeight})` : '';
-        videoMetaBadge.textContent = `${currentVideo.resLabel}${outDims}`;
-        videoMetaBadge.classList.add('hd');
-      } else if (currentVideo.origInfo) {
-        videoMetaBadge.textContent = `ASLI • ${currentVideo.origInfo.fullName} (${currentVideo.origInfo.dims})`;
-        videoMetaBadge.classList.remove('hd');
+      // 1. Jika sedang memproses: sembunyikan semua tombol/kontrol agar hanya tampil "video sedang diproses"
+      if (isProcessing) {
+        manualCompareBar.classList.add('hidden');
+        customVideoControls.classList.add('hidden');
+        stageControls.classList.add('hidden');
+        hdLoadingOverlay.classList.add('show');
+        return;
       }
 
-      updateActionButtonLabel();
+      // 2. Selesai memproses atau belum diproses: tampilkan panel kontrol kembali
+      hdLoadingOverlay.classList.remove('show');
+      customVideoControls.classList.remove('hidden');
+      stageControls.classList.remove('hidden');
 
+      // 3. Jika sudah di-HD-kan: sembunyikan trim, watermark, tangga resolusi, dan tombol jernihkan;
+      //    tampilkan hanya tombol Bandingkan, Unduh, Ganti Video, dan Hapus
+      preHdSetupGroup.classList.toggle('hidden', currentVideo.isHD);
+      manualCompareBar.classList.toggle('hidden', !currentVideo.isHD);
+      stageDownloadBtn.classList.toggle('primary-dl', currentVideo.isHD);
+
+      stageStatusText.textContent = currentVideo.statusText;
+      stageStatusBox.classList.toggle('enhanced', currentVideo.isHD);
+
+      if (currentVideo.isHD) {
+        applyCompareViewMode(compareViewMode);
+      } else {
+        splitOrigLayer.classList.add('hidden');
+        splitDividerLine.classList.add('hidden');
+        splitRangeInput.classList.add('hidden');
+        if (stageVideoPlayer.src !== currentVideo.originalUrl) {
+          stageVideoPlayer.src = currentVideo.originalUrl;
+        }
+        if (currentVideo.origInfo) {
+          videoMetaBadge.textContent = `ASLI • ${currentVideo.origInfo.fullName} (${currentVideo.origInfo.dims})`;
+          videoMetaBadge.classList.remove('hd');
+        }
+        syncStepLadderUI();
+        updateActionButtonLabel();
+      }
+
+      syncPlayStopButtonUI();
+
+      const activeDownloadUrl = currentVideo.enhancedUrl || currentVideo.originalUrl;
       const stamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
-      stageDownloadBtn.href = activeSrc;
+      stageDownloadBtn.href = activeDownloadUrl;
       stageDownloadBtn.download = currentVideo.isHD
         ? `UltraHD-${currentVideo.resLabel.replace(/\s+/g, '')}-${stamp}.${currentVideo.outExt}`
         : `Video-Asli-${stamp}.${currentVideo.origExt}`;
@@ -1283,14 +1487,13 @@
       const startSec = currentVideo.isHD ? 0 : (currentVideo.trimStartSec || 0);
 
       isProcessing = true;
-      isShowingOriginalCompare = false;
-      runHdVideoBtn.disabled = true;
-      loadingHeadlineText.textContent = `MENAJAMKAN TEPI ${fromShort} → ${preset.label} ${preset.tag}`;
-      loadingSubtext.textContent = 'AI menganalisa tingkat blur tanpa mengubah kecerahan...';
+      loadingHeadlineText.textContent = 'VIDEO SEDANG DIPROSES...';
+      loadingSubtext.textContent = `Meningkatkan ketajaman ${fromShort} → ${preset.label} ${preset.tag}...`;
       stageVideoPlayer.pause();
+      splitOrigVideo.pause();
       syncPlayStopButtonUI();
       setVideoProgress(1);
-      hdLoadingOverlay.classList.add('show');
+      renderVideoPage(); // Menyembunyikan seluruh kontrol di bawah video selama pemrosesan
 
       await animateProgressSmoothly(1, 14, 350);
       const aiParams = await analyzeVideoBlurWithAI(stageVideoPlayer, fromShort, preset.label, preset.sharpAmount);
@@ -1339,8 +1542,8 @@
         currentVideo.outInfo = actualOut;
         currentVideo.isHD = true;
         currentVideo.resLabel = actualOut.fullName;
+        compareViewMode = 'hd';
 
-        // Simpan otomatis ke riwayat Supabase akun pengguna
         loadingSubtext.textContent = 'Menyimpan hasil video ke riwayat akun...';
         let savedCloud = false;
         if (window.StudioHistory && result.blob) {
@@ -1364,7 +1567,6 @@
         currentVideo.statusText = `Gagal memproses video di perangkat ini${reason}.`;
       }
 
-      hdLoadingOverlay.classList.remove('show');
       isProcessing = false;
       renderVideoPage();
     });
@@ -1376,7 +1578,7 @@
         if (currentVideo.enhancedUrl) URL.revokeObjectURL(currentVideo.enhancedUrl);
       }
       currentVideo = null;
-      isShowingOriginalCompare = false;
+      compareViewMode = 'hd';
       renderVideoPage();
     });
 
