@@ -4,446 +4,270 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#040609" />
-  <title>Login — Ultra-HD Studio by kenzz</title>
+  <link rel="manifest" href="manifest.json" />
+  <title>Masuk Akun — Ultra-HD Studio by kenzz</title>
   <style>
     :root {
       --bg-obsidian: #040609;
       --glass-panel: rgba(14, 18, 27, 0.9);
       --cyan: #00f0ff;
-      --emerald: #10b981;
-      --rose: #f43f5e;
       --indigo: #6366f1;
       --platinum: #f8fafc;
       --muted: #94a3b8;
-      --border-subtle: rgba(255, 255, 255, 0.11);
+      --border-subtle: rgba(255, 255, 255, 0.1);
       --border-glow: rgba(0, 240, 255, 0.45);
+      --green-light: #34d399;
     }
 
     * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+      box-sizing: border-box; margin: 0; padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
       background-color: var(--bg-obsidian);
       background-image:
-        radial-gradient(circle at 20% 15%, rgba(0, 240, 255, 0.08), transparent 40%),
-        radial-gradient(circle at 80% 85%, rgba(99, 102, 241, 0.1), transparent 45%);
-      color: var(--platinum);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px 14px;
+        radial-gradient(circle at 18% 8%, rgba(0, 240, 255, 0.1), transparent 40%),
+        radial-gradient(circle at 85% 75%, rgba(99, 102, 241, 0.12), transparent 45%);
+      color: var(--platinum); min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 16px 14px 40px;
     }
 
-    .login-wrapper {
-      width: 100%;
-      max-width: 420px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .brand-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 16px;
-      background: var(--glass-panel);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: 16px;
-    }
-
-    .brand-title {
-      font-size: 0.96rem;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      background: linear-gradient(90deg, #ffffff 10%, #00f0ff 65%, #818cf8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .studio-badge {
-      font-size: 0.68rem;
-      font-weight: 800;
-      color: var(--cyan);
-      background: rgba(0, 240, 255, 0.1);
-      border: 1px solid rgba(0, 240, 255, 0.3);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .login-card {
-      background: var(--glass-panel);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: 20px;
-      padding: 24px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-    }
-
-    .login-icon-wrap {
-      width: 50px;
-      height: 50px;
-      margin: 0 auto;
-      border-radius: 14px;
-      background: linear-gradient(135deg, rgba(0, 240, 255, 0.15), rgba(99, 102, 241, 0.2));
-      border: 1px solid var(--border-glow);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .login-card h1 {
-      font-size: 1.08rem;
-      font-weight: 800;
-      color: #ffffff;
-      text-align: center;
-    }
-
-    .login-card p.subtitle {
-      font-size: 0.76rem;
-      color: var(--muted);
-      text-align: center;
-      line-height: 1.45;
-    }
-
-    .tab-switcher {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: rgba(6, 9, 15, 0.9);
-      border: 1px solid var(--border-subtle);
-      padding: 4px;
-      border-radius: 12px;
-    }
-
-    .tab-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 8px 10px;
-      border-radius: 9px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .tab-btn.active {
-      background: rgba(0, 240, 255, 0.14);
-      color: var(--cyan);
+    .announcement-bar {
+      width: 100%; max-width: 460px; margin-bottom: 12px;
+      padding: 10px 14px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.13), rgba(99, 102, 241, 0.18));
       border: 1px solid rgba(0, 240, 255, 0.35);
+      font-size: 0.76rem; font-weight: 700; color: #e2e8f0;
     }
 
-    .input-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+    .maintenance-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(4, 6, 9, 0.96); backdrop-filter: blur(18px);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .maintenance-box {
+      width: 100%; max-width: 420px; background: var(--glass-panel);
+      border: 1.5px solid rgba(248, 113, 113, 0.45); border-radius: 22px;
+      padding: 26px 22px; text-align: center; display: flex; flex-direction: column; gap: 12px;
+    }
+    .maintenance-box h2 { font-size: 1.05rem; font-weight: 800; color: #fca5a5; }
+    .maintenance-box p { font-size: 0.82rem; color: #cbd5e1; line-height: 1.5; }
+
+    header {
+      width: 100%; max-width: 460px; display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; padding: 11px 15px; margin-bottom: 18px;
+      background: var(--glass-panel); border: 1.5px solid var(--border-subtle); border-radius: 18px;
+    }
+    .brand-title {
+      font-size: 0.98rem; font-weight: 900; letter-spacing: 0.05em;
+      background: linear-gradient(90deg, #ffffff 10%, #00f0ff 65%, #818cf8 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand-sub { font-size: 0.68rem; font-weight: 700; color: var(--cyan); }
+    .owner-link {
+      font-size: 0.68rem; font-weight: 800; color: var(--muted);
+      text-decoration: none; border: 1px solid var(--border-subtle);
+      padding: 6px 10px; border-radius: 999px;
     }
 
-    .input-group label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
+    .container { width: 100%; max-width: 460px; }
 
-    .input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
+    .card {
+      background: var(--glass-panel); border: 1.5px solid var(--border-subtle);
+      border-radius: 22px; padding: 22px 18px; display: flex; flex-direction: column; gap: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
+    .card h2 { font-size: 1.02rem; font-weight: 800; color: #ffffff; }
+    .card p.desc { font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
 
-    .input-wrap input {
-      width: 100%;
-      background: rgba(6, 9, 15, 0.9);
-      border: 1.5px solid var(--border-subtle);
-      color: #ffffff;
-      padding: 11px 13px;
-      border-radius: 11px;
-      font-size: 0.84rem;
-      outline: none;
-      transition: border-color 0.2s ease;
+    .tab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tab-btn {
+      padding: 10px; border-radius: 11px; border: 1.5px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04); color: var(--muted);
+      font-size: 0.8rem; font-weight: 800; cursor: pointer;
     }
+    .tab-btn.active { border-color: var(--cyan); color: #ffffff; background: rgba(0, 240, 255, 0.12); }
 
-    .input-wrap input:focus {
-      border-color: var(--cyan);
+    .input-group { display: flex; flex-direction: column; gap: 6px; }
+    .input-group label { font-size: 0.73rem; font-weight: 700; color: var(--muted); }
+    .input-group input {
+      background: rgba(6, 9, 15, 0.9); border: 1.5px solid var(--border-subtle);
+      color: #ffffff; padding: 12px 13px; border-radius: 12px; font-size: 0.86rem; outline: none;
     }
-
-    .toggle-pass-btn {
-      position: absolute;
-      right: 10px;
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 0.7rem;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 4px 6px;
-    }
-
-    .toggle-pass-btn:hover {
-      color: var(--cyan);
-    }
+    .input-group input:focus { border-color: var(--cyan); }
 
     .primary-btn {
-      width: 100%;
-      background: linear-gradient(135deg, #00f0ff 0%, #3b82f6 55%, #6366f1 100%);
-      color: #020617;
-      border: none;
-      padding: 13px 16px;
-      border-radius: 12px;
-      font-size: 0.86rem;
-      font-weight: 900;
-      cursor: pointer;
-      transition: opacity 0.2s ease, transform 0.1s ease;
+      width: 100%; background: linear-gradient(135deg, #00f0ff 0%, #3b82f6 55%, #6366f1 100%);
+      color: #020617; border: none; padding: 13px 16px; border-radius: 12px;
+      font-size: 0.88rem; font-weight: 900; cursor: pointer;
     }
+    .primary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .auth-error { font-size: 0.76rem; font-weight: 700; color: #f87171; text-align: center; min-height: 18px; }
 
-    .primary-btn:active {
-      transform: scale(0.99);
-    }
-
-    .primary-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .status-msg {
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-align: center;
-      min-height: 18px;
-      line-height: 1.4;
-    }
-
-    .status-msg.error {
-      color: #f87171;
-    }
-
-    .status-msg.success {
-      color: #34d399;
-    }
-
-    .footer-links {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 8px;
-      border-top: 1px solid var(--border-subtle);
-      font-size: 0.72rem;
-    }
-
-    .footer-links a {
-      color: var(--muted);
-      text-decoration: none;
-      font-weight: 700;
-    }
-
-    .footer-links a:hover {
-      color: var(--cyan);
-    }
-
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="login-wrapper">
-    <div class="brand-header">
-      <span class="brand-title">ULTRA-HD STUDIO</span>
-      <span class="studio-badge">MEMBER ACCESS</span>
+
+  <div class="maintenance-overlay hidden" id="maintenanceOverlay">
+    <div class="maintenance-box">
+      <h2>Studio Sedang Ditutup Sementara</h2>
+      <p id="maintenanceText">Website sedang dalam pemeliharaan oleh Owner.</p>
     </div>
-
-    <main class="login-card">
-      <div class="login-icon-wrap">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2.2">
-          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-          <polyline points="10 17 15 12 10 7"></polyline>
-          <line x1="15" y1="12" x2="3" y2="12"></line>
-        </svg>
-      </div>
-
-      <h1 id="formHeading">Masuk ke Studio</h1>
-      <p class="subtitle" id="formSubtitle">Gunakan akun terdaftar dan PIN Studio untuk mengakses fitur HD Foto & Video.</p>
-
-      <div class="tab-switcher">
-        <button type="button" class="tab-btn active" id="tabLoginBtn">Masuk Akun</button>
-        <button type="button" class="tab-btn" id="tabRegisterBtn">Daftar Baru</button>
-      </div>
-
-      <form id="authForm" autocomplete="on">
-        <div style="display: flex; flex-direction: column; gap: 13px;">
-          <div class="input-group">
-            <label for="usernameInput">Username</label>
-            <div class="input-wrap">
-              <input
-                type="text"
-                id="usernameInput"
-                placeholder="Contoh: kenzzuser"
-                autocomplete="username"
-                required
-              />
-            </div>
-          </div>
-
-          <div class="input-group">
-            <label for="pinInput">PIN Akses Studio</label>
-            <div class="input-wrap">
-              <input
-                type="password"
-                id="pinInput"
-                placeholder="Masukkan PIN akses..."
-                autocomplete="current-password"
-                required
-              />
-              <button type="button" class="toggle-pass-btn" id="togglePinBtn">Lihat</button>
-            </div>
-          </div>
-
-          <button type="submit" class="primary-btn" id="submitAuthBtn">Masuk Sekarang</button>
-        </div>
-      </form>
-
-      <div class="status-msg" id="authStatusMsg"></div>
-
-      <div class="footer-links">
-        <a href="https://kenzzstore.web.id" target="_blank" rel="noopener">Kenzzstore.web.id ↗</a>
-        <a href="owner_2.html">Panel Owner →</a>
-      </div>
-    </main>
   </div>
 
+  <header>
+    <div>
+      <div class="brand-title">ULTRA-HD STUDIO</div>
+      <div class="brand-sub">AI Photo & Video Restoration</div>
+    </div>
+    <a class="owner-link" href="owner.html">Owner</a>
+  </header>
+
+  <div class="announcement-bar hidden" id="announcementBar">
+    <span id="announcementText"></span>
+  </div>
+
+  <main class="container">
+    <section class="card" id="authGateCard">
+      <h2>Masuk atau Daftar Akun Studio</h2>
+      <p class="desc">Masuk untuk mengakses restorasi foto & video hingga 4K Ultra-HD serta klaim Token Harian gratis.</p>
+
+      <div class="tab-row">
+        <button class="tab-btn active" id="tabLoginBtn" type="button">Masuk Akun</button>
+        <button class="tab-btn" id="tabRegisterBtn" type="button">Daftar Baru</button>
+      </div>
+
+      <div class="input-group">
+        <label>Username (3–20 huruf/angka)</label>
+        <input type="text" id="usernameInput" placeholder="contoh: kenzz01" autocomplete="username" />
+      </div>
+
+      <div class="input-group">
+        <label>Password Akun</label>
+        <input type="password" id="passwordInput" placeholder="Minimal 4 karakter..." autocomplete="current-password" />
+      </div>
+
+      <div class="input-group hidden" id="pinGroup">
+        <label>PIN Akses Studio (Khusus Daftar Baru)</label>
+        <input type="password" id="pinInput" placeholder="Masukkan PIN akses..." />
+      </div>
+
+      <button class="primary-btn" id="authSubmitBtn" type="button">Masuk ke Studio</button>
+      <div class="auth-error" id="authErrorMsg"></div>
+    </section>
+  </main>
+
   <script>
-    const USER_SESSION_KEY = 'uhd_active_user_v1';
-    let currentMode = 'login'; // 'login' | 'register'
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    let authMode = 'login';
+
+    const maintenanceOverlay = document.getElementById('maintenanceOverlay');
+    const maintenanceText = document.getElementById('maintenanceText');
+    const announcementBar = document.getElementById('announcementBar');
+    const announcementText = document.getElementById('announcementText');
 
     const tabLoginBtn = document.getElementById('tabLoginBtn');
     const tabRegisterBtn = document.getElementById('tabRegisterBtn');
-    const formHeading = document.getElementById('formHeading');
-    const formSubtitle = document.getElementById('formSubtitle');
-    const submitAuthBtn = document.getElementById('submitAuthBtn');
-    const authForm = document.getElementById('authForm');
     const usernameInput = document.getElementById('usernameInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const pinGroup = document.getElementById('pinGroup');
     const pinInput = document.getElementById('pinInput');
-    const togglePinBtn = document.getElementById('togglePinBtn');
-    const authStatusMsg = document.getElementById('authStatusMsg');
+    const authSubmitBtn = document.getElementById('authSubmitBtn');
+    const authErrorMsg = document.getElementById('authErrorMsg');
 
-    function setStatus(text, type = '') {
-      authStatusMsg.textContent = text;
-      authStatusMsg.className = `status-msg ${type}`;
+    function setAuthMode(mode) {
+      authMode = mode;
+      tabLoginBtn.classList.toggle('active', mode === 'login');
+      tabRegisterBtn.classList.toggle('active', mode === 'register');
+      pinGroup.classList.toggle('hidden', mode === 'login');
+      authSubmitBtn.textContent = mode === 'login' ? 'Masuk ke Studio' : 'Daftar & Masuk';
+      authErrorMsg.textContent = '';
     }
 
-    function switchAuthMode(mode) {
-      currentMode = mode;
-      setStatus('');
-      if (mode === 'login') {
-        tabLoginBtn.classList.add('active');
-        tabRegisterBtn.classList.remove('active');
-        formHeading.textContent = 'Masuk ke Studio';
-        formSubtitle.textContent = 'Gunakan username terdaftar dan PIN Studio untuk mengakses fitur HD.';
-        submitAuthBtn.textContent = 'Masuk Sekarang';
-      } else {
-        tabRegisterBtn.classList.add('active');
-        tabLoginBtn.classList.remove('active');
-        formHeading.textContent = 'Buat Akun Baru';
-        formSubtitle.textContent = 'Daftarkan username baru dengan PIN Studio untuk mendapatkan kuota harian.';
-        submitAuthBtn.textContent = 'Daftar & Masuk';
-      }
-    }
+    tabLoginBtn.addEventListener('click', () => setAuthMode('login'));
+    tabRegisterBtn.addEventListener('click', () => setAuthMode('register'));
+    setAuthMode('login');
 
-    tabLoginBtn.addEventListener('click', () => switchAuthMode('login'));
-    tabRegisterBtn.addEventListener('click', () => switchAuthMode('register'));
-
-    togglePinBtn.addEventListener('click', () => {
-      const isHidden = pinInput.type === 'password';
-      pinInput.type = isHidden ? 'text' : 'password';
-      togglePinBtn.textContent = isHidden ? 'Sembunyi' : 'Lihat';
-    });
-
-    authForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const username = usernameInput.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+    async function handleAuthSubmit() {
+      const username = usernameInput.value.trim().toLowerCase();
+      const password = passwordInput.value;
       const pin = pinInput.value.trim();
 
-      if (username.length < 3) {
-        setStatus('Username minimal 3 karakter (huruf, angka, atau garis bawah).', 'error');
-        return;
-      }
-
-      if (!pin) {
-        setStatus('PIN akses wajib diisi.', 'error');
-        return;
-      }
-
-      submitAuthBtn.disabled = true;
-      setStatus('Memverifikasi akses...', '');
+      authErrorMsg.textContent = '';
+      authSubmitBtn.disabled = true;
+      authSubmitBtn.textContent = 'Memproses...';
 
       try {
-        // 1. Verifikasi PIN global & status website dari /api/config
-        const cfgRes = await fetch('/api/config', { cache: 'no-store' });
-        if (!cfgRes.ok) throw new Error('Gagal terhubung ke server konfigurasi.');
-        const cfg = await cfgRes.json();
-
-        if (cfg.siteOpen === false) {
-          throw new Error(cfg.maintenanceMsg || 'Website sedang ditutup sementara oleh Owner.');
-        }
-
-        const validPin = (cfg.mainPin || 'kenzz2026').trim();
-        if (pin !== validPin) {
-          throw new Error('PIN akses salah! Silakan periksa kembali.');
-        }
-
-        // 2. Daftarkan atau cek akun pada /api/limit
-        const limitRes = await fetch('/api/limit', {
+        const res = await fetch('/api/limit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            action: currentMode === 'register' ? 'register' : 'check',
-            username
+            action: authMode,
+            username,
+            password,
+            pin
           })
         });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gagal autentikasi');
 
-        const limitData = await limitRes.json();
-        if (!limitRes.ok) {
-          throw new Error(limitData.error || 'Gagal memproses akun.');
-        }
+        const activeUsername = data.username || username;
+        localStorage.setItem('uhd_account_user', activeUsername);
 
-        if (limitData.blocked) {
-          throw new Error('Akun ini telah diblokir oleh Owner.');
-        }
-
-        // 3. Simpan sesi login dan arahkan ke halaman utama / fitur
-        localStorage.setItem(USER_SESSION_KEY, JSON.stringify({
-          username,
-          loggedInAt: new Date().toISOString()
-        }));
-
-        setStatus(`Berhasil masuk sebagai @${username}! Mengalihkan...`, 'success');
-        setTimeout(() => {
-          window.location.href = 'index.html';
-        }, 700);
+        // Arahkan langsung ke index.html setelah sesi tersimpan
+        window.location.replace('index.html');
       } catch (err) {
-        setStatus(err.message, 'error');
-      } finally {
-        submitAuthBtn.disabled = false;
+        authErrorMsg.textContent = err.message;
+        authSubmitBtn.disabled = false;
+        authSubmitBtn.textContent = authMode === 'login' ? 'Masuk ke Studio' : 'Daftar & Masuk';
       }
+    }
+
+    authSubmitBtn.addEventListener('click', handleAuthSubmit);
+    passwordInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleAuthSubmit();
+    });
+    pinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleAuthSubmit();
     });
 
-    // Otomatis arahkan jika sesi sudah aktif
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       try {
-        const saved = JSON.parse(localStorage.getItem(USER_SESSION_KEY) || 'null');
-        if (saved && saved.username) {
-          usernameInput.value = saved.username;
+        const cfgRes = await fetch('/api/config');
+        if (cfgRes.ok) {
+          const cfg = await cfgRes.json();
+          if (cfg.siteOpen === false) {
+            maintenanceText.textContent = cfg.maintenanceMsg || 'Website sedang dalam pemeliharaan oleh Owner.';
+            maintenanceOverlay.classList.remove('hidden');
+            return;
+          }
+          if (cfg.announcement) {
+            announcementText.textContent = cfg.announcement;
+            announcementBar.classList.remove('hidden');
+          }
         }
       } catch (e) {}
+
+      // Jika sudah pernah login & akun masih valid, langsung alihkan ke index.html
+      const savedUser = localStorage.getItem('uhd_account_user') || '';
+      if (savedUser) {
+        try {
+          const limRes = await fetch(`/api/limit?username=${encodeURIComponent(savedUser)}`);
+          if (limRes.ok) {
+            window.location.replace('index.html');
+            return;
+          } else {
+            localStorage.removeItem('uhd_account_user');
+          }
+        } catch (e) {}
+      }
     });
   </script>
 </body>
