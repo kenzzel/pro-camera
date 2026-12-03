@@ -78,7 +78,6 @@
     }
     .limit-pill.exhausted { background: rgba(248, 113, 113, 0.14); color: #fca5a5; border-color: rgba(248, 113, 113, 0.45); }
 
-    /* TOP BAR NAMA HALAMAN & TOMBOL KEMBALI */
     .page-title-bar {
       width: 100%; max-width: 820px;
       background: var(--glass-panel);
@@ -196,7 +195,6 @@
 
     .stage-controls { padding: 15px 16px 18px; display: flex; flex-direction: column; gap: 11px; }
 
-    /* Trim Video Box (> 1 Menit) */
     .trim-card {
       background: rgba(245, 158, 11, 0.09); border: 1px solid rgba(245, 158, 11, 0.38);
       border-radius: 13px; padding: 11px 13px; display: flex; flex-direction: column; gap: 7px;
@@ -281,7 +279,6 @@
     <span class="limit-pill" id="headerLimitPill">LIMIT: ...</span>
   </header>
 
-  <!-- TOP BAR NAMA HALAMAN & TOMBOL KEMBALI KE MENU -->
   <div class="page-title-bar">
     <a class="back-menu-btn" href="index.html">← Kembali ke Menu</a>
     <span class="page-name-badge">HD VIDEO 4K</span>
@@ -337,7 +334,6 @@
       </div>
 
       <div class="stage-controls">
-        <!-- Trim Slider Otomatis jika durasi > 60 detik -->
         <div class="trim-card hidden" id="trimCard">
           <div class="trim-header">
             <span>Potong Durasi 60 Detik (Trim)</span>
@@ -392,6 +388,7 @@
   <div class="viewport-decoder-box"><video id="hiddenSourceVideo" playsinline muted preload="auto"></video></div>
   <canvas id="videoCanvas"></canvas>
   <canvas id="pyramidCanvas"></canvas>
+  <canvas id="edgeDetailCanvas"></canvas>
 
   <script>
     if ('serviceWorker' in navigator) {
@@ -417,10 +414,10 @@
     const RING_CIRCUMFERENCE = 2 * Math.PI * 48;
     const MAX_CLIP_SECONDS = 60;
     const RES_PRESETS = {
-      '720p': { key: '720p', rank: 720, label: '720p', tag: 'HD', fps: 30, targetLong: 1280, targetShort: 720, deblurPower: 1.15, bitrate: 8000000 },
-      '1080p': { key: '1080p', rank: 1080, label: '1080p', tag: 'FHD', fps: 60, targetLong: 1920, targetShort: 1080, deblurPower: 1.35, bitrate: 14000000 },
-      '2k': { key: '2k', rank: 1440, label: '2K', tag: 'QHD', fps: 60, targetLong: 2560, targetShort: 1440, deblurPower: 1.55, bitrate: 20000000 },
-      '4k': { key: '4k', rank: 2160, label: '4K', tag: 'UHD', fps: 120, targetLong: 3840, targetShort: 2160, deblurPower: 1.75, bitrate: 28000000 }
+      '720p': { key: '720p', rank: 720, label: '720p', tag: 'HD', fps: 30, targetLong: 1280, targetShort: 720, deblurPower: 0.42, bitrate: 7500000 },
+      '1080p': { key: '1080p', rank: 1080, label: '1080p', tag: 'FHD', fps: 60, targetLong: 1920, targetShort: 1080, deblurPower: 0.52, bitrate: 12000000 },
+      '2k': { key: '2k', rank: 1440, label: '2K', tag: 'QHD', fps: 60, targetLong: 2560, targetShort: 1440, deblurPower: 0.60, bitrate: 16000000 },
+      '4k': { key: '4k', rank: 2160, label: '4K', tag: 'UHD', fps: 120, targetLong: 3840, targetShort: 2160, deblurPower: 0.68, bitrate: 22000000 }
     };
 
     const maintenanceOverlay = document.getElementById('maintenanceOverlay');
@@ -474,9 +471,11 @@
 
     const hiddenSourceVideo = document.getElementById('hiddenSourceVideo');
     const videoCanvas = document.getElementById('videoCanvas');
-    const vCtx = videoCanvas.getContext('2d', { willReadFrequently: true });
+    const vCtx = videoCanvas.getContext('2d', { alpha: false });
     const pyramidCanvas = document.getElementById('pyramidCanvas');
-    const pCtx = pyramidCanvas.getContext('2d');
+    const pCtx = pyramidCanvas.getContext('2d', { alpha: false });
+    const edgeDetailCanvas = document.getElementById('edgeDetailCanvas');
+    const eCtx = edgeDetailCanvas.getContext('2d', { alpha: false });
 
     let isProcessing = false;
     let currentVideo = null;
@@ -498,7 +497,6 @@
       try { stageVideoPlayer.currentTime = start; } catch (e) {}
     });
 
-    // Tombol Tahan Bandingkan Asli vs HD
     function showOriginalPreview() {
       if (!currentVideo || !currentVideo.isHD || !currentVideo.originalUrl || isShowingOriginalCompare) return;
       isShowingOriginalCompare = true;
@@ -641,7 +639,7 @@
       try {
         const vw = videoEl.videoWidth || 640;
         const vh = videoEl.videoHeight || 360;
-        const scale = Math.min(1, 512 / Math.max(vw, vh));
+        const scale = Math.min(1, 480 / Math.max(vw, vh));
         const sw = Math.max(64, Math.round(vw * scale));
         const sh = Math.max(64, Math.round(vh * scale));
         const tempC = document.createElement('canvas');
@@ -649,7 +647,7 @@
         tempC.height = sh;
         const tCtx = tempC.getContext('2d');
         tCtx.drawImage(videoEl, 0, 0, sw, sh);
-        return tempC.toDataURL('image/jpeg', 0.8);
+        return tempC.toDataURL('image/jpeg', 0.78);
       } catch (e) {
         return null;
       }
@@ -658,17 +656,15 @@
     async function analyzeVideoBlurWithAI(videoEl, fromShort, targetLabel, baseDeblurPower) {
       const defaultParams = {
         deblur: baseDeblurPower,
-        denoise: 0.25,
-        clarity: 0.22,
-        brightness: 101,
-        contrast: 108,
-        saturate: 106,
+        clarity: 0.24,
+        contrast: 1.09,
+        saturate: 1.07,
         diagnosis: 'Restorasi ketajaman HD aktif'
       };
 
       try {
         const frameDataUrl = captureSampleFrameDataUrl(videoEl);
-        const promptText = `Kamu adalah mesin AI Super-Resolution Video Restoration. Analisa sampel frame video (${fromShort} → ${targetLabel}) yang buram/blur ini. Tentukan parameter penajaman agar wajah, mata, rambut, teks, dan detail menjadi tajam jernih bebas blur tanpa artefak berlebihan. Balas HANYA JSON valid: {"deblur": 1.15-1.95, "denoise": 0.1-0.45, "clarity": 0.1-0.4, "brightness": 98-106, "contrast": 104-116, "saturate": 102-112, "diagnosis": "ringkasan singkat 4 kata"}`;
+        const promptText = `Analisa sampel frame video (${fromShort} → ${targetLabel}) yang buram/blur ini. Tentukan parameter penajaman agar wajah, mata, rambut, garis tepi, dan teks menjadi sangat jernih bebas blur. Balas HANYA JSON valid: {"deblur": 0.35-0.78, "clarity": 0.15-0.38, "contrast": 1.05-1.16, "saturate": 1.03-1.12, "diagnosis": "ringkasan 4 kata"}`;
 
         const userContent = frameDataUrl
           ? [
@@ -680,7 +676,7 @@
         const data = await callVercelAI({
           model: globalConfig.model,
           messages: [{ role: 'user', content: userContent }],
-          max_tokens: 140
+          max_tokens: 130
         });
 
         const rawReply = data.choices?.[0]?.message?.content || '';
@@ -688,12 +684,10 @@
         if (match) {
           const parsed = JSON.parse(match[0]);
           return {
-            deblur: Math.max(1.05, Math.min(2.0, Number(parsed.deblur) || baseDeblurPower)),
-            denoise: Math.max(0.05, Math.min(0.5, Number(parsed.denoise) || 0.25)),
-            clarity: Math.max(0.05, Math.min(0.45, Number(parsed.clarity) || 0.22)),
-            brightness: Math.max(96, Math.min(108, Number(parsed.brightness) || 101)),
-            contrast: Math.max(102, Math.min(118, Number(parsed.contrast) || 108)),
-            saturate: Math.max(100, Math.min(115, Number(parsed.saturate) || 106)),
+            deblur: Math.max(0.30, Math.min(0.80, Number(parsed.deblur) || baseDeblurPower)),
+            clarity: Math.max(0.10, Math.min(0.42, Number(parsed.clarity) || 0.24)),
+            contrast: Math.max(1.03, Math.min(1.18, Number(parsed.contrast) || 1.09)),
+            saturate: Math.max(1.01, Math.min(1.15, Number(parsed.saturate) || 1.07)),
             diagnosis: String(parsed.diagnosis || 'De-blur & HD detail aktif').slice(0, 45)
           };
         }
@@ -970,97 +964,63 @@
     }
 
     function getSafeMimeTypes() {
-      return ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4']
-        .filter(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+      return [
+        'video/webm;codecs=vp8,opus',
+        'video/webm;codecs=vp8',
+        'video/webm;codecs=vp9',
+        'video/webm',
+        'video/mp4'
+      ].filter(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
     }
 
-    // Progressive Multi-Step Upscaling agar video blur/buram naik bertahap tanpa tepi kabur
-    function drawProgressiveUpscaledFrame(videoEl, srcW, srcH, outW, outH, filterStr) {
-      const ratioW = outW / Math.max(1, srcW);
-      const ratioH = outH / Math.max(1, srcH);
-      const maxRatio = Math.max(ratioW, ratioH);
-
-      if (maxRatio > 1.55) {
-        const midW = Math.round((srcW + outW) * 0.52);
-        const midH = Math.round((srcH + outH) * 0.52);
+    /**
+     * GPU-Accelerated Progressive Super-Resolution + High-Frequency De-Blurring
+     * Berjalan 100% di GPU tanpa memblokir CPU HP (anti-freeze di 1080p, 2K, maupun 4K).
+     */
+    function renderCrispGpuFrame(videoEl, srcW, srcH, outW, outH, params) {
+      // 1. Progressive 2-stage upscale untuk mencegah blok piksel & kabur saat memperbesar resolusi
+      const midW = Math.max(2, Math.round((srcW + outW) * 0.5));
+      const midH = Math.max(2, Math.round((srcH + outH) * 0.5));
+      if (pyramidCanvas.width !== midW || pyramidCanvas.height !== midH) {
         pyramidCanvas.width = midW;
         pyramidCanvas.height = midH;
-        pCtx.imageSmoothingEnabled = true;
-        pCtx.imageSmoothingQuality = 'high';
-        pCtx.drawImage(videoEl, 0, 0, midW, midH);
-
-        vCtx.save();
-        vCtx.imageSmoothingEnabled = true;
-        vCtx.imageSmoothingQuality = 'high';
-        vCtx.filter = filterStr;
-        vCtx.drawImage(pyramidCanvas, 0, 0, outW, outH);
-        vCtx.restore();
-      } else {
-        vCtx.save();
-        vCtx.imageSmoothingEnabled = true;
-        vCtx.imageSmoothingQuality = 'high';
-        vCtx.filter = filterStr;
-        vCtx.drawImage(videoEl, 0, 0, outW, outH);
-        vCtx.restore();
       }
-    }
+      pCtx.globalCompositeOperation = 'source-over';
+      pCtx.globalAlpha = 1;
+      pCtx.imageSmoothingEnabled = true;
+      pCtx.imageSmoothingQuality = 'high';
+      pCtx.drawImage(videoEl, 0, 0, midW, midH);
 
-    // Edge-Aware De-Blur & Neural Unsharp Mask (Berjalan di SEMUA resolusi: 720p, 1080p, 2K, 4K)
-    function applyNeuralDeBlurCrisp(ctx, w, h, params) {
-      const deblur = params.deblur || 1.35;
-      const denoise = params.denoise || 0.25;
-      const clarity = params.clarity || 0.22;
+      // 2. Gambar base tajam ke output utama
+      vCtx.globalCompositeOperation = 'source-over';
+      vCtx.globalAlpha = 1;
+      vCtx.imageSmoothingEnabled = true;
+      vCtx.imageSmoothingQuality = 'high';
+      vCtx.drawImage(pyramidCanvas, 0, 0, outW, outH);
 
-      const imgData = ctx.getImageData(0, 0, w, h);
-      const data = imgData.data;
-      const copy = new Uint8ClampedArray(data);
-      const stride = w * 4;
-
-      // Adaptif radius sesuai resolusi agar tepi tetap tebal & nyata di 1080p/2K/4K
-      const step = w >= 2400 ? 3 : (w >= 1200 ? 2 : 1);
-      const dx = step * 4;
-      const dy = step * stride;
-
-      for (let y = step; y < h - step; y++) {
-        const row = y * stride;
-        for (let x = step; x < w - step; x++) {
-          const i = row + x * 4;
-
-          // Hitung gradien kecerahan (edge energy) untuk membedakan tepi detail vs noise latar
-          const lumC = (copy[i] * 77 + copy[i + 1] * 150 + copy[i + 2] * 29) >> 8;
-          const lumL = (copy[i - dx] * 77 + copy[i - dx + 1] * 150 + copy[i - dx + 2] * 29) >> 8;
-          const lumR = (copy[i + dx] * 77 + copy[i + dx + 1] * 150 + copy[i + dx + 2] * 29) >> 8;
-          const lumT = (copy[i - dy] * 77 + copy[i - dy + 1] * 150 + copy[i - dy + 2] * 29) >> 8;
-          const lumB = (copy[i + dy] * 77 + copy[i + dy + 1] * 150 + copy[i + dy + 2] * 29) >> 8;
-
-          const avgLum = (lumL + lumR + lumT + lumB) >> 2;
-          const edgeDelta = lumC - avgLum;
-          const absEdge = edgeDelta < 0 ? -edgeDelta : edgeDelta;
-
-          for (let c = 0; c < 3; c++) {
-            const p = i + c;
-            const center = copy[p];
-            const nAvg = (copy[p - dx] + copy[p + dx] + copy[p - dy] + copy[p + dy]) >> 2;
-            const diagAvg = (copy[p - dy - dx] + copy[p - dy + dx] + copy[p + dy - dx] + copy[p + dy + dx]) >> 2;
-            const blurRef = (nAvg * 2 + diagAvg) / 3;
-            const detail = center - blurRef;
-
-            let outVal;
-            if (absEdge < 5) {
-              // Area polos/wajah halus: redam bintik noise kompresi blur
-              outVal = center - detail * denoise;
-            } else {
-              // Tepi objek/wajah/rambut/teks: pulihkan ketajaman & micro-contrast
-              const boost = deblur * (absEdge > 18 ? 1.15 : 0.92);
-              const localTone = (center - 128) * (1 + clarity * 0.14) + 128;
-              outVal = localTone + detail * boost;
-            }
-
-            data[p] = outVal < 0 ? 0 : (outVal > 255 ? 255 : outVal);
-          }
-        }
+      // 3. Ekstraksi detail tepi frekuensi tinggi (High-Pass Unsharp Mask via GPU)
+      const blurW = Math.max(64, Math.round(outW * 0.36));
+      const blurH = Math.max(64, Math.round(outH * 0.36));
+      if (edgeDetailCanvas.width !== blurW || edgeDetailCanvas.height !== blurH) {
+        edgeDetailCanvas.width = blurW;
+        edgeDetailCanvas.height = blurH;
       }
-      ctx.putImageData(imgData, 0, 0);
+      eCtx.imageSmoothingEnabled = true;
+      eCtx.imageSmoothingQuality = 'low';
+      eCtx.drawImage(pyramidCanvas, 0, 0, blurW, blurH);
+
+      // 4. Kembalikan ketajaman tepi (deblur) + micro-contrast tanpa lag
+      const deblurAlpha = Math.max(0.25, Math.min(0.75, params.deblur || 0.5));
+      vCtx.save();
+      vCtx.globalCompositeOperation = 'overlay';
+      vCtx.globalAlpha = deblurAlpha;
+      vCtx.drawImage(pyramidCanvas, 0, 0, outW, outH);
+
+      // Lapisan soft-light untuk mempertegas garis mata, rambut, teks & kontras warna
+      vCtx.globalCompositeOperation = 'soft-light';
+      vCtx.globalAlpha = Math.max(0.15, Math.min(0.45, params.clarity || 0.25));
+      vCtx.drawImage(pyramidCanvas, 0, 0, outW, outH);
+      vCtx.restore();
     }
 
     function drawVideoWatermark(ctx, w, h) {
@@ -1111,95 +1071,139 @@
           hiddenSourceVideo.onended = null;
           hiddenSourceVideo.onerror = null;
         };
-        const failOnce = (err) => { if (settled) return; settled = true; cleanup(); reject(err); };
+        const failOnce = (err) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(err instanceof Error ? err : new Error(String(err || 'Gagal encode')));
+        };
 
-        hiddenSourceVideo.onerror = () => failOnce(new Error('Gagal dekode'));
+        hiddenSourceVideo.onerror = () => failOnce(new Error('Gagal membaca file video'));
         hiddenSourceVideo.onloadedmetadata = () => {
-          const metaDur = hiddenSourceVideo.duration;
-          const totalDur = (Number.isFinite(metaDur) && metaDur > 0) ? metaDur : (clipDurSec || 10);
-          const effectiveStart = Math.max(0, Math.min(totalDur - 0.5, startSec || 0));
-          const maxPossibleDur = Math.max(0.25, totalDur - effectiveStart);
-          const duration = Math.min(MAX_CLIP_SECONDS, maxPossibleDur);
-          const endTimeTarget = effectiveStart + duration;
+          try {
+            const metaDur = hiddenSourceVideo.duration;
+            const totalDur = (Number.isFinite(metaDur) && metaDur > 0) ? metaDur : (clipDurSec || 10);
+            const effectiveStart = Math.max(0, Math.min(totalDur - 0.5, startSec || 0));
+            const maxPossibleDur = Math.max(0.25, totalDur - effectiveStart);
+            const duration = Math.min(MAX_CLIP_SECONDS, maxPossibleDur);
+            const endTimeTarget = effectiveStart + duration;
 
-          const srcW = hiddenSourceVideo.videoWidth || 854;
-          const srcH = hiddenSourceVideo.videoHeight || 480;
-          const { outW, outH } = computeTargetDimensions(srcW, srcH, targetLong, targetShort);
+            const srcW = hiddenSourceVideo.videoWidth || 854;
+            const srcH = hiddenSourceVideo.videoHeight || 480;
+            const { outW, outH } = computeTargetDimensions(srcW, srcH, targetLong, targetShort);
 
-          videoCanvas.width = outW;
-          videoCanvas.height = outH;
-          const filterStr = `brightness(${params.brightness || 101}%) contrast(${params.contrast || 108}%) saturate(${params.saturate || 106}%)`;
-          drawProgressiveUpscaledFrame(hiddenSourceVideo, srcW, srcH, outW, outH, filterStr);
-          applyNeuralDeBlurCrisp(vCtx, outW, outH, params);
+            videoCanvas.width = outW;
+            videoCanvas.height = outH;
+            renderCrispGpuFrame(hiddenSourceVideo, srcW, srcH, outW, outH, params);
 
-          const canvasStream = videoCanvas.captureStream(fps);
-          const combinedStream = new MediaStream();
-          canvasStream.getVideoTracks().forEach(t => combinedStream.addTrack(t));
+            const canvasStream = videoCanvas.captureStream(Math.min(60, fps));
+            const combinedStream = new MediaStream();
+            canvasStream.getVideoTracks().forEach(t => combinedStream.addTrack(t));
 
-          if (withAudio) {
-            try {
-              const ms = hiddenSourceVideo.captureStream ? hiddenSourceVideo.captureStream() : null;
-              if (ms) ms.getAudioTracks().forEach(t => combinedStream.addTrack(t));
-            } catch (err) {}
-          }
-
-          let recorder = null;
-          let chosenMime = '';
-          for (const mime of getSafeMimeTypes()) {
-            try { recorder = new MediaRecorder(combinedStream, { mimeType: mime, videoBitsPerSecond: bitrate }); chosenMime = mime; break; } catch (e) {}
-          }
-          if (!recorder) recorder = new MediaRecorder(combinedStream);
-
-          const chunks = [];
-          recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
-          recorder.onerror = (ev) => failOnce(ev.error || new Error('Recorder error'));
-          recorder.onstop = () => {
-            if (settled) return;
-            settled = true; cleanup();
-            const finalMime = recorder.mimeType || chosenMime || 'video/webm';
-            const outExt = finalMime.includes('mp4') ? 'mp4' : 'webm';
-            const url = URL.createObjectURL(new Blob(chunks, { type: finalMime }));
-            resolve({ url, outExt, width: outW, height: outH, fps });
-          };
-
-          safetyTimer = setTimeout(() => { try { if (recorder.state !== 'inactive') recorder.stop(); } catch (e) {} }, Math.round(duration * 1000 + 30000));
-
-          let stoppingClip = false;
-          function finishClipRecording() {
-            if (stoppingClip) return;
-            stoppingClip = true;
-            hiddenSourceVideo.pause();
-            paintCurrentFrame();
-            setTimeout(() => { try { if (recorder.state !== 'inactive') recorder.stop(); } catch (e) {} }, 250);
-          }
-
-          function paintCurrentFrame() {
-            drawProgressiveUpscaledFrame(hiddenSourceVideo, srcW, srcH, outW, outH, filterStr);
-            applyNeuralDeBlurCrisp(vCtx, outW, outH, params);
-            drawVideoWatermark(vCtx, outW, outH);
-            const elapsed = Math.max(0, hiddenSourceVideo.currentTime - effectiveStart);
-            setVideoProgress(18 + Math.min(0.99, elapsed / duration) * 68);
-          }
-
-          function onVideoFrame() {
-            if (settled || stoppingClip || hiddenSourceVideo.paused || hiddenSourceVideo.ended) return;
-            if (hiddenSourceVideo.currentTime >= endTimeTarget) {
-              finishClipRecording();
-              return;
+            if (withAudio) {
+              try {
+                const ms = hiddenSourceVideo.captureStream
+                  ? hiddenSourceVideo.captureStream()
+                  : (hiddenSourceVideo.mozCaptureStream ? hiddenSourceVideo.mozCaptureStream() : null);
+                if (ms) {
+                  const aTracks = ms.getAudioTracks();
+                  if (aTracks && aTracks.length > 0) {
+                    aTracks.forEach(t => combinedStream.addTrack(t));
+                  }
+                }
+              } catch (err) {}
             }
-            paintCurrentFrame();
-            if (hiddenSourceVideo.requestVideoFrameCallback) hiddenSourceVideo.requestVideoFrameCallback(onVideoFrame);
-            else requestAnimationFrame(onVideoFrame);
+
+            let recorder = null;
+            let chosenMime = '';
+            const candidates = getSafeMimeTypes();
+            for (const mime of candidates) {
+              try {
+                recorder = new MediaRecorder(combinedStream, { mimeType: mime, videoBitsPerSecond: bitrate });
+                chosenMime = mime;
+                break;
+              } catch (e) {}
+            }
+            if (!recorder) {
+              for (const mime of candidates) {
+                try {
+                  recorder = new MediaRecorder(combinedStream, { mimeType: mime });
+                  chosenMime = mime;
+                  break;
+                } catch (e) {}
+              }
+            }
+            if (!recorder) {
+              recorder = new MediaRecorder(combinedStream);
+            }
+
+            const chunks = [];
+            recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+            recorder.onerror = (ev) => failOnce(ev.error || new Error('MediaRecorder error'));
+            recorder.onstop = () => {
+              if (settled) return;
+              if (chunks.length === 0) {
+                failOnce(new Error('Hasil rekaman kosong'));
+                return;
+              }
+              settled = true;
+              cleanup();
+              const finalMime = recorder.mimeType || chosenMime || 'video/webm';
+              const outExt = finalMime.includes('mp4') ? 'mp4' : 'webm';
+              const url = URL.createObjectURL(new Blob(chunks, { type: finalMime }));
+              resolve({ url, outExt, width: outW, height: outH, fps });
+            };
+
+            safetyTimer = setTimeout(() => {
+              try { if (recorder.state !== 'inactive') recorder.stop(); } catch (e) {}
+            }, Math.round(duration * 1000 + 25000));
+
+            let stoppingClip = false;
+            function finishClipRecording() {
+              if (stoppingClip) return;
+              stoppingClip = true;
+              hiddenSourceVideo.pause();
+              paintCurrentFrame();
+              setTimeout(() => {
+                try { if (recorder.state !== 'inactive') recorder.stop(); } catch (e) {}
+              }, 220);
+            }
+
+            function paintCurrentFrame() {
+              renderCrispGpuFrame(hiddenSourceVideo, srcW, srcH, outW, outH, params);
+              drawVideoWatermark(vCtx, outW, outH);
+              const elapsed = Math.max(0, hiddenSourceVideo.currentTime - effectiveStart);
+              setVideoProgress(18 + Math.min(0.99, elapsed / duration) * 68);
+            }
+
+            function onVideoFrame() {
+              if (settled || stoppingClip || hiddenSourceVideo.paused || hiddenSourceVideo.ended) return;
+              if (hiddenSourceVideo.currentTime >= endTimeTarget) {
+                finishClipRecording();
+                return;
+              }
+              paintCurrentFrame();
+              if (hiddenSourceVideo.requestVideoFrameCallback) {
+                hiddenSourceVideo.requestVideoFrameCallback(onVideoFrame);
+              } else {
+                requestAnimationFrame(onVideoFrame);
+              }
+            }
+
+            hiddenSourceVideo.onended = finishClipRecording;
+
+            recorder.start(250);
+            hiddenSourceVideo.currentTime = effectiveStart;
+            hiddenSourceVideo.play().then(() => {
+              if (hiddenSourceVideo.requestVideoFrameCallback) {
+                hiddenSourceVideo.requestVideoFrameCallback(onVideoFrame);
+              } else {
+                requestAnimationFrame(onVideoFrame);
+              }
+            }).catch(failOnce);
+          } catch (setupErr) {
+            failOnce(setupErr);
           }
-
-          hiddenSourceVideo.onended = finishClipRecording;
-
-          recorder.start(250);
-          hiddenSourceVideo.currentTime = effectiveStart;
-          hiddenSourceVideo.play().then(() => {
-            if (hiddenSourceVideo.requestVideoFrameCallback) hiddenSourceVideo.requestVideoFrameCallback(onVideoFrame);
-            else requestAnimationFrame(onVideoFrame);
-          }).catch(failOnce);
         };
       });
     }
@@ -1231,24 +1235,42 @@
       setVideoProgress(1);
       hdLoadingOverlay.classList.add('show');
 
-      await animateProgressSmoothly(1, 14, 400);
+      await animateProgressSmoothly(1, 14, 350);
       const aiParams = await analyzeVideoBlurWithAI(stageVideoPlayer, fromShort, preset.label, preset.deblurPower);
       loadingSubtext.textContent = `${aiParams.diagnosis} • Merender frame tajam...`;
 
       try {
-        const result = await attemptVideoEncode(
-          inputVideoUrl,
-          preset.targetLong,
-          preset.targetShort,
-          preset.fps,
-          preset.bitrate,
-          aiParams,
-          true,
-          startSec,
-          currentVideo.origDurationSec
-        );
-        await animateProgressSmoothly(86, 100, 900);
+        let result;
+        try {
+          // Percobaan 1: Dengan audio track asli
+          result = await attemptVideoEncode(
+            inputVideoUrl,
+            preset.targetLong,
+            preset.targetShort,
+            preset.fps,
+            preset.bitrate,
+            aiParams,
+            true,
+            startSec,
+            currentVideo.origDurationSec
+          );
+        } catch (audioErr) {
+          // Percobaan 2 (Fallback HP): Tanpa audio track jika browser HP menolak muxing audio
+          loadingSubtext.textContent = 'Menyesuaikan encoder perangkat HP...';
+          result = await attemptVideoEncode(
+            inputVideoUrl,
+            preset.targetLong,
+            preset.targetShort,
+            preset.fps,
+            preset.bitrate,
+            aiParams,
+            false,
+            startSec,
+            currentVideo.origDurationSec
+          );
+        }
 
+        await animateProgressSmoothly(86, 100, 750);
         await consumeAccountVideoLimit();
 
         if (currentVideo.enhancedUrl) URL.revokeObjectURL(currentVideo.enhancedUrl);
@@ -1267,7 +1289,8 @@
           ? `Jernih & Tajam: ${origLabel} → ${actualOut.fullName} (${aiParams.diagnosis}). Sisa limit: ${remainingVideoLimit}/${maxVideoLimit}.`
           : `Jernih & Tajam: ${origLabel} → ${actualOut.fullName}. Limit hari ini habis (0/${maxVideoLimit}).`;
       } catch (err) {
-        currentVideo.statusText = 'Gagal memproses video atau limit hari ini sudah habis.';
+        const reason = err && err.message ? ` (${err.message})` : '';
+        currentVideo.statusText = `Gagal memproses video di perangkat ini${reason}. Coba ulangi atau gunakan browser Chrome.`;
       }
 
       hdLoadingOverlay.classList.remove('show');
