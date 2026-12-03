@@ -6,6 +6,9 @@ function getTimeWIB() {
   return new Date().toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' });
 }
 
+const DAILY_CLAIM_PHOTO = 5;
+const DAILY_CLAIM_VIDEO = 3;
+
 export default async function handler(req, res) {
   const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
   const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -29,16 +32,30 @@ export default async function handler(req, res) {
     } catch (e) {}
   }
 
+  function resolveTokenBalances(acc) {
+    let changed = false;
+    // Migrasi akun lama yang masih memakai format usedPhoto/usedVideo ke saldo token permanen
+    if (typeof acc.photoTokens !== 'number') {
+      acc.photoTokens = Math.max(0, 5 - (acc.usedPhoto || 0) + (acc.bonusPhoto || 0));
+      changed = true;
+    }
+    if (typeof acc.videoTokens !== 'number') {
+      acc.videoTokens = Math.max(0, 3 - (acc.usedVideo || 0) + (acc.bonusVideo || 0));
+      changed = true;
+    }
+    return changed;
+  }
+
   try {
     const payload = req.method === 'GET' ? req.query : (req.body || {});
-    const { action, username, type, code, bonusAmount, maxUses } = payload;
+    const { action, username, password, pin, type, code, bonusAmount, maxUses } = payload;
     const todayWIB = getTodayWIB();
 
     const cfgRes = await redisCmd(['GET', 'uhd:global_config']);
     const cfg = cfgRes.result ? JSON.parse(cfgRes.result) : {};
-    const MAX_DAILY = Math.max(1, Math.min(50, Number(cfg.dailyLimit) || 5));
+    const MAIN_PIN = cfg.mainPin || 'kenzz2026';
 
-    // Statistik Harian & Log Aktivitas untuk Owner
+    // 1. STATISTIK HARIAN & LOG AKTIVITAS (OWNER)
     if (action === 'stats') {
       const [statsRes, logsRes, vouchersRes] = await Promise.all([
         redisCmd(['GET', `uhd:stats:${todayWIB}`]),
@@ -67,10 +84,10 @@ export default async function handler(req, res) {
       });
     }
 
-    // Buat Kode Voucher (Owner)
+    // 2. BUAT KODE VOUCHER TOKEN (OWNER)
     if (action === 'create_voucher') {
       const cleanCode = (code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
-      const bonus = Math.max(1, Math.min(50, Number(bonusAmount) || 5));
+      const bonus = Math.max(1, Math.min(500, Number(bonusAmount) || 5));
       const limitUses = Math.max(1, Math.min(500, Number(maxUses) || 10));
 
       if (cleanCode.length < 3) {
@@ -85,12 +102,12 @@ export default async function handler(req, res) {
       await Promise.all([
         redisCmd(['SET', `uhd:voucher:${cleanCode}`, JSON.stringify(voucherObj)]),
         redisCmd(['SADD', 'uhd:vouchers_list', cleanCode]),
-        pushLog(`Owner membuat voucher ${cleanCode} (+${bonus} kuota)`)
+        pushLog(`Owner membuat voucher ${cleanCode} (+${bonus} Token)`)
       ]);
       return res.status(200).json({ ok: true, voucher: voucherObj });
     }
 
-    // Hapus Kode Voucher (Owner)
+    // 3. HAPUS KODE VOUCHER (OWNER)
     if (action === 'delete_voucher') {
       const cleanCode = (code || '').trim().toUpperCase();
       await Promise.all([
@@ -100,13 +117,13 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
-    // Daftar Semua Akun (Owner)
+    // 4. DAFTAR SEMUA AKUN (OWNER)
     if (action === 'list') {
       const membersRes = await redisCmd(['SMEMBERS', 'uhd:accounts_list']);
       const usernames = Array.isArray(membersRes.result) ? membersRes.result : [];
 
       if (usernames.length === 0) {
-        return res.status(200).json({ accounts: [], dailyLimit: MAX_DAILY });
+        return res.status(200).json({ accounts: [] });
       }
 
       const keys = usernames.map(u => `uhd:account:${u}`);
@@ -117,30 +134,25 @@ export default async function handler(req, res) {
       for (const item of rawList) {
         if (!item) continue;
         const acc = JSON.parse(item);
-        if (acc.lastResetDate !== todayWIB) {
-          acc.usedPhoto = 0;
-          acc.usedVideo = 0;
-          acc.bonusPhoto = 0;
-          acc.bonusVideo = 0;
-          acc.lastResetDate = todayWIB;
+        const migrated = resolveTokenBalances(acc);
+        if (migrated) {
           await redisCmd(['SET', `uhd:account:${acc.username}`, JSON.stringify(acc)]);
         }
-        const capP = MAX_DAILY + (acc.bonusPhoto || 0);
-        const capV = MAX_DAILY + (acc.bonusVideo || 0);
         accounts.push({
           username: acc.username,
-          remPhoto: Math.max(0, capP - (acc.usedPhoto || 0)),
-          remVideo: Math.max(0, capV - (acc.usedVideo || 0)),
+          photoTokens: acc.photoTokens,
+          videoTokens: acc.videoTokens,
+          claimedToday: acc.lastClaimDate === todayWIB,
           blocked: !!acc.blocked,
           createdAt: acc.createdAt || null
         });
       }
 
       accounts.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-      return res.status(200).json({ accounts, dailyLimit: MAX_DAILY });
+      return res.status(200).json({ accounts });
     }
 
-    // Reset Semua Akun Sekaligus (Owner)
+    // 5. TAMBAH BONUS TOKEN KE SEMUA AKUN (OWNER)
     if (action === 'reset_all') {
       const membersRes = await redisCmd(['SMEMBERS', 'uhd:accounts_list']);
       const usernames = Array.isArray(membersRes.result) ? membersRes.result : [];
@@ -151,36 +163,79 @@ export default async function handler(req, res) {
         for (const item of rawList) {
           if (!item) continue;
           const acc = JSON.parse(item);
-          acc.usedPhoto = 0;
-          acc.usedVideo = 0;
-          acc.lastResetDate = todayWIB;
+          resolveTokenBalances(acc);
+          acc.photoTokens += DAILY_CLAIM_PHOTO;
+          acc.videoTokens += DAILY_CLAIM_VIDEO;
           await redisCmd(['SET', `uhd:account:${acc.username}`, JSON.stringify(acc)]);
         }
       }
-      await pushLog('Owner mereset kuota seluruh akun');
+      await pushLog(`Owner membagikan +${DAILY_CLAIM_PHOTO} Token Foto & +${DAILY_CLAIM_VIDEO} Token Video ke semua akun`);
       return res.status(200).json({ ok: true });
     }
 
+    // 6. LOGIN / DAFTAR AKUN BARU
     const cleanUser = (username || '').trim().toLowerCase();
-    if (!cleanUser) return res.status(400).json({ error: 'Akun belum login' });
-
+    if (!cleanUser) return res.status(400).json({ error: 'Username wajib diisi' });
     const accountKey = `uhd:account:${cleanUser}`;
+
+    if (action === 'register') {
+      if (!/^[a-z0-9_]{3,20}$/.test(cleanUser)) {
+        return res.status(400).json({ error: 'Username harus 3-20 huruf kecil, angka, atau garis bawah.' });
+      }
+      if (!password || String(password).length < 4) {
+        return res.status(400).json({ error: 'Password minimal 4 karakter.' });
+      }
+      if (String(pin || '').trim() !== MAIN_PIN) {
+        return res.status(403).json({ error: 'PIN Akses Studio salah!' });
+      }
+      const checkExist = await redisCmd(['GET', accountKey]);
+      if (checkExist.result) {
+        return res.status(409).json({ error: 'Username sudah terdaftar. Silakan masuk akun.' });
+      }
+
+      // Akun baru mulai dengan 0 token dan bisa langsung klaim token harian pertamanya!
+      const newAcc = {
+        username: cleanUser,
+        password: String(password),
+        photoTokens: 0,
+        videoTokens: 0,
+        lastClaimDate: '',
+        blocked: false,
+        createdAt: new Date().toISOString()
+      };
+
+      await Promise.all([
+        redisCmd(['SET', accountKey, JSON.stringify(newAcc)]),
+        redisCmd(['SADD', 'uhd:accounts_list', cleanUser]),
+        pushLog(`Akun baru terdaftar: @${cleanUser}`)
+      ]);
+
+      return res.status(200).json({ ok: true, username: cleanUser });
+    }
+
+    if (action === 'login') {
+      const existing = await redisCmd(['GET', accountKey]);
+      if (!existing.result) {
+        return res.status(404).json({ error: 'Username belum terdaftar.' });
+      }
+      const acc = JSON.parse(existing.result);
+      if (acc.password && acc.password !== String(password)) {
+        return res.status(401).json({ error: 'Password akun salah.' });
+      }
+      if (acc.blocked) {
+        return res.status(403).json({ error: 'Akun Anda telah diblokir oleh Owner.' });
+      }
+      return res.status(200).json({ ok: true, username: cleanUser });
+    }
+
+    // AMBIL DATA AKUN AKTIF
     const existing = await redisCmd(['GET', accountKey]);
     if (!existing.result) {
       return res.status(404).json({ error: 'Akun tidak ditemukan di database' });
     }
 
     const acc = JSON.parse(existing.result);
-    let changed = false;
-
-    if (acc.lastResetDate !== todayWIB) {
-      acc.usedPhoto = 0;
-      acc.usedVideo = 0;
-      acc.bonusPhoto = 0;
-      acc.bonusVideo = 0;
-      acc.lastResetDate = todayWIB;
-      changed = true;
-    }
+    const migrated = resolveTokenBalances(acc);
 
     if (action === 'toggle_block') {
       acc.blocked = !acc.blocked;
@@ -195,68 +250,103 @@ export default async function handler(req, res) {
       return res.status(403).json({ error: 'Akun Anda telah diblokir oleh Owner.', blocked: true });
     }
 
-    if (action === 'redeem') {
+    // 7. KLAIM TOKEN HARIAN MANUAL (+5 FOTO, +3 VIDEO, TANPA BATAS AKUMULASI)
+    if (action === 'claim_daily') {
+      if (acc.lastClaimDate === todayWIB) {
+        return res.status(400).json({
+          error: 'Token harian hari ini sudah diklaim. Kembali lagi besok pukul 00:00 WIB!',
+          canClaimDaily: false,
+          photoTokens: acc.photoTokens,
+          videoTokens: acc.videoTokens
+        });
+      }
+
+      acc.photoTokens += DAILY_CLAIM_PHOTO;
+      acc.videoTokens += DAILY_CLAIM_VIDEO;
+      acc.lastClaimDate = todayWIB;
+
+      await Promise.all([
+        redisCmd(['SET', accountKey, JSON.stringify(acc)]),
+        pushLog(`@${cleanUser} klaim harian (+${DAILY_CLAIM_PHOTO} Token Foto, +${DAILY_CLAIM_VIDEO} Token Video)`)
+      ]);
+
+      return res.status(200).json({
+        ok: true,
+        addedPhoto: DAILY_CLAIM_PHOTO,
+        addedVideo: DAILY_CLAIM_VIDEO,
+        photoTokens: acc.photoTokens,
+        videoTokens: acc.videoTokens,
+        canClaimDaily: false
+      });
+    }
+
+    // 8. TUKAR KODE VOUCHER / PROMO (TANPA BATAS AKUMULASI)
+    if (action === 'redeem' || action === 'redeem_voucher') {
       const cleanCode = (code || '').trim().toUpperCase();
-      if (!cleanCode) return res.status(400).json({ error: 'Masukkan kode voucher.' });
+      if (!cleanCode) return res.status(400).json({ error: 'Masukkan kode promo.' });
 
       const vRaw = await redisCmd(['GET', `uhd:voucher:${cleanCode}`]);
-      if (!vRaw.result) return res.status(404).json({ error: 'Kode voucher tidak ditemukan atau kedaluwarsa.' });
+      if (!vRaw.result) return res.status(404).json({ error: 'Kode promo tidak ditemukan atau kedaluwarsa.' });
 
       const voucher = JSON.parse(vRaw.result);
       voucher.usedBy = Array.isArray(voucher.usedBy) ? voucher.usedBy : [];
 
       if (voucher.usedBy.includes(cleanUser)) {
-        return res.status(400).json({ error: 'Akun Anda sudah pernah menukarkan voucher ini.' });
+        return res.status(400).json({ error: 'Akun Anda sudah pernah menukarkan kode promo ini.' });
       }
       if (voucher.usedBy.length >= (voucher.maxUses || 10)) {
-        return res.status(400).json({ error: 'Kuota penukaran voucher ini sudah habis.' });
+        return res.status(400).json({ error: 'Kuota penukaran kode promo ini sudah habis.' });
       }
 
+      const bonusVal = Number(voucher.bonus) || 5;
       voucher.usedBy.push(cleanUser);
-      acc.bonusPhoto = (acc.bonusPhoto || 0) + (voucher.bonus || 5);
-      acc.bonusVideo = (acc.bonusVideo || 0) + (voucher.bonus || 5);
+      acc.photoTokens += bonusVal;
+      acc.videoTokens += bonusVal;
 
       await Promise.all([
         redisCmd(['SET', `uhd:voucher:${cleanCode}`, JSON.stringify(voucher)]),
         redisCmd(['SET', accountKey, JSON.stringify(acc)]),
-        pushLog(`@${cleanUser} menukar voucher ${cleanCode} (+${voucher.bonus} kuota)`)
+        pushLog(`@${cleanUser} menukar kode promo ${cleanCode} (+${bonusVal} Token)`)
       ]);
 
-      const capP = MAX_DAILY + acc.bonusPhoto;
-      const capV = MAX_DAILY + acc.bonusVideo;
       return res.status(200).json({
         ok: true,
-        bonus: voucher.bonus,
-        remPhoto: Math.max(0, capP - (acc.usedPhoto || 0)),
-        remVideo: Math.max(0, capV - (acc.usedVideo || 0))
+        bonus: bonusVal,
+        photoTokens: acc.photoTokens,
+        videoTokens: acc.videoTokens
       });
     }
 
-    const totalPhotoCap = MAX_DAILY + (acc.bonusPhoto || 0);
-    const totalVideoCap = MAX_DAILY + (acc.bonusVideo || 0);
-
+    // 9. CEK SALDO TOKEN AKUN
     if (action === 'status' || req.method === 'GET') {
-      if (changed) await redisCmd(['SET', accountKey, JSON.stringify(acc)]);
+      if (migrated) await redisCmd(['SET', accountKey, JSON.stringify(acc)]);
       return res.status(200).json({
         username: acc.username,
-        dailyLimit: MAX_DAILY,
-        remPhoto: Math.max(0, totalPhotoCap - (acc.usedPhoto || 0)),
-        remVideo: Math.max(0, totalVideoCap - (acc.usedVideo || 0))
+        photoTokens: acc.photoTokens,
+        videoTokens: acc.videoTokens,
+        canClaimDaily: acc.lastClaimDate !== todayWIB,
+        dailyClaimPhoto: DAILY_CLAIM_PHOTO,
+        dailyClaimVideo: DAILY_CLAIM_VIDEO
       });
     }
 
+    // 10. PAKAI 1 TOKEN SAAT PROSES HD FOTO / VIDEO
     if (action === 'consume') {
       const isVideo = type === 'video';
-      const usedNow = isVideo ? (acc.usedVideo || 0) : (acc.usedPhoto || 0);
-      const capNow = isVideo ? totalVideoCap : totalPhotoCap;
+      const currentBalance = isVideo ? acc.videoTokens : acc.photoTokens;
 
-      if (usedNow >= capNow) {
-        if (changed) await redisCmd(['SET', accountKey, JSON.stringify(acc)]);
-        return res.status(403).json({ error: 'Limit harian sudah habis (reset pukul 00:00 WIB)', remaining: 0, dailyLimit: MAX_DAILY });
+      if (currentBalance <= 0) {
+        if (migrated) await redisCmd(['SET', accountKey, JSON.stringify(acc)]);
+        return res.status(403).json({
+          error: `Token ${isVideo ? 'HD Video' : 'HD Foto'} habis (0). Klaim token harian di halaman utama!`,
+          remaining: 0,
+          photoTokens: acc.photoTokens,
+          videoTokens: acc.videoTokens
+        });
       }
 
-      if (isVideo) acc.usedVideo = usedNow + 1;
-      else acc.usedPhoto = usedNow + 1;
+      if (isVideo) acc.videoTokens -= 1;
+      else acc.photoTokens -= 1;
 
       const statsKey = `uhd:stats:${todayWIB}`;
       const statsRaw = await redisCmd(['GET', statsKey]);
@@ -267,26 +357,33 @@ export default async function handler(req, res) {
       await Promise.all([
         redisCmd(['SET', accountKey, JSON.stringify(acc)]),
         redisCmd(['SET', statsKey, JSON.stringify(dayStats)]),
-        pushLog(`@${cleanUser} memproses ${isVideo ? 'HD Video' : 'HD Foto'}`)
+        pushLog(`@${cleanUser} memakai 1 Token ${isVideo ? 'HD Video' : 'HD Foto'}`)
       ]);
 
       return res.status(200).json({
-        remaining: Math.max(0, capNow - (usedNow + 1)),
-        dailyLimit: MAX_DAILY
+        remaining: isVideo ? acc.videoTokens : acc.photoTokens,
+        photoTokens: acc.photoTokens,
+        videoTokens: acc.videoTokens
       });
     }
 
+    // 11. TAMBAH BONUS TOKEN KE 1 AKUN (OWNER)
     if (action === 'reset') {
-      acc.usedPhoto = 0;
-      acc.usedVideo = 0;
-      acc.lastResetDate = todayWIB;
+      acc.photoTokens += DAILY_CLAIM_PHOTO;
+      acc.videoTokens += DAILY_CLAIM_VIDEO;
       await Promise.all([
         redisCmd(['SET', accountKey, JSON.stringify(acc)]),
-        pushLog(`Owner mereset kuota @${acc.username}`)
+        pushLog(`Owner menambahkan +${DAILY_CLAIM_PHOTO} Token Foto & +${DAILY_CLAIM_VIDEO} Token Video ke @${acc.username}`)
       ]);
-      return res.status(200).json({ ok: true, username: acc.username, dailyLimit: MAX_DAILY, remPhoto: totalPhotoCap, remVideo: totalVideoCap });
+      return res.status(200).json({
+        ok: true,
+        username: acc.username,
+        photoTokens: acc.photoTokens,
+        videoTokens: acc.videoTokens
+      });
     }
 
+    // 12. HAPUS AKUN (OWNER)
     if (action === 'delete') {
       await Promise.all([
         redisCmd(['DEL', accountKey]),
