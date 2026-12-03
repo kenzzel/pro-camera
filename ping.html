@@ -25,7 +25,6 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Animasi Garis-Garis Bergerak dari Kanan ke Kiri (Right-to-Left) */
     @keyframes rtlLineFlow {
       0% { background-position: 0 0; }
       100% { background-position: -96px 0; }
@@ -43,7 +42,6 @@
       50% { opacity: 0.3; transform: scale(0.75); }
     }
 
-    /* Animasi Lingkaran Radar & Jarum Jam */
     @keyframes radarSweepSpin {
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
@@ -78,7 +76,6 @@
       overflow-x: hidden;
     }
 
-    /* Kelas Garis Bergerak Kanan -> Kiri untuk Kartu & Panel */
     .rtl-lines-panel {
       position: relative;
       overflow: hidden;
@@ -142,17 +139,13 @@
 
     .container { width: 100%; max-width: 820px; display: flex; flex-direction: column; gap: 14px; }
 
-    /* Summary Live Banner + Lingkaran Radar Ping & Jam */
     .summary-card {
       border: 1.5px solid var(--border-subtle);
       border-radius: 18px; padding: 16px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
     }
-    .summary-hero-left {
-      display: flex; align-items: center; gap: 14px;
-    }
+    .summary-hero-left { display: flex; align-items: center; gap: 14px; }
 
-    /* Lingkaran Radar Ping Utama */
     .radar-ping-orb {
       position: relative;
       width: 64px; height: 64px;
@@ -213,7 +206,6 @@
 
     .summary-meta { font-size: 0.73rem; color: var(--muted); font-weight: 600; }
 
-    /* Jam Analog & Digital Live di Summary */
     .live-clock-chip {
       display: inline-flex; align-items: center; gap: 7px;
       margin-top: 2px; width: fit-content;
@@ -271,7 +263,6 @@
     }
     .ping-now-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    /* Live Progress Bar Countdown Bergerak Kanan -> Kiri */
     .live-progress-track {
       width: 100%; height: 4px; background: rgba(255, 255, 255, 0.08);
       border-radius: 999px; overflow: hidden; margin-top: -8px;
@@ -306,7 +297,6 @@
       background: rgba(255, 255, 255, 0.06); padding: 3px 9px; border-radius: 999px;
     }
 
-    /* Lingkaran Gauge Seperti Jam di Kartu & Baris */
     .clock-gauge-ring {
       position: relative;
       width: 38px; height: 38px;
@@ -341,21 +331,11 @@
       font-size: 0.56rem; font-weight: 900; color: #ffffff;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
+    .clock-gauge-ring.sm { width: 32px; height: 32px; }
+    .clock-gauge-ring.sm::before { inset: 3px; }
+    .clock-gauge-ring.sm .clock-gauge-needle { height: 10px; }
+    .clock-gauge-ring.sm .clock-gauge-text { font-size: 0.52rem; }
 
-    .clock-gauge-ring.sm {
-      width: 32px; height: 32px;
-    }
-    .clock-gauge-ring.sm::before {
-      inset: 3px;
-    }
-    .clock-gauge-ring.sm .clock-gauge-needle {
-      height: 10px;
-    }
-    .clock-gauge-ring.sm .clock-gauge-text {
-      font-size: 0.52rem;
-    }
-
-    /* Core Services Grid */
     .services-grid {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
     }
@@ -415,9 +395,7 @@
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       font-size: 0.74rem; color: var(--muted);
     }
-    .svc-link {
-      color: var(--cyan); text-decoration: none; font-weight: 700;
-    }
+    .svc-link { color: var(--cyan); text-decoration: none; font-weight: 700; }
     .svc-link:hover { text-decoration: underline; }
     .latency-badge {
       font-weight: 800; color: var(--cyan);
@@ -425,7 +403,6 @@
       white-space: nowrap;
     }
 
-    /* Mini Live Latency Spark Bars dengan Garis Aliran Kanan -> Kiri */
     .spark-bars {
       position: relative;
       display: flex; align-items: flex-end; gap: 3px; height: 22px;
@@ -450,7 +427,6 @@
     .spark-bar.warn { background: var(--amber); }
     .spark-bar.err { background: var(--red); }
 
-    /* Pages & Endpoints List + Garis Bergerak Di Setiap Baris */
     .pages-card {
       border: 1.5px solid var(--border-subtle);
       border-radius: 18px; padding: 10px 12px; display: flex; flex-direction: column; gap: 7px;
@@ -529,7 +505,6 @@
     }
     .open-page-link:hover { background: rgba(0, 240, 255, 0.18); }
 
-    /* Live Terminal Log dengan Garis Bergerak Kanan -> Kiri */
     .live-log-box {
       position: relative;
       background-color: rgba(5, 8, 14, 0.94);
@@ -565,7 +540,7 @@
         <div class="brand-title">SYSTEM PING MONITOR</div>
         <span class="live-pill" id="liveBadgePill"><span class="live-dot"></span><span id="liveBadgeText">LIVE</span></span>
       </div>
-      <div class="brand-sub">Supabase • Upstash • API Key • KenzzStore • WhatsApp • Semua Halaman</div>
+      <div class="brand-sub">Supabase • Upstash • WA Status Uploader • KenzzStore • Semua Halaman</div>
     </div>
     <a class="back-btn" href="index.html">← Menu Utama</a>
   </header>
@@ -573,7 +548,6 @@
   <main class="container">
     <section class="summary-card rtl-lines-panel">
       <div class="summary-hero-left">
-        <!-- Lingkaran Radar Ping -->
         <div class="radar-ping-orb" id="radarPingOrb" title="Live Radar Ping">
           <div class="radar-sweep-cone"></div>
           <div class="radar-center-ms" id="radarCenterMs">--<small>ms</small></div>
@@ -585,7 +559,6 @@
             <span id="overallStatusText">Menghubungkan Live Monitor...</span>
           </div>
           <div class="summary-meta" id="summaryMetaText">Memulai ping otomatis pertama...</div>
-          <!-- Jam Analog & Digital Live -->
           <div class="live-clock-chip" title="Waktu Sistem Real-Time">
             <div class="mini-analog-clock">
               <div class="clock-hand-min" id="clockHandMin"></div>
@@ -614,9 +587,13 @@
     </div>
 
     <div class="section-header-row">
-      <div class="section-title">Layanan Inti, Store & Channel</div>
+      <div class="section-title">Layanan Inti, WA Uploader & Channel</div>
     </div>
     <section class="services-grid" id="servicesGrid">
+      <div class="service-card">
+        <div class="svc-top"><span class="svc-name">WA Status Uploader (Server)</span><span class="status-pill loading">PING...</span></div>
+        <div class="svc-bottom"><span>Memeriksa server.js...</span><span class="latency-badge">-- ms</span></div>
+      </div>
       <div class="service-card">
         <div class="svc-top"><span class="svc-name">Supabase (DB & Storage)</span><span class="status-pill loading">PING...</span></div>
         <div class="svc-bottom"><span>Memeriksa koneksi...</span><span class="latency-badge">-- ms</span></div>
@@ -647,7 +624,7 @@
       <div class="page-row">
         <div class="page-info">
           <span class="page-title">Memindai semua halaman web aktif...</span>
-          <span class="page-path">index.html, login.html, hd.html, video.html, potret.html, promo.html, profile.html, owner.html...</span>
+          <span class="page-path">index.html, index_2.html, login.html, hd.html, video.html, potret.html, promo.html...</span>
         </div>
         <span class="status-pill loading">PING...</span>
       </div>
@@ -661,7 +638,7 @@
       <div class="page-row">
         <div class="page-info">
           <span class="page-title">Memuat endpoint API backend...</span>
-          <span class="page-path">/api/ping</span>
+          <span class="page-path">/api/ping & /api/health</span>
         </div>
         <span class="status-pill loading">PING...</span>
       </div>
@@ -674,6 +651,9 @@
   </main>
 
   <script>
+    // Alamat server WhatsApp Status Uploader (server.js)
+    const WA_UPLOADER_SERVER_URL = localStorage.getItem('uhd_wa_server_url') || 'http://127.0.0.1:8081';
+
     const liveBadgePill = document.getElementById('liveBadgePill');
     const liveBadgeText = document.getElementById('liveBadgeText');
     const radarPingOrb = document.getElementById('radarPingOrb');
@@ -697,6 +677,7 @@
 
     const RUNNING_WEB_PAGES = [
       { name: 'Beranda Utama Studio', path: '/index.html', href: 'index.html', kind: 'html', openable: true },
+      { name: 'WA Status Uploader Dashboard', path: '/index_2.html', href: 'index_2.html', kind: 'html', openable: true },
       { name: 'Halaman Login & Daftar Akun', path: '/login.html', href: 'login.html', kind: 'html', openable: true },
       { name: 'Restorasi HD Foto 4K', path: '/hd.html', href: 'hd.html', kind: 'html', openable: true },
       { name: 'Restorasi HD Video 4K', path: '/video.html', href: 'video.html', kind: 'html', openable: true },
@@ -717,6 +698,7 @@
     let tickTimer = null;
 
     const latencyHistory = {
+      wa_uploader: [],
       supabase: [],
       upstash: [],
       apikey: [],
@@ -724,15 +706,12 @@
       whatsapp: []
     };
 
-    // Update Jam Analog & Digital setiap detik
     function updateLiveClock() {
       const now = new Date();
       const sec = now.getSeconds();
       const min = now.getMinutes();
-      const secDeg = sec * 6;
-      const minDeg = (min * 6) + (sec * 0.1);
-      clockHandSec.style.transform = `rotate(${secDeg}deg)`;
-      clockHandMin.style.transform = `rotate(${minDeg}deg)`;
+      clockHandSec.style.transform = `rotate(${sec * 6}deg)`;
+      clockHandMin.style.transform = `rotate(${(min * 6) + (sec * 0.1)}deg)`;
       liveDigitalClock.textContent = now.toLocaleTimeString('id-ID', {
         hour: '2-digit',
         minute: '2-digit',
@@ -742,7 +721,6 @@
     setInterval(updateLiveClock, 1000);
     updateLiveClock();
 
-    // Helper Lingkaran Gauge Seperti Jam (Radial Dial)
     function renderClockGauge(ms, ok, sizeClass = '') {
       const val = Number(ms) || 0;
       let color = '#34d399';
@@ -775,9 +753,7 @@
     function pushLatencySample(key, ms, ok) {
       if (!latencyHistory[key]) latencyHistory[key] = [];
       latencyHistory[key].push({ ms: Number(ms) || 0, ok: Boolean(ok) });
-      if (latencyHistory[key].length > 14) {
-        latencyHistory[key].shift();
-      }
+      if (latencyHistory[key].length > 14) latencyHistory[key].shift();
     }
 
     function renderSparkBars(key) {
@@ -798,9 +774,7 @@
       line.className = 'log-line';
       line.innerHTML = `<span class="ts">[${nowStr}]</span> <span class="${ok ? 'ok' : 'bad'}">${ok ? 'ONLINE' : 'DEGRADED'}</span> — ${summaryText}`;
       liveLogBox.prepend(line);
-      while (liveLogBox.children.length > 25) {
-        liveLogBox.removeChild(liveLogBox.lastChild);
-      }
+      while (liveLogBox.children.length > 25) liveLogBox.removeChild(liveLogBox.lastChild);
     }
 
     function badgeLabel(status) {
@@ -832,6 +806,37 @@
           </div>
         </div>
       `;
+    }
+
+    // Ping langsung ke server.js WhatsApp Status Uploader (/api/health)
+    async function pingWaUploaderServer() {
+      const start = performance.now();
+      const baseUrl = WA_UPLOADER_SERVER_URL.replace(/\/+$/, '');
+      try {
+        const res = await fetch(`${baseUrl}/api/health?t=${Date.now()}`, { cache: 'no-store' });
+        const latencyMs = Math.max(1, Math.round(performance.now() - start));
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const health = await res.json();
+        const waStatus = health.connected
+          ? 'WhatsApp Terhubung'
+          : (health.connecting ? 'Menghubungkan WA...' : 'Server Aktif (WA Terputus)');
+        return {
+          ok: true,
+          status: 'online',
+          latencyMs,
+          url: baseUrl,
+          detail: waStatus
+        };
+      } catch (err) {
+        const latencyMs = Math.max(1, Math.round(performance.now() - start));
+        return {
+          ok: false,
+          status: 'offline',
+          latencyMs,
+          url: baseUrl,
+          detail: `Server ${baseUrl} offline`
+        };
+      }
     }
 
     async function pingAllWebPages() {
@@ -909,9 +914,15 @@
       pingNowBtn.disabled = true;
 
       try {
-        const [apiResult, webPageResults] = await Promise.all([
-          fetch(`/api/ping?t=${Date.now()}`, { cache: 'no-store' }).then(r => r.json()),
-          pingAllWebPages()
+        const [apiResult, webPageResults, waServerResult] = await Promise.all([
+          fetch(`/api/ping?t=${Date.now()}`, { cache: 'no-store' }).then(r => r.json()).catch(() => ({
+            status: 'degraded',
+            totalLatencyMs: 0,
+            services: {},
+            pages: []
+          })),
+          pingAllWebPages(),
+          pingWaUploaderServer()
         ]);
 
         pingCount += 1;
@@ -919,9 +930,10 @@
 
         const allWebOk = webPageResults.every(p => p.ok);
         const isBackendOnline = apiResult.status === 'online';
-        const isEverythingOnline = isBackendOnline && allWebOk;
+        const isEverythingOnline = isBackendOnline && allWebOk && waServerResult.ok;
 
-        radarCenterMs.innerHTML = `${apiResult.totalLatencyMs || 0}<small>ms</small>`;
+        const displayLatency = apiResult.totalLatencyMs || waServerResult.latencyMs || 0;
+        radarCenterMs.innerHTML = `${displayLatency}<small>ms</small>`;
 
         overallDot.className = `pulse-dot ${isEverythingOnline ? 'online' : 'degraded'}`;
         overallStatusText.textContent = isEverythingOnline
@@ -929,10 +941,11 @@
           : 'Sebagian Layanan atau Halaman Perlu Perhatian';
 
         const activePagesCount = webPageResults.filter(p => p.ok).length;
-        const timeStr = new Date(apiResult.timestamp || Date.now()).toLocaleTimeString('id-ID');
-        summaryMetaText.textContent = `Ping #${pingCount} • Halaman: ${activePagesCount}/${webPageResults.length} • Backend: ${apiResult.totalLatencyMs || 0} ms • Update: ${timeStr}`;
+        const timeStr = new Date().toLocaleTimeString('id-ID');
+        summaryMetaText.textContent = `Ping #${pingCount} • Halaman: ${activePagesCount}/${webPageResults.length} • WA Server: ${waServerResult.ok ? 'Online' : 'Offline'} • Update: ${timeStr}`;
 
         const svc = apiResult.services || {};
+        pushLatencySample('wa_uploader', waServerResult.latencyMs, waServerResult.ok);
         pushLatencySample('supabase', svc.supabase?.latencyMs, svc.supabase?.ok);
         pushLatencySample('upstash', svc.upstash?.latencyMs, svc.upstash?.ok);
         pushLatencySample('apikey', svc.apikey?.latencyMs, svc.apikey?.ok);
@@ -940,6 +953,7 @@
         pushLatencySample('whatsapp', svc.whatsapp?.latencyMs, svc.whatsapp?.ok);
 
         servicesGrid.innerHTML = [
+          renderServiceCard('wa_uploader', 'WA Status Uploader (server.js)', waServerResult),
           renderServiceCard('supabase', 'Supabase (DB & Storage)', svc.supabase),
           renderServiceCard('upstash', 'Upstash Redis (Uptas)', svc.upstash),
           renderServiceCard('apikey', 'AI API Key', svc.apikey),
@@ -947,45 +961,54 @@
           renderServiceCard('whatsapp', 'Channel WhatsApp', svc.whatsapp)
         ].join('');
 
-        const backendEndpoints = Array.isArray(apiResult.pages) ? apiResult.pages : [];
+        // Gabungkan endpoint /api/ping dengan endpoint WA Status Uploader (/api/health & /api/state)
+        const backendEndpoints = [
+          {
+            name: 'WA Status Health (/api/health)',
+            path: `${WA_UPLOADER_SERVER_URL}/api/health`,
+            ok: waServerResult.ok,
+            latencyMs: waServerResult.latencyMs,
+            detail: waServerResult.detail
+          },
+          ...(Array.isArray(apiResult.pages) ? apiResult.pages : [])
+        ];
+
         const okEndpoints = backendEndpoints.filter(p => p.ok).length;
         apiPagesCountBadge.textContent = `${okEndpoints}/${backendEndpoints.length} Aktif`;
 
-        if (backendEndpoints.length > 0) {
-          apiPagesListCard.innerHTML = backendEndpoints.map((p, idx) => {
-            const st = p.ok ? 'online' : 'error';
-            const rowClass = p.ok ? 'page-row' : 'page-row is-offline';
-            const scanDelay = `${(idx * 0.22).toFixed(2)}s`;
-            return `
-              <div class="${rowClass}" style="--scan-delay:${scanDelay}">
-                <div class="page-left-group">
-                  ${renderClockGauge(p.latencyMs, p.ok, 'sm')}
-                  <div class="page-info">
-                    <div class="page-title-row">
-                      <span class="page-title">${p.name}</span>
-                      <span class="page-type-tag api">API</span>
-                    </div>
-                    <span class="page-path">${p.path} • ${p.detail}</span>
+        apiPagesListCard.innerHTML = backendEndpoints.map((p, idx) => {
+          const st = p.ok ? 'online' : 'error';
+          const rowClass = p.ok ? 'page-row' : 'page-row is-offline';
+          const scanDelay = `${(idx * 0.22).toFixed(2)}s`;
+          return `
+            <div class="${rowClass}" style="--scan-delay:${scanDelay}">
+              <div class="page-left-group">
+                ${renderClockGauge(p.latencyMs, p.ok, 'sm')}
+                <div class="page-info">
+                  <div class="page-title-row">
+                    <span class="page-title">${p.name}</span>
+                    <span class="page-type-tag api">API</span>
                   </div>
-                </div>
-                <div class="page-right">
-                  <span class="latency-badge">${p.latencyMs} ms</span>
-                  <span class="status-pill ${st}">${p.ok ? 'OK' : 'GAGAL'}</span>
+                  <span class="page-path">${p.path} • ${p.detail}</span>
                 </div>
               </div>
-            `;
-          }).join('');
-        }
+              <div class="page-right">
+                <span class="latency-badge">${p.latencyMs} ms</span>
+                <span class="status-pill ${st}">${p.ok ? 'OK' : 'GAGAL'}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
 
         appendLiveLog(
           isEverythingOnline,
-          `Pages: ${activePagesCount}/${webPageResults.length} OK | Supabase: ${svc.supabase?.status || '-'} | Store: ${svc.kenzzstore?.latencyMs || 0}ms`
+          `Pages: ${activePagesCount}/${webPageResults.length} | WA Uploader: ${waServerResult.detail} (${waServerResult.latencyMs}ms)`
         );
       } catch (err) {
         radarCenterMs.innerHTML = `ERR<small>ping</small>`;
         overallDot.className = 'pulse-dot offline';
-        overallStatusText.textContent = 'Gagal Menghubungi /api/ping';
-        summaryMetaText.textContent = err.message || 'Periksa koneksi atau deployment Vercel.';
+        overallStatusText.textContent = 'Gagal Menjalankan Ping Monitor';
+        summaryMetaText.textContent = err.message || 'Periksa koneksi server.';
         appendLiveLog(false, err.message || 'Koneksi terputus');
       } finally {
         isFetchingPing = false;
@@ -1004,9 +1027,7 @@
         const pct = Math.min(100, (elapsedMs / intervalMs) * 100);
         liveProgressBar.style.width = `${pct}%`;
 
-        if (elapsedMs >= intervalMs) {
-          runAllPings();
-        }
+        if (elapsedMs >= intervalMs) runAllPings();
       }, 250);
     }
 
