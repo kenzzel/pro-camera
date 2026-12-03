@@ -16,15 +16,15 @@ export default async function handler(req, res) {
 
   const UPSTASH_URL = (process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || '').trim().replace(/\/$/, '');
   const UPSTASH_TOKEN = (process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || '').trim();
-  const KENZZSTORE_URL = (process.env.KENZZSTORE_URL || 'https://kenzzstore.vercel.app').trim();
+
+  const KENZZSTORE_URL = (process.env.KENZZSTORE_URL || 'https://kenzzstore.web.id').trim();
+  const WHATSAPP_CHANNEL_URL = (process.env.WHATSAPP_CHANNEL_URL || 'https://whatsapp.com/channel/0029VbBgwqRF6smwQktSGi1i').trim();
 
   function buildSupabaseHeaders(key) {
     const h = {
       apikey: key,
       'Content-Type': 'application/json'
     };
-    // Hanya kirim Authorization Bearer jika key adalah JWT (eyJ...),
-    // karena key baru Supabase (sb_secret_ / sb_publishable_) akan ditolak 403 jika dikirim di Bearer
     if (key.startsWith('eyJ')) {
       h.Authorization = `Bearer ${key}`;
     }
@@ -120,23 +120,59 @@ export default async function handler(req, res) {
     return { ok: true, status: 'online', detail: `Valid (${masked})` };
   });
 
-  // 4. Cek KenzzStore
+  // 4. Cek KenzzStore (kenzzstore.web.id)
   const checkKenzzStore = measure(async () => {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 6000);
+    const timer = setTimeout(() => controller.abort(), 7000);
     try {
-      const kRes = await fetch(KENZZSTORE_URL, { method: 'GET', signal: controller.signal });
-      clearTimeout(timer);
+      const kRes = await fetch(KENZZSTORE_URL, {
+        method: 'GET',
+        redirect: 'follow',
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; StudioPingBot/1.0)' },
+        signal: controller.signal
+      });
       if (kRes.status >= 500) {
-        return { ok: false, status: 'error', detail: `HTTP ${kRes.status}` };
+        return { ok: false, status: 'error', url: KENZZSTORE_URL, detail: `HTTP ${kRes.status}` };
       }
-      return { ok: true, status: 'online', detail: `${KENZZSTORE_URL} (HTTP ${kRes.status})` };
+      return {
+        ok: true,
+        status: 'online',
+        url: KENZZSTORE_URL,
+        detail: `kenzzstore.web.id (HTTP ${kRes.status})`
+      };
     } finally {
       clearTimeout(timer);
     }
   });
 
-  // 5. Cek Semua Halaman & Endpoint Internal
+  // 5. Cek Channel WhatsApp
+  const checkWhatsappChannel = measure(async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 7000);
+    try {
+      const waRes = await fetch(WHATSAPP_CHANNEL_URL, {
+        method: 'GET',
+        redirect: 'follow',
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36'
+        },
+        signal: controller.signal
+      });
+      if (waRes.status >= 500) {
+        return { ok: false, status: 'error', url: WHATSAPP_CHANNEL_URL, detail: `HTTP ${waRes.status}` };
+      }
+      return {
+        ok: true,
+        status: 'online',
+        url: WHATSAPP_CHANNEL_URL,
+        detail: `Channel Aktif (HTTP ${waRes.status})`
+      };
+    } finally {
+      clearTimeout(timer);
+    }
+  });
+
+  // 6. Cek Semua Halaman & Endpoint Internal
   const pageTargets = [
     { name: 'Menu Utama (index.html)', path: '/index.html' },
     { name: 'HD Foto 4K (hd.html)', path: '/hd.html' },
@@ -164,15 +200,16 @@ export default async function handler(req, res) {
     })
   );
 
-  const [supabase, upstash, apikey, kenzzstore, pages] = await Promise.all([
+  const [supabase, upstash, apikey, kenzzstore, whatsapp, pages] = await Promise.all([
     checkSupabase,
     checkUpstash,
     checkApiKey,
     checkKenzzStore,
+    checkWhatsappChannel,
     checkPages
   ]);
 
-  const allCoreOk = supabase.ok && apikey.ok;
+  const allCoreOk = supabase.ok && apikey.ok && kenzzstore.ok && whatsapp.ok;
   return res.status(200).json({
     ok: allCoreOk,
     status: allCoreOk ? 'online' : 'degraded',
@@ -182,7 +219,8 @@ export default async function handler(req, res) {
       supabase,
       upstash,
       apikey,
-      kenzzstore
+      kenzzstore,
+      whatsapp
     },
     pages
   });
