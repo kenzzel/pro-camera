@@ -81,7 +81,7 @@
       display: flex; align-items: center; gap: 6px;
       background: rgba(0, 240, 255, 0.08); color: var(--cyan);
       border: 1px solid rgba(0, 240, 255, 0.28); padding: 5px 10px;
-      border-radius: 999px; font-size: 0.68rem; font-weight: 800; cursor: pointer;
+      border-radius: 999px; font-size: 0.68rem; font-weight: 800;
     }
 
     .auth-card {
@@ -123,13 +123,25 @@
 
     .field-group { display: flex; flex-direction: column; gap: 5px; }
     .field-group label { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
-    .field-input, .field-select {
+    .field-input {
       width: 100%; background: rgba(6, 9, 15, 0.92);
       border: 1.5px solid var(--border-subtle); color: #ffffff;
       padding: 11px 12px; border-radius: 12px; font-size: 0.84rem; outline: none;
     }
-    .field-input:focus, .field-select:focus { border-color: var(--cyan); }
+    .field-input:focus { border-color: var(--cyan); }
     .auth-msg { font-size: 0.75rem; font-weight: 700; color: #f87171; text-align: center; min-height: 18px; }
+
+    .shutter-btn {
+      background: linear-gradient(135deg, #00f0ff 0%, #3b82f6 55%, #6366f1 100%);
+      border: none; color: #020617; padding: 13px 16px; border-radius: 13px;
+      font-size: 0.88rem; font-weight: 900; cursor: pointer; text-align: center; text-decoration: none;
+    }
+    .shutter-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-subtle);
+      color: var(--platinum); padding: 12px 10px; border-radius: 12px;
+      font-size: 0.8rem; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none;
+    }
 
     .wa-btn {
       display: flex; align-items: center; justify-content: center; gap: 7px;
@@ -289,7 +301,7 @@
       border-color: transparent;
     }
 
-    /* LIVE PING & SPEED MONITOR CARD (GAYA SEPERTI FOTO) */
+    /* LIVE PING & SPEED MONITOR CARD */
     .net-monitor-card {
       width: 100%;
       background-color: #151821;
@@ -419,135 +431,7 @@
       cursor: not-allowed;
     }
 
-    /* TOP BAR SAAT STUDIO POTRET DIBUKA */
-    .studio-subbar {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--glass-panel);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 10px 14px;
-    }
-    .back-hub-btn {
-      background: rgba(0, 240, 255, 0.12);
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      color: var(--cyan);
-      padding: 7px 12px;
-      border-radius: 10px;
-      font-size: 0.76rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .subbar-links {
-      display: flex;
-      gap: 6px;
-    }
-    .subbar-link {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border-subtle);
-      color: var(--platinum);
-      padding: 7px 11px;
-      border-radius: 10px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      text-decoration: none;
-    }
-    .subbar-link.disabled-tab {
-      opacity: 0.35;
-      pointer-events: none;
-    }
-
-    .camera-shell {
-      width: 100%; background: var(--glass-panel);
-      border: 1.5px solid var(--border-subtle); border-radius: 22px; overflow: hidden;
-    }
-    .viewfinder-box {
-      position: relative; width: 100%; aspect-ratio: 3 / 4; max-height: 60vh;
-      background: #020305; overflow: hidden; display: flex; align-items: center; justify-content: center;
-    }
-    .viewfinder-box video, .viewfinder-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .viewfinder-box img { display: none; object-fit: contain; background: #020305; }
-    .cam-badge {
-      position: absolute; top: 12px; left: 12px; z-index: 5;
-      background: rgba(9, 13, 22, 0.86); border: 1px solid rgba(255, 255, 255, 0.22);
-      padding: 5px 10px; border-radius: 8px; font-size: 0.68rem; font-weight: 800; color: var(--cyan);
-    }
-
-    .cam-controls { padding: 15px; display: flex; flex-direction: column; gap: 11px; }
-
-    .preset-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .preset-chip {
-      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-subtle);
-      color: var(--muted); padding: 8px 4px; border-radius: 10px;
-      font-size: 0.7rem; font-weight: 800; cursor: pointer; text-align: center;
-    }
-    .preset-chip.active {
-      border-color: var(--cyan); color: #ffffff; background: rgba(0, 240, 255, 0.14);
-    }
-
-    .options-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .wm-toggle-label {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      background: rgba(6, 9, 15, 0.85); border: 1px solid var(--border-subtle);
-      padding: 9px 11px; border-radius: 11px; font-size: 0.73rem; font-weight: 700;
-    }
-    .wm-toggle-label input { accent-color: #00f0ff; width: 16px; height: 16px; }
-
-    .status-line {
-      text-align: center; font-size: 0.78rem; font-weight: 700; color: #e2e8f0;
-      padding: 9px 12px; border-radius: 11px; background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-    .shutter-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .ctrl-btn {
-      flex: 1; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-subtle);
-      color: var(--platinum); padding: 12px 10px; border-radius: 12px;
-      font-size: 0.8rem; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none;
-    }
-    .shutter-btn {
-      flex: 1.4; background: linear-gradient(135deg, #00f0ff 0%, #3b82f6 55%, #6366f1 100%);
-      border: none; color: #020617; padding: 13px 16px; border-radius: 13px;
-      font-size: 0.88rem; font-weight: 900; cursor: pointer; text-align: center; text-decoration: none;
-    }
-    .shutter-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    .caption-card {
-      background: rgba(6, 9, 15, 0.9); border: 1px solid rgba(0, 240, 255, 0.25);
-      border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
-    }
-    .caption-header {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 0.75rem; font-weight: 800; color: var(--cyan);
-    }
-    .caption-list { display: flex; flex-direction: column; gap: 6px; }
-    .caption-item {
-      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-subtle);
-      padding: 8px 10px; border-radius: 9px; font-size: 0.74rem; color: #e2e8f0;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    }
-    .copy-cap-btn {
-      background: rgba(0, 240, 255, 0.14); border: 1px solid rgba(0, 240, 255, 0.35);
-      color: var(--cyan); padding: 4px 8px; border-radius: 6px; font-size: 0.66rem; font-weight: 800;
-      cursor: pointer; flex-shrink: 0;
-    }
-
-    .history-card {
-      width: 100%; background: var(--glass-panel); border: 1.5px solid var(--border-subtle);
-      border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
-    }
-    .history-card h3 { font-size: 0.82rem; font-weight: 800; color: #ffffff; }
-    .history-strip { display: flex; gap: 9px; overflow-x: auto; padding-bottom: 4px; }
-    .history-thumb {
-      width: 68px; height: 68px; border-radius: 10px; object-fit: cover; flex-shrink: 0;
-      border: 1.5px solid var(--border-subtle); cursor: pointer;
-    }
-    .history-thumb:hover { border-color: var(--cyan); }
-
     .hidden { display: none !important; }
-    canvas { display: none; }
   </style>
 </head>
 <body>
@@ -661,16 +545,16 @@
       </div>
     </div>
 
-    <!-- MENU UTAMA (KOTAK PILIHAN STUDIO) -->
+    <!-- MENU UTAMA (3 KOTAK HALAMAN TERPISAH) -->
     <section class="hub-section" id="studioMenuHub">
       <div class="hub-header">
         <h2>Pilih Layanan Ultra-HD Studio</h2>
-        <p>Ketuk salah satu kotak di bawah ini untuk membuka kamera potret, peningkat HD foto, atau HD video.</p>
+        <p>Ketuk salah satu kotak di bawah ini untuk membuka halaman Potret, HD Foto, atau HD Video.</p>
       </div>
 
       <div class="feature-grid">
-        <!-- KOTAK 1: AMBIL POTRET -->
-        <button class="feature-box" id="boxOpenPotret" type="button">
+        <!-- KOTAK 1: AMBIL POTRET -> potret.html -->
+        <a class="feature-box" id="boxOpenPotret" href="potret.html">
           <div class="feature-box-top">
             <div class="feature-icon">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -685,9 +569,9 @@
             <p>Buka kamera langsung dengan preset warna Natural Crisp, Warm Film, Night Clear, dan B&W Studio.</p>
           </div>
           <span class="feature-cta">Buka Kamera Potret</span>
-        </button>
+        </a>
 
-        <!-- KOTAK 2: HD FOTO -->
+        <!-- KOTAK 2: HD FOTO -> hd.html -->
         <a class="feature-box" id="boxOpenHdPhoto" href="hd.html">
           <div class="feature-box-top">
             <div class="feature-icon">
@@ -706,7 +590,7 @@
           <span class="feature-cta">Buka HD Foto</span>
         </a>
 
-        <!-- KOTAK 3: HD VIDEO -->
+        <!-- KOTAK 3: HD VIDEO -> video.html -->
         <a class="feature-box" id="boxOpenHdVideo" href="video.html">
           <div class="feature-box-top">
             <div class="feature-icon">
@@ -725,7 +609,7 @@
         </a>
       </div>
 
-      <!-- LIVE PING & SPEED MONITOR (SEPERTI FOTO) -->
+      <!-- LIVE PING & SPEED MONITOR -->
       <div class="net-monitor-card" id="netMonitorCard">
         <div class="net-top-ping">
           <span>Ping</span>
@@ -762,76 +646,7 @@
         <button class="net-test-btn" id="runSpeedTestBtn" type="button">Test</button>
       </div>
     </section>
-
-    <!-- AREA POTRET KAMERA (TERSEMBUNYI SAMPAI KOTAK "AMBIL POTRET" DIKLIK) -->
-    <div class="hidden" id="potretWorkspace" style="width: 100%; display: flex; flex-direction: column; gap: 12px;">
-      <div class="studio-subbar">
-        <button class="back-hub-btn" id="backToMenuBtn" type="button">← Kembali ke Pilihan</button>
-        <div class="subbar-links">
-          <a class="subbar-link" id="subLinkHdPhoto" href="hd.html">HD Foto</a>
-          <a class="subbar-link" id="subLinkHdVideo" href="video.html">HD Video</a>
-        </div>
-      </div>
-
-      <main class="camera-shell" id="potretMainCard">
-        <div class="viewfinder-box">
-          <span class="cam-badge" id="camBadge">KAMERA SIAP</span>
-          <video id="cameraStream" autoplay playsinline muted></video>
-          <img id="capturedPreview" alt="Hasil Potret HD" />
-        </div>
-
-        <div class="cam-controls">
-          <div class="preset-strip" id="presetStrip">
-            <button class="preset-chip active" data-preset="crisp" type="button">Natural Crisp</button>
-            <button class="preset-chip" data-preset="warm" type="button">Warm Film</button>
-            <button class="preset-chip" data-preset="night" type="button">Night Clear</button>
-            <button class="preset-chip" data-preset="bw" type="button">B&W Studio</button>
-          </div>
-
-          <div class="options-row">
-            <label class="wm-toggle-label">
-              <span>Watermark Studio</span>
-              <input type="checkbox" id="watermarkToggle" />
-            </label>
-            <select class="field-select" id="exportFormatSelect" style="padding: 8px 10px; font-size: 0.74rem;">
-              <option value="image/jpeg|1.0|jpg">JPG Kualitas 100%</option>
-              <option value="image/jpeg|0.88|jpg">JPG Ringan (88%)</option>
-              <option value="image/png|1.0|png">PNG Tanpa Kompresi</option>
-              <option value="image/webp|0.92|webp">WebP Hemat Kuota</option>
-            </select>
-          </div>
-
-          <div class="status-line" id="camStatusText">Menyiapkan lensa kamera Ultra-HD...</div>
-
-          <div class="shutter-row" id="liveControls">
-            <button class="ctrl-btn" id="switchCamBtn" type="button">Balik Kamera</button>
-            <button class="shutter-btn" id="captureBtn" type="button">Jepret Potret HD</button>
-          </div>
-
-          <div class="shutter-row hidden" id="resultControls">
-            <button class="ctrl-btn" id="retakeBtn" type="button">Ulangi</button>
-            <button class="ctrl-btn" id="genCaptionBtn" type="button">Buat Caption AI</button>
-            <a class="shutter-btn" id="downloadPhotoBtn" href="#" download="UltraHD-Potret.jpg">Unduh Foto</a>
-          </div>
-
-          <div class="caption-card hidden" id="captionCard">
-            <div class="caption-header">
-              <span>Rekomendasi Caption & Hashtag AI</span>
-              <span id="captionLoadingTag"></span>
-            </div>
-            <div class="caption-list" id="captionList"></div>
-          </div>
-        </div>
-      </main>
-
-      <section class="history-card hidden" id="sessionHistoryCard">
-        <h3>Riwayat Hasil Sesi Ini (Ketuk untuk Muat Ulang)</h3>
-        <div class="history-strip" id="sessionHistoryStrip"></div>
-      </section>
-    </div>
   </div>
-
-  <canvas id="captureCanvas"></canvas>
 
   <script>
     if ('serviceWorker' in navigator) {
@@ -854,8 +669,6 @@
     });
 
     let globalConfig = {
-      apiKey: 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno',
-      model: 'blenger/deepseek-v4.1-flash',
       mainPin: 'kenzz2026',
       ownerWhatsappUrl: 'https://wa.me/kenzzstore57',
       waMessageTemplate: 'Halo Owner kenzz, saya butuh bantuan / akses PIN / voucher kuota Ultra-HD Studio.',
@@ -867,40 +680,22 @@
       announcement: '',
       enablePotret: true,
       enableHdPhoto: true,
-      enableHdVideo: true,
-      defaultWatermark: 'Ultra-HD by kenzz'
+      enableHdVideo: true
     };
     let authMode = 'login';
-    let selectedPreset = 'crisp';
-    let lastCapturedCanvasReady = false;
-    let sessionPhotos = [];
-    let isActionCooldown = false;
-
-    const PRESET_FILTERS = {
-      crisp: { filter: 'brightness(100%) contrast(104%) saturate(103%)', label: 'Natural Crisp' },
-      warm: { filter: 'brightness(100%) contrast(105%) saturate(112%) sepia(14%)', label: 'Warm Film' },
-      night: { filter: 'brightness(100%) contrast(108%) saturate(106%)', label: 'Night Clear' },
-      bw: { filter: 'brightness(100%) contrast(114%) grayscale(100%)', label: 'B&W Studio' }
-    };
+    let currentUsername = '';
 
     const maintenanceOverlay = document.getElementById('maintenanceOverlay');
     const maintenanceText = document.getElementById('maintenanceText');
     const maintenanceWhatsappBtn = document.getElementById('maintenanceWhatsappBtn');
     const announcementBar = document.getElementById('announcementBar');
 
-    // Elemen Kotak Menu Utama & Workspace Potret
-    const studioMenuHub = document.getElementById('studioMenuHub');
     const boxOpenPotret = document.getElementById('boxOpenPotret');
     const boxOpenHdPhoto = document.getElementById('boxOpenHdPhoto');
     const boxOpenHdVideo = document.getElementById('boxOpenHdVideo');
     const tagPotretStatus = document.getElementById('tagPotretStatus');
     const tagHdPhotoStatus = document.getElementById('tagHdPhotoStatus');
     const tagHdVideoStatus = document.getElementById('tagHdVideoStatus');
-
-    const potretWorkspace = document.getElementById('potretWorkspace');
-    const backToMenuBtn = document.getElementById('backToMenuBtn');
-    const subLinkHdPhoto = document.getElementById('subLinkHdPhoto');
-    const subLinkHdVideo = document.getElementById('subLinkHdVideo');
 
     const headerAccountPill = document.getElementById('headerAccountPill');
     const pinGateCard = document.getElementById('pinGateCard');
@@ -935,36 +730,7 @@
     const changePassBtn = document.getElementById('changePassBtn');
     const changePassMsg = document.getElementById('changePassMsg');
 
-    const cameraStream = document.getElementById('cameraStream');
-    const capturedPreview = document.getElementById('capturedPreview');
-    const camBadge = document.getElementById('camBadge');
-    const camStatusText = document.getElementById('camStatusText');
-    const switchCamBtn = document.getElementById('switchCamBtn');
-    const captureBtn = document.getElementById('captureBtn');
-    const retakeBtn = document.getElementById('retakeBtn');
-    const genCaptionBtn = document.getElementById('genCaptionBtn');
-    const downloadPhotoBtn = document.getElementById('downloadPhotoBtn');
-    const liveControls = document.getElementById('liveControls');
-    const resultControls = document.getElementById('resultControls');
-    const watermarkToggle = document.getElementById('watermarkToggle');
-    const exportFormatSelect = document.getElementById('exportFormatSelect');
-
-    const captionCard = document.getElementById('captionCard');
-    const captionLoadingTag = document.getElementById('captionLoadingTag');
-    const captionList = document.getElementById('captionList');
-    const sessionHistoryCard = document.getElementById('sessionHistoryCard');
-    const sessionHistoryStrip = document.getElementById('sessionHistoryStrip');
-
-    const captureCanvas = document.getElementById('captureCanvas');
-    const ctx = captureCanvas.getContext('2d');
-
-    let facingMode = 'environment';
-    let activeStream = null;
-    let currentUsername = '';
-
-    /* =====================================================================
-       LIVE PING & SPEED MONITOR ENGINE
-    ===================================================================== */
+    /* LIVE PING & SPEED MONITOR */
     const livePingValue = document.getElementById('livePingValue');
     const liveDownloadValue = document.getElementById('liveDownloadValue');
     const liveUploadValue = document.getElementById('liveUploadValue');
@@ -1088,7 +854,6 @@
       runSpeedTestBtn.textContent = 'Testing...';
 
       try {
-        // 1. Ukur Ping & Download nyata dari server
         for (let i = 0; i < 6; i++) {
           const t0 = performance.now();
           const res = await fetch(`/api/config?speedtest=${Date.now()}_${i}`, { cache: 'no-store' });
@@ -1106,7 +871,6 @@
           renderNetworkBars();
         }
 
-        // 2. Ukur Upload nyata (kirim payload 24KB ke endpoint)
         const dummyPayload = JSON.stringify({ probe: 'x'.repeat(24576) });
         for (let i = 0; i < 5; i++) {
           const t0 = performance.now();
@@ -1130,39 +894,8 @@
       }
     });
 
-    function stopCameraStream() {
-      if (activeStream) {
-        activeStream.getTracks().forEach(t => t.stop());
-        activeStream = null;
-      }
-    }
-
-    // BUKA AREA POTRET SAAT KOTAK "AMBIL POTRET" DIKLIK
-    boxOpenPotret.addEventListener('click', () => {
-      if (globalConfig.enablePotret === false) return;
-      studioMenuHub.classList.add('hidden');
-      potretWorkspace.classList.remove('hidden');
-      startCamera();
-    });
-
-    // KEMBALI KE PILIHAN KOTAK UTAMA
-    backToMenuBtn.addEventListener('click', () => {
-      stopCameraStream();
-      potretWorkspace.classList.add('hidden');
-      studioMenuHub.classList.remove('hidden');
-    });
-
     toggleAccountDrawerBtn.addEventListener('click', () => {
       accountDrawer.classList.toggle('hidden');
-    });
-
-    document.querySelectorAll('.preset-chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.preset-chip').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        selectedPreset = btn.dataset.preset;
-        cameraStream.style.filter = PRESET_FILTERS[selectedPreset].filter;
-      });
     });
 
     function buildWhatsappUrl(extraContext) {
@@ -1228,20 +961,13 @@
       const potretOff = globalConfig.enablePotret === false;
       boxOpenPotret.classList.toggle('disabled-box', potretOff);
       tagPotretStatus.textContent = potretOff ? 'NONAKTIF' : 'KAMERA LIVE';
-      if (potretOff && !potretWorkspace.classList.contains('hidden')) {
-        stopCameraStream();
-        potretWorkspace.classList.add('hidden');
-        studioMenuHub.classList.remove('hidden');
-      }
 
       const hdPhotoOff = globalConfig.enableHdPhoto === false;
       boxOpenHdPhoto.classList.toggle('disabled-box', hdPhotoOff);
-      subLinkHdPhoto.classList.toggle('disabled-tab', hdPhotoOff);
       tagHdPhotoStatus.textContent = hdPhotoOff ? 'NONAKTIF' : '4K ENHANCE';
 
       const hdVideoOff = globalConfig.enableHdVideo === false;
       boxOpenHdVideo.classList.toggle('disabled-box', hdVideoOff);
-      subLinkHdVideo.classList.toggle('disabled-tab', hdVideoOff);
       tagHdVideoStatus.textContent = hdVideoOff ? 'NONAKTIF' : 'VIDEO 60FPS';
 
       setAuthMode(authMode);
@@ -1352,9 +1078,6 @@
       authGateCard.classList.add('hidden');
       mainAppShell.classList.remove('hidden');
 
-      stopCameraStream();
-      potretWorkspace.classList.add('hidden');
-      studioMenuHub.classList.remove('hidden');
       updateWhatsappLinks();
       startLivePingMonitor();
     }
@@ -1363,7 +1086,6 @@
       localStorage.removeItem('uhd_account_user');
       sessionStorage.removeItem('uhd_pin_unlocked');
       currentUsername = '';
-      stopCameraStream();
       stopLivePingMonitor();
       studioPinInput.value = '';
       pinErrorMsg.textContent = '';
@@ -1431,173 +1153,6 @@
         changePassBtn.disabled = false;
       }
     });
-
-    async function callVercelAI(payload) {
-      let k = (globalConfig.apiKey || '').trim();
-      if (k.startsWith('Ht-')) k = 'ht-' + k.slice(3);
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ apiKey: k, payload })
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    }
-
-    function drawStudioWatermark(ctx, w, h) {
-      if (!watermarkToggle.checked) return;
-      const baseText = globalConfig.defaultWatermark || 'Ultra-HD by kenzz';
-      const label = currentUsername ? `${baseText} • @${currentUsername}` : baseText;
-      const fontSize = Math.max(14, Math.round(w * 0.024));
-      ctx.save();
-      ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, sans-serif`;
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
-      ctx.shadowBlur = 6;
-      ctx.textAlign = 'right';
-      ctx.fillText(label, w - Math.round(w * 0.03), h - Math.round(h * 0.025));
-      ctx.restore();
-    }
-
-    function updateExportDownloadLink() {
-      if (!lastCapturedCanvasReady) return;
-      const [mime, qStr, ext] = exportFormatSelect.value.split('|');
-      const quality = parseFloat(qStr) || 0.95;
-      const dataUrl = captureCanvas.toDataURL(mime, quality);
-      capturedPreview.src = dataUrl;
-      const stamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
-      downloadPhotoBtn.href = dataUrl;
-      downloadPhotoBtn.download = `UltraHD-Potret-${stamp}.${ext}`;
-      return dataUrl;
-    }
-
-    exportFormatSelect.addEventListener('change', updateExportDownloadLink);
-
-    function addPhotoToHistory(dataUrl) {
-      sessionPhotos.unshift(dataUrl);
-      if (sessionPhotos.length > 5) sessionPhotos.pop();
-      sessionHistoryCard.classList.remove('hidden');
-      sessionHistoryStrip.innerHTML = sessionPhotos.map((src, idx) =>
-        `<img class="history-thumb" src="${src}" data-idx="${idx}" alt="Riwayat ${idx + 1}" />`
-      ).join('');
-      sessionHistoryStrip.querySelectorAll('.history-thumb').forEach(img => {
-        img.addEventListener('click', () => {
-          const src = sessionPhotos[Number(img.dataset.idx)];
-          if (!src) return;
-          capturedPreview.src = src;
-          cameraStream.style.display = 'none';
-          capturedPreview.style.display = 'block';
-          liveControls.classList.add('hidden');
-          resultControls.classList.remove('hidden');
-          downloadPhotoBtn.href = src;
-          camStatusText.textContent = 'Memuat ulang foto dari riwayat sesi.';
-        });
-      });
-    }
-
-    async function startCamera() {
-      stopCameraStream();
-      captionCard.classList.add('hidden');
-      try {
-        activeStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode, width: { ideal: 1920 }, height: { ideal: 2560 } },
-          audio: false
-        });
-        cameraStream.srcObject = activeStream;
-        cameraStream.style.filter = PRESET_FILTERS[selectedPreset].filter;
-        cameraStream.style.display = 'block';
-        capturedPreview.style.display = 'none';
-        liveControls.classList.remove('hidden');
-        resultControls.classList.add('hidden');
-        camBadge.textContent = facingMode === 'environment' ? 'KAMERA BELAKANG • HD' : 'KAMERA DEPAN • HD';
-        camStatusText.textContent = 'Pilih preset warna lalu ketuk Jepret Potret HD.';
-      } catch (err) {
-        camBadge.textContent = 'IZIN KAMERA DIPERLUKAN';
-        camStatusText.textContent = 'Aktifkan izin kamera pada browser HP untuk memotret.';
-      }
-    }
-
-    switchCamBtn.addEventListener('click', () => {
-      facingMode = facingMode === 'environment' ? 'user' : 'environment';
-      startCamera();
-    });
-
-    captureBtn.addEventListener('click', async () => {
-      if (isActionCooldown) return;
-      isActionCooldown = true;
-      setTimeout(() => { isActionCooldown = false; }, 3000);
-
-      const vw = cameraStream.videoWidth || 1080;
-      const vh = cameraStream.videoHeight || 1440;
-      captureCanvas.width = vw;
-      captureCanvas.height = vh;
-
-      captureBtn.disabled = true;
-      camStatusText.textContent = `Memproses preset ${PRESET_FILTERS[selectedPreset].label}...`;
-
-      ctx.save();
-      if (facingMode === 'user') {
-        ctx.translate(vw, 0);
-        ctx.scale(-1, 1);
-      }
-      ctx.filter = PRESET_FILTERS[selectedPreset].filter;
-      ctx.drawImage(cameraStream, 0, 0, vw, vh);
-      ctx.restore();
-
-      drawStudioWatermark(ctx, vw, vh);
-      lastCapturedCanvasReady = true;
-
-      const finalUrl = updateExportDownloadLink();
-      addPhotoToHistory(finalUrl);
-
-      cameraStream.style.display = 'none';
-      capturedPreview.style.display = 'block';
-      liveControls.classList.add('hidden');
-      resultControls.classList.remove('hidden');
-      captureBtn.disabled = false;
-
-      camBadge.textContent = `HASIL POTRET • ${vw}×${vh}`;
-      camStatusText.textContent = `Potret selesai (${vw}×${vh} • ${PRESET_FILTERS[selectedPreset].label}).`;
-    });
-
-    genCaptionBtn.addEventListener('click', async () => {
-      genCaptionBtn.disabled = true;
-      captionCard.classList.remove('hidden');
-      captionLoadingTag.textContent = 'Menulis...';
-      captionList.innerHTML = '';
-
-      try {
-        const data = await callVercelAI({
-          model: globalConfig.model,
-          messages: [{
-            role: 'user',
-            content: `Buatkan 3 caption foto estetik singkat beserta hashtag untuk gaya foto "${PRESET_FILTERS[selectedPreset].label}". Balas JSON array string saja.`
-          }],
-          max_tokens: 180
-        });
-        const raw = data.choices?.[0]?.message?.content || '';
-        const match = raw.match(/\[[\s\S]*\]/);
-        const captions = match ? JSON.parse(match[0]) : [
-          'Menangkap momen terbaik dengan detail kristal. #UltraHDStudio #Potret',
-          'Setiap cahaya menyimpan cerita tersendiri. #AestheticShot #Photography',
-          'Sharp, clean, and timeless frame. #UltraHD #DailyCapture'
-        ];
-        captionLoadingTag.textContent = 'Siap Salin';
-        captionList.innerHTML = captions.map(c => `
-          <div class="caption-item">
-            <span>${c}</span>
-            <button class="copy-cap-btn" type="button" onclick="navigator.clipboard.writeText(${JSON.stringify(c)}); this.textContent='Tersalin!'">Salin</button>
-          </div>
-        `).join('');
-      } catch (err) {
-        captionLoadingTag.textContent = 'Selesai';
-        captionList.innerHTML = `<div class="caption-item"><span>Momen tajam dalam setiap detail. #UltraHDStudio</span></div>`;
-      } finally {
-        genCaptionBtn.disabled = false;
-      }
-    });
-
-    retakeBtn.addEventListener('click', startCamera);
 
     window.addEventListener('DOMContentLoaded', async () => {
       initNetworkBars();
