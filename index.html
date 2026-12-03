@@ -6,6 +6,12 @@
   <meta name="theme-color" content="#040609" />
   <link rel="manifest" href="manifest.json" />
   <title>Ultra-HD Studio — by kenzz</title>
+  <script>
+    // Proteksi cepat sebelum render: jika belum login, langsung arahkan ke login.html
+    if (!localStorage.getItem('uhd_account_user')) {
+      window.location.replace('login.html');
+    }
+  </script>
   <style>
     :root {
       --bg-obsidian: #040609;
@@ -103,37 +109,6 @@
     }
 
     .container { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 15px; }
-
-    /* Auth Card */
-    .card {
-      background: var(--glass-panel); border: 1.5px solid var(--border-subtle);
-      border-radius: 22px; padding: 20px 18px; display: flex; flex-direction: column; gap: 14px;
-    }
-    .card h2 { font-size: 1rem; font-weight: 800; color: #ffffff; }
-    .card p.desc { font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
-
-    .tab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .tab-btn {
-      padding: 10px; border-radius: 11px; border: 1.5px solid var(--border-subtle);
-      background: rgba(255, 255, 255, 0.04); color: var(--muted);
-      font-size: 0.8rem; font-weight: 800; cursor: pointer;
-    }
-    .tab-btn.active { border-color: var(--cyan); color: #ffffff; background: rgba(0, 240, 255, 0.12); }
-
-    .input-group { display: flex; flex-direction: column; gap: 6px; }
-    .input-group label { font-size: 0.73rem; font-weight: 700; color: var(--muted); }
-    .input-group input {
-      background: rgba(6, 9, 15, 0.9); border: 1.5px solid var(--border-subtle);
-      color: #ffffff; padding: 12px 13px; border-radius: 12px; font-size: 0.86rem; outline: none;
-    }
-    .input-group input:focus { border-color: var(--cyan); }
-
-    .primary-btn {
-      width: 100%; background: linear-gradient(135deg, #00f0ff 0%, #3b82f6 55%, #6366f1 100%);
-      color: #020617; border: none; padding: 13px 16px; border-radius: 12px;
-      font-size: 0.88rem; font-weight: 900; cursor: pointer;
-    }
-    .auth-error { font-size: 0.76rem; font-weight: 700; color: #f87171; text-align: center; min-height: 18px; }
 
     /* Kartu Saldo Token & Klaim Harian Manual */
     .token-wallet-card {
@@ -459,35 +434,6 @@
   </div>
 
   <main class="container">
-    <!-- GATE LOGIN / DAFTAR AKUN -->
-    <section class="card" id="authGateCard">
-      <h2>Masuk atau Daftar Akun Studio</h2>
-      <p class="desc">Masuk untuk mengakses restorasi foto & video hingga 4K Ultra-HD serta klaim Token Harian gratis.</p>
-
-      <div class="tab-row">
-        <button class="tab-btn active" id="tabLoginBtn" type="button">Masuk Akun</button>
-        <button class="tab-btn" id="tabRegisterBtn" type="button">Daftar Baru</button>
-      </div>
-
-      <div class="input-group">
-        <label>Username (3–20 huruf/angka)</label>
-        <input type="text" id="usernameInput" placeholder="contoh: kenzz01" autocomplete="username" />
-      </div>
-
-      <div class="input-group">
-        <label>Password Akun</label>
-        <input type="password" id="passwordInput" placeholder="Minimal 4 karakter..." autocomplete="current-password" />
-      </div>
-
-      <div class="input-group" id="pinGroup">
-        <label>PIN Akses Studio (Khusus Daftar Baru)</label>
-        <input type="password" id="pinInput" placeholder="Masukkan PIN akses..." />
-      </div>
-
-      <button class="primary-btn" id="authSubmitBtn" type="button">Masuk ke Studio</button>
-      <div class="auth-error" id="authErrorMsg"></div>
-    </section>
-
     <!-- DASHBOARD BERANDA SETELAH LOGIN -->
     <div id="userDashboard" class="hidden" style="display: flex; flex-direction: column; gap: 15px;">
 
@@ -739,7 +685,6 @@
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
 
-    let authMode = 'login';
     let activeUsername = localStorage.getItem('uhd_account_user') || '';
     let globalConfig = {
       siteOpen: true,
@@ -759,17 +704,8 @@
     const headerAvatarCircle = document.getElementById('headerAvatarCircle');
     const headerProfileName = document.getElementById('headerProfileName');
 
-    const authGateCard = document.getElementById('authGateCard');
     const userDashboard = document.getElementById('userDashboard');
     const bottomNavBar = document.getElementById('bottomNavBar');
-    const tabLoginBtn = document.getElementById('tabLoginBtn');
-    const tabRegisterBtn = document.getElementById('tabRegisterBtn');
-    const usernameInput = document.getElementById('usernameInput');
-    const passwordInput = document.getElementById('passwordInput');
-    const pinGroup = document.getElementById('pinGroup');
-    const pinInput = document.getElementById('pinInput');
-    const authSubmitBtn = document.getElementById('authSubmitBtn');
-    const authErrorMsg = document.getElementById('authErrorMsg');
 
     const homePhotoTokenVal = document.getElementById('homePhotoTokenVal');
     const homeVideoTokenVal = document.getElementById('homeVideoTokenVal');
@@ -779,19 +715,6 @@
     const menuPotret = document.getElementById('menuPotret');
     const menuHdPhoto = document.getElementById('menuHdPhoto');
     const menuHdVideo = document.getElementById('menuHdVideo');
-
-    function setAuthMode(mode) {
-      authMode = mode;
-      tabLoginBtn.classList.toggle('active', mode === 'login');
-      tabRegisterBtn.classList.toggle('active', mode === 'register');
-      pinGroup.classList.toggle('hidden', mode === 'login');
-      authSubmitBtn.textContent = mode === 'login' ? 'Masuk ke Studio' : 'Daftar & Masuk';
-      authErrorMsg.textContent = '';
-    }
-
-    tabLoginBtn.addEventListener('click', () => setAuthMode('login'));
-    tabRegisterBtn.addEventListener('click', () => setAuthMode('register'));
-    setAuthMode('login');
 
     function applyGlobalSettings() {
       if (globalConfig.siteOpen === false) {
@@ -868,53 +791,17 @@
       }
     });
 
-    async function handleAuthSubmit() {
-      const username = usernameInput.value.trim().toLowerCase();
-      const password = passwordInput.value;
-      const pin = pinInput.value.trim();
-
-      authErrorMsg.textContent = '';
-      authSubmitBtn.disabled = true;
-
-      try {
-        const res = await fetch('/api/limit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: authMode,
-            username,
-            password,
-            pin
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Gagal autentikasi');
-
-        activeUsername = data.username || username;
-        localStorage.setItem('uhd_account_user', activeUsername);
-        await showLoggedInDashboard();
-      } catch (err) {
-        authErrorMsg.textContent = err.message;
-      } finally {
-        authSubmitBtn.disabled = false;
-      }
-    }
-
-    authSubmitBtn.addEventListener('click', handleAuthSubmit);
-    passwordInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') handleAuthSubmit();
-    });
-
     async function showLoggedInDashboard() {
+      if (!activeUsername) {
+        window.location.replace('login.html');
+        return;
+      }
+
       try {
         const limRes = await fetch(`/api/limit?username=${encodeURIComponent(activeUsername)}`);
         if (!limRes.ok) {
           localStorage.removeItem('uhd_account_user');
-          activeUsername = '';
-          updateHeaderProfileBadge();
-          userDashboard.classList.add('hidden');
-          bottomNavBar.classList.add('hidden');
-          authGateCard.classList.remove('hidden');
+          window.location.replace('login.html');
           return;
         }
         const limData = await limRes.json();
@@ -922,12 +809,16 @@
       } catch (e) {}
 
       updateHeaderProfileBadge();
-      authGateCard.classList.add('hidden');
       userDashboard.classList.remove('hidden');
       bottomNavBar.classList.remove('hidden');
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
+      if (!activeUsername) {
+        window.location.replace('login.html');
+        return;
+      }
+
       try {
         const cfgRes = await fetch('/api/config');
         if (cfgRes.ok) {
@@ -936,9 +827,7 @@
         }
       } catch (e) {}
 
-      if (activeUsername) {
-        await showLoggedInDashboard();
-      }
+      await showLoggedInDashboard();
     });
   </script>
 </body>
