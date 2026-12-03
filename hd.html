@@ -161,21 +161,52 @@
       width: 100%; max-height: 62vh; object-fit: contain; display: block;
     }
 
+    /* Split Before/After Overlay */
+    .split-orig-layer {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+      clip-path: inset(0 50% 0 0);
+    }
+    .split-orig-layer img {
+      width: 100%; max-height: 62vh; object-fit: contain; display: block;
+    }
+    .split-divider-line {
+      position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+      background: var(--cyan); box-shadow: 0 0 10px var(--cyan);
+      z-index: 6; pointer-events: none;
+    }
+    .split-divider-knob {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      background: var(--cyan); color: #020617; font-size: 0.65rem; font-weight: 900;
+      padding: 4px 8px; border-radius: 999px; white-space: nowrap;
+    }
+    .split-range-input {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      opacity: 0; cursor: ew-resize; z-index: 7;
+    }
+
     .photo-meta-badge {
-      position: absolute; top: 12px; left: 12px; z-index: 5; background: rgba(9, 13, 22, 0.88);
+      position: absolute; top: 12px; left: 12px; z-index: 8; background: rgba(9, 13, 22, 0.9);
       color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.24);
       padding: 5px 10px; border-radius: 8px; font-size: 0.68rem; font-weight: 800;
     }
     .photo-meta-badge.hd { background: linear-gradient(135deg, #00f0ff, #38bdf8); color: #020617; border-color: transparent; }
 
-    .compare-hold-btn {
-      position: absolute; top: 12px; right: 12px; z-index: 8;
-      background: rgba(6, 10, 18, 0.85); backdrop-filter: blur(8px);
-      border: 1px solid rgba(0, 240, 255, 0.42); color: var(--cyan);
-      padding: 6px 11px; border-radius: 8px; font-size: 0.68rem; font-weight: 800;
-      cursor: pointer; user-select: none;
+    /* Bar Tombol Bandingkan Manual */
+    .manual-compare-bar {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px;
+      padding: 10px 14px; background: rgba(6, 9, 15, 0.94);
+      border-bottom: 1px solid var(--border-subtle);
     }
-    .compare-hold-btn:active { background: var(--cyan); color: #020617; }
+    .cmp-mode-btn {
+      background: rgba(255, 255, 255, 0.05); border: 1.5px solid var(--border-subtle);
+      color: var(--muted); padding: 8px 6px; border-radius: 10px;
+      font-size: 0.74rem; font-weight: 800; cursor: pointer; text-align: center;
+    }
+    .cmp-mode-btn.active {
+      border-color: var(--cyan); color: #020617;
+      background: linear-gradient(135deg, #00f0ff, #38bdf8);
+    }
 
     .hd-loading-overlay {
       position: absolute; inset: 0; z-index: 20; background: rgba(4, 7, 13, 0.88);
@@ -306,8 +337,17 @@
     <div class="studio-stage-card" id="studioStageCard">
       <div class="photo-stage-preview">
         <img id="stagePhotoImg" alt="Preview Foto" />
+
+        <!-- Lapisan Split Before/After (muncul saat mode Geser dipilih) -->
+        <div class="split-orig-layer hidden" id="splitOrigLayer">
+          <img id="splitOrigImg" alt="Foto Asli" />
+        </div>
+        <div class="split-divider-line hidden" id="splitDividerLine">
+          <span class="split-divider-knob">ASLI | HD</span>
+        </div>
+        <input type="range" class="split-range-input hidden" id="splitRangeInput" min="0" max="100" value="50" />
+
         <span class="photo-meta-badge" id="photoMetaBadge">ASLI</span>
-        <button class="compare-hold-btn hidden" id="compareHoldBtn" type="button">Tahan: Lihat Asli</button>
 
         <div class="hd-loading-overlay" id="hdLoadingOverlay">
           <div class="progress-ring-wrap">
@@ -321,6 +361,13 @@
           <p class="loading-subtext" id="loadingSubtext">AI menganalisa area blur & detail wajah...</p>
           <div class="linear-bar-track"><div class="linear-bar-fill" id="linearBarFill"></div></div>
         </div>
+      </div>
+
+      <!-- Tombol Manual Bandingkan Gambar (Muncul setelah foto di-HD-kan) -->
+      <div class="manual-compare-bar hidden" id="manualCompareBar">
+        <button class="cmp-mode-btn active" id="btnViewHd" type="button">Hasil HD</button>
+        <button class="cmp-mode-btn" id="btnViewOrig" type="button">Foto Asli</button>
+        <button class="cmp-mode-btn" id="btnViewSplit" type="button">Geser Split</button>
       </div>
 
       <div class="stage-controls">
@@ -385,6 +432,8 @@
     let activeUsername = localStorage.getItem('uhd_account_user') || '';
     let remainingPhotoLimit = 5;
     let selectedPreset = '1080p';
+    let compareViewMode = 'hd'; // 'hd' | 'orig' | 'split'
+
     let globalConfig = {
       apiKey: 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno',
       model: 'blenger/deepseek-v4.1-flash',
@@ -434,7 +483,17 @@
     const studioStageCard = document.getElementById('studioStageCard');
     const stagePhotoImg = document.getElementById('stagePhotoImg');
     const photoMetaBadge = document.getElementById('photoMetaBadge');
-    const compareHoldBtn = document.getElementById('compareHoldBtn');
+
+    // Elemen Perbandingan Manual
+    const manualCompareBar = document.getElementById('manualCompareBar');
+    const btnViewHd = document.getElementById('btnViewHd');
+    const btnViewOrig = document.getElementById('btnViewOrig');
+    const btnViewSplit = document.getElementById('btnViewSplit');
+    const splitOrigLayer = document.getElementById('splitOrigLayer');
+    const splitOrigImg = document.getElementById('splitOrigImg');
+    const splitDividerLine = document.getElementById('splitDividerLine');
+    const splitRangeInput = document.getElementById('splitRangeInput');
+
     const sharpBoostSlider = document.getElementById('sharpBoostSlider');
     const sharpModeLabel = document.getElementById('sharpModeLabel');
     const watermarkToggle = document.getElementById('watermarkToggle');
@@ -467,7 +526,60 @@
       sharpModeLabel.textContent = SHARP_MODES[idx]?.name || 'Otomatis AI';
     });
 
-    // WebGL Adaptive Edge De-Blur Shader (Menjaga warna & kecerahan asli 100%)
+    // Kontrol Mode Perbandingan Manual (Hasil HD / Foto Asli / Geser Split)
+    function applyCompareViewMode(mode) {
+      compareViewMode = mode;
+      btnViewHd.classList.toggle('active', mode === 'hd');
+      btnViewOrig.classList.toggle('active', mode === 'orig');
+      btnViewSplit.classList.toggle('active', mode === 'split');
+
+      if (!currentPhoto || !currentPhoto.isHD) {
+        splitOrigLayer.classList.add('hidden');
+        splitDividerLine.classList.add('hidden');
+        splitRangeInput.classList.add('hidden');
+        return;
+      }
+
+      if (mode === 'orig') {
+        splitOrigLayer.classList.add('hidden');
+        splitDividerLine.classList.add('hidden');
+        splitRangeInput.classList.add('hidden');
+        stagePhotoImg.src = currentPhoto.originalUrl;
+        photoMetaBadge.textContent = `FOTO ASLI (${currentPhoto.origW}×${currentPhoto.origH})`;
+        photoMetaBadge.classList.remove('hd');
+      } else if (mode === 'split') {
+        stagePhotoImg.src = currentPhoto.enhancedUrl;
+        splitOrigImg.src = currentPhoto.originalUrl;
+        splitOrigLayer.classList.remove('hidden');
+        splitDividerLine.classList.remove('hidden');
+        splitRangeInput.classList.remove('hidden');
+        updateSplitPosition(Number(splitRangeInput.value) || 50);
+        photoMetaBadge.textContent = `BANDINGKAN: ASLI vs ${currentPhoto.resLabel}`;
+        photoMetaBadge.classList.add('hd');
+      } else {
+        splitOrigLayer.classList.add('hidden');
+        splitDividerLine.classList.add('hidden');
+        splitRangeInput.classList.add('hidden');
+        stagePhotoImg.src = currentPhoto.enhancedUrl;
+        photoMetaBadge.textContent = `${currentPhoto.resLabel} (${currentPhoto.outW}×${currentPhoto.outH})`;
+        photoMetaBadge.classList.add('hd');
+      }
+    }
+
+    function updateSplitPosition(pct) {
+      const val = Math.max(0, Math.min(100, pct));
+      splitOrigLayer.style.clipPath = `inset(0 ${100 - val}% 0 0)`;
+      splitDividerLine.style.left = `${val}%`;
+    }
+
+    btnViewHd.addEventListener('click', () => applyCompareViewMode('hd'));
+    btnViewOrig.addEventListener('click', () => applyCompareViewMode('orig'));
+    btnViewSplit.addEventListener('click', () => applyCompareViewMode('split'));
+    splitRangeInput.addEventListener('input', () => {
+      updateSplitPosition(Number(splitRangeInput.value) || 50);
+    });
+
+    // WebGL Adaptive Edge De-Blur Shader
     const glPhotoSharpener = (() => {
       const gl = glPhotoCanvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
       if (!gl) return null;
@@ -577,24 +689,6 @@
         }
       });
     });
-
-    compareHoldBtn.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      if (!currentPhoto || !currentPhoto.isHD) return;
-      stagePhotoImg.src = currentPhoto.originalUrl;
-      photoMetaBadge.textContent = `ASLI (${currentPhoto.origW}×${currentPhoto.origH})`;
-      photoMetaBadge.classList.remove('hd');
-    });
-
-    function restoreHdPhotoPreview() {
-      if (!currentPhoto || !currentPhoto.isHD) return;
-      stagePhotoImg.src = currentPhoto.enhancedUrl;
-      photoMetaBadge.textContent = `${currentPhoto.resLabel} (${currentPhoto.outW}×${currentPhoto.outH})`;
-      photoMetaBadge.classList.add('hd');
-    }
-    compareHoldBtn.addEventListener('pointerup', restoreHdPhotoPreview);
-    compareHoldBtn.addEventListener('pointerleave', restoreHdPhotoPreview);
-    compareHoldBtn.addEventListener('pointercancel', restoreHdPhotoPreview);
 
     function applyOwnerGlobalControls() {
       if (globalConfig.siteOpen === false) {
@@ -779,6 +873,7 @@
       const originalUrl = URL.createObjectURL(file);
       const probe = new Image();
       probe.onload = () => {
+        compareViewMode = 'hd';
         currentPhoto = {
           originalUrl,
           enhancedUrl: null,
@@ -804,25 +899,26 @@
         photoTopBar.classList.remove('hidden');
         photoEmptyState.style.display = 'flex';
         studioStageCard.classList.remove('show');
-        compareHoldBtn.classList.add('hidden');
+        manualCompareBar.classList.add('hidden');
         return;
       }
 
       photoTopBar.classList.add('hidden');
       photoEmptyState.style.display = 'none';
       studioStageCard.classList.add('show');
-      compareHoldBtn.classList.toggle('hidden', !currentPhoto.isHD);
+      manualCompareBar.classList.toggle('hidden', !currentPhoto.isHD);
 
-      const activeUrl = currentPhoto.enhancedUrl || currentPhoto.originalUrl;
-      stagePhotoImg.src = activeUrl;
       stageStatusText.textContent = currentPhoto.statusText;
       stageStatusBox.classList.toggle('enhanced', currentPhoto.isHD);
       hdLoadingOverlay.classList.remove('show');
 
       if (currentPhoto.isHD) {
-        photoMetaBadge.textContent = `${currentPhoto.resLabel} (${currentPhoto.outW}×${currentPhoto.outH})`;
-        photoMetaBadge.classList.add('hd');
+        applyCompareViewMode(compareViewMode);
       } else {
+        splitOrigLayer.classList.add('hidden');
+        splitDividerLine.classList.add('hidden');
+        splitRangeInput.classList.add('hidden');
+        stagePhotoImg.src = currentPhoto.originalUrl;
         photoMetaBadge.textContent = `ASLI (${currentPhoto.origW}×${currentPhoto.origH})`;
         photoMetaBadge.classList.remove('hd');
       }
@@ -835,8 +931,9 @@
         runHdPhotoBtnLabel.textContent = `Jernihkan & Tingkatkan ke ${PRESETS[selectedPreset].label}`;
       }
 
+      const activeDownloadUrl = currentPhoto.enhancedUrl || currentPhoto.originalUrl;
       const stamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
-      stageDownloadBtn.href = activeUrl;
+      stageDownloadBtn.href = activeDownloadUrl;
       stageDownloadBtn.download = currentPhoto.isHD
         ? `UltraHD-${currentPhoto.resLabel.replace(/\s+/g, '')}-${stamp}.jpg`
         : `Foto-Asli-${stamp}.jpg`;
@@ -883,7 +980,6 @@
         outCtx.imageSmoothingQuality = 'high';
 
         if (glPhotoSharpener) {
-          // Multi-pass rendering untuk upscale tinggi (2K/4K) agar hasil tetap renyah tanpa pecah
           if (scale >= 2.2) {
             const midW = Math.round((srcW + outW) * 0.5);
             const midH = Math.round((srcH + outH) * 0.5);
@@ -919,7 +1015,6 @@
 
         await consumeAccountPhotoLimit();
 
-        // Simpan otomatis ke riwayat Supabase akun pengguna
         loadingSubtext.textContent = 'Menyimpan foto ke riwayat akun...';
         let savedCloud = false;
         if (window.StudioHistory) {
@@ -941,6 +1036,7 @@
         currentPhoto.outH = outH;
         currentPhoto.isHD = true;
         currentPhoto.resLabel = preset.label;
+        compareViewMode = 'hd';
 
         const cloudNote = savedCloud ? ' • Tersimpan di Riwayat Akun' : '';
         currentPhoto.statusText = remainingPhotoLimit > 0
@@ -962,6 +1058,7 @@
         if (currentPhoto.enhancedUrl) URL.revokeObjectURL(currentPhoto.enhancedUrl);
       }
       currentPhoto = null;
+      compareViewMode = 'hd';
       renderPhotoPage();
     });
 
