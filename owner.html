@@ -37,7 +37,7 @@
 
     .container { width: 100%; max-width: 620px; display: flex; flex-direction: column; gap: 14px; }
     header {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
       padding: 12px 16px; background: var(--glass-panel);
       border: 1.5px solid var(--border-subtle); border-radius: 16px;
     }
@@ -46,11 +46,16 @@
       background: linear-gradient(90deg, #ffffff 10%, #00f0ff 65%, #818cf8 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .header-right { display: flex; align-items: center; gap: 8px; }
+    .header-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .owner-badge {
       font-size: 0.68rem; font-weight: 800; color: var(--cyan);
       background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.3);
       padding: 4px 10px; border-radius: 999px;
+    }
+    .store-header-btn {
+      font-size: 0.68rem; font-weight: 800; color: #34d399;
+      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.38);
+      padding: 4px 10px; border-radius: 999px; text-decoration: none;
     }
     .lock-out-btn {
       font-size: 0.68rem; font-weight: 800; color: #fca5a5;
@@ -129,6 +134,12 @@
       font-size: 0.67rem; color: var(--muted); font-variant-numeric: tabular-nums;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+    .ping-node-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .ping-open-link {
+      font-size: 0.64rem; font-weight: 800; color: var(--cyan);
+      background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.32);
+      padding: 3px 8px; border-radius: 999px; text-decoration: none;
+    }
     .ping-status-pill {
       font-size: 0.64rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;
       display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
@@ -197,6 +208,22 @@
       color: var(--platinum); padding: 10px 12px; border-radius: 12px;
       font-size: 0.78rem; font-weight: 700; cursor: pointer; text-decoration: none; text-align: center;
     }
+    .store-cta-btn {
+      width: 100%;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(0, 240, 255, 0.16));
+      border: 1.5px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-decoration: none;
+      text-align: center;
+      display: block;
+    }
+    .store-cta-btn:hover {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.32), rgba(0, 240, 255, 0.25));
+    }
     .danger-btn {
       flex: 1; background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.4);
       color: #fda4af; padding: 10px 12px; border-radius: 12px;
@@ -253,6 +280,7 @@
     <header>
       <span class="brand-title">ULTRA-HD STUDIO</span>
       <div class="header-right">
+        <a class="store-header-btn" href="https://kenzzstore.web.id" target="_blank" rel="noopener">Kenzzstore.web.id ↗</a>
         <span class="owner-badge">OWNER MASTER</span>
         <button class="lock-out-btn hidden" id="ownerLogoutBtn" type="button">Kunci Panel</button>
       </div>
@@ -332,6 +360,20 @@
               <span class="ping-status-pill online" id="pingApiBadge">CEK...</span>
             </div>
             <div class="ping-bars-track online" id="barsApi"></div>
+          </div>
+
+          <div class="ping-node">
+            <div class="ping-node-top">
+              <div class="ping-node-info">
+                <span class="ping-node-name">Website Store (kenzzstore.web.id)</span>
+                <span class="ping-node-detail" id="pingStoreDetail">Mengukur latensi domain...</span>
+              </div>
+              <div class="ping-node-right">
+                <a class="ping-open-link" href="https://kenzzstore.web.id" target="_blank" rel="noopener">Buka ↗</a>
+                <span class="ping-status-pill online" id="pingStoreBadge">CEK...</span>
+              </div>
+            </div>
+            <div class="ping-bars-track online" id="barsStore"></div>
           </div>
 
           <div class="ping-node">
@@ -496,10 +538,14 @@
         </div>
       </section>
 
-      <!-- LOG AKTIVITAS TERBARU -->
+      <!-- LOG AKTIVITAS TERBARU & TOMBOL NAVIGASI -->
       <section class="card">
         <h2>Log Aktivitas Terbaru</h2>
         <div class="logs-box" id="activityLogsBox">Memuat log aktivitas...</div>
+
+        <a class="store-cta-btn" href="https://kenzzstore.web.id" target="_blank" rel="noopener">
+          Buka Website Kenzzstore.web.id ↗
+        </a>
 
         <div class="nav-links">
           <a class="sec-btn" href="potret.html">Buka Potret</a>
@@ -517,6 +563,7 @@
 
     const OWNER_PASS = 'kenzzeln75';
     const OWNER_SESSION_KEY = 'uhd_owner_unlocked_v1';
+    const STORE_URL = 'https://kenzzstore.web.id';
     const BAR_COUNT = 28;
     let currentDailyLimit = 5;
 
@@ -540,6 +587,9 @@
     const pingApiBadge = document.getElementById('pingApiBadge');
     const pingApiDetail = document.getElementById('pingApiDetail');
     const barsApi = document.getElementById('barsApi');
+    const pingStoreBadge = document.getElementById('pingStoreBadge');
+    const pingStoreDetail = document.getElementById('pingStoreDetail');
+    const barsStore = document.getElementById('barsStore');
     const pingPotretBadge = document.getElementById('pingPotretBadge');
     const pingPotretDetail = document.getElementById('pingPotretDetail');
     const barsPotret = document.getElementById('barsPotret');
@@ -590,9 +640,10 @@
 
     const pingBarTracks = [
       { el: barsRedis, state: 'online', pos: 0, speed: 1.0 },
-      { el: barsApi, state: 'online', pos: 6, speed: 1.0 },
-      { el: barsPotret, state: 'online', pos: 12, speed: 1.0 },
-      { el: barsPhoto, state: 'online', pos: 18, speed: 1.0 },
+      { el: barsApi, state: 'online', pos: 5, speed: 1.0 },
+      { el: barsStore, state: 'online', pos: 10, speed: 1.0 },
+      { el: barsPotret, state: 'online', pos: 15, speed: 1.0 },
+      { el: barsPhoto, state: 'online', pos: 20, speed: 1.0 },
       { el: barsVideo, state: 'online', pos: 24, speed: 1.0 }
     ];
 
@@ -616,10 +667,8 @@
           const lines = track.el.children;
           if (!lines || lines.length === 0) return;
 
-          // Gerak searah dari KIRI ke KANAN sesuai kecepatan jaringan:
-          // - Hijau (online): melaju kencang (speed 1.0 - 1.4)
-          // - Kuning (warn): melaju pelan (speed 0.25)
-          // - Merah (offline): berhenti (speed 0)
+          // Gerak searah KIRI ke KANAN sesuai kecepatan jaringan:
+          // Hijau = kencang, Kuning = pelan, Merah = berhenti
           if (autoPingEnabled && track.state !== 'offline' && track.speed > 0) {
             track.pos = (track.pos + track.speed) % BAR_COUNT;
           }
@@ -627,13 +676,11 @@
           const headIdx = Math.floor(track.pos);
 
           for (let i = 0; i < BAR_COUNT; i++) {
-            // Hitung jarak ekor cahaya di belakang titik kepala (kiri ke kanan)
             const tailDist = (headIdx - i + BAR_COUNT) % BAR_COUNT;
             let h = 4;
             let op = 0.22;
 
             if (track.state === 'offline') {
-              // Merah berhenti diam
               h = tailDist <= 2 ? 7 : 4;
               op = tailDist <= 2 ? 0.85 : 0.22;
             } else if (tailDist === 0) {
@@ -662,11 +709,11 @@
       trackObj.el.className = `ping-bars-track ${state}`;
 
       if (state === 'offline') {
-        trackObj.speed = 0; // Merah berhenti
+        trackObj.speed = 0;
       } else if (state === 'warn') {
-        trackObj.speed = 0.22; // Kuning melaju pelan
+        trackObj.speed = 0.22;
       } else {
-        trackObj.speed = typeof customSpeed === 'number' ? customSpeed : 1.1; // Hijau melaju kencang
+        trackObj.speed = typeof customSpeed === 'number' ? customSpeed : 1.1;
       }
     }
 
@@ -692,6 +739,38 @@
         return { ok: false, state: 'offline', speed: 0, badge: `HTTP ${res.status}`, detail: 'Halaman bermasalah' };
       } catch (err) {
         return { ok: false, state: 'offline', speed: 0, badge: 'OFFLINE', detail: 'Gagal menjangkau halaman' };
+      }
+    }
+
+    async function measureExternalDomainPing(domainUrl) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 6000);
+      const t0 = performance.now();
+      try {
+        await fetch(`${domainUrl}?_ping=${Date.now()}`, {
+          method: 'GET',
+          mode: 'no-cors',
+          cache: 'no-store',
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        const ms = Math.max(1, Math.round(performance.now() - t0));
+        const isSlow = ms > 750;
+        const fastSpeed = ms <= 250 ? 1.35 : (ms <= 500 ? 1.0 : 0.75);
+        return {
+          state: isSlow ? 'warn' : 'online',
+          speed: isSlow ? 0.25 : fastSpeed,
+          badge: `ONLINE • ${ms} ms`,
+          detail: `Terjangkau • ${domainUrl.replace('https://', '')}`
+        };
+      } catch (err) {
+        clearTimeout(timer);
+        return {
+          state: 'offline',
+          speed: 0,
+          badge: 'OFFLINE',
+          detail: 'Domain tidak merespons / timeout'
+        };
       }
     }
 
@@ -728,19 +807,23 @@
       const photoOn = siteOpen && (cfgData ? cfgData.enableHdPhoto !== false : enableHdPhotoToggle.checked);
       const videoOn = siteOpen && (cfgData ? cfgData.enableHdVideo !== false : enableHdVideoToggle.checked);
 
-      const [potretRes, photoRes, videoRes] = await Promise.all([
+      const [storeRes, potretRes, photoRes, videoRes] = await Promise.all([
+        measureExternalDomainPing(STORE_URL),
         measurePagePing('potret.html', potretOn),
         measurePagePing('hd.html', photoOn),
         measurePagePing('video.html', videoOn)
       ]);
 
-      setNodeState(pingPotretBadge, pingBarTracks[2], potretRes.state, potretRes.badge, potretRes.speed);
+      setNodeState(pingStoreBadge, pingBarTracks[2], storeRes.state, storeRes.badge, storeRes.speed);
+      pingStoreDetail.textContent = storeRes.detail;
+
+      setNodeState(pingPotretBadge, pingBarTracks[3], potretRes.state, potretRes.badge, potretRes.speed);
       pingPotretDetail.textContent = !siteOpen ? 'Tutup (Mode Maintenance)' : potretRes.detail;
 
-      setNodeState(pingPhotoBadge, pingBarTracks[3], photoRes.state, photoRes.badge, photoRes.speed);
+      setNodeState(pingPhotoBadge, pingBarTracks[4], photoRes.state, photoRes.badge, photoRes.speed);
       pingPhotoDetail.textContent = !siteOpen ? 'Tutup (Mode Maintenance)' : photoRes.detail;
 
-      setNodeState(pingVideoBadge, pingBarTracks[4], videoRes.state, videoRes.badge, videoRes.speed);
+      setNodeState(pingVideoBadge, pingBarTracks[5], videoRes.state, videoRes.badge, videoRes.speed);
       pingVideoDetail.textContent = !siteOpen ? 'Tutup (Mode Maintenance)' : videoRes.detail;
 
       const shouldCheckApi = forceApiCheck || (pingCycleCount % 3 === 0);
