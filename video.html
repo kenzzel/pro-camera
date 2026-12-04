@@ -18,6 +18,7 @@
       --border-glow: rgba(0, 240, 255, 0.45);
       --blue: #3b82f6;
       --blue-light: #38bdf8;
+      --green: #34d399;
     }
 
     * {
@@ -81,7 +82,7 @@
       border-radius: 999px; font-size: 0.74rem; font-weight: 900;
     }
     .token-pill-blue.exhausted {
-      background: rgba(248, 113, 113, 0.14); color: #fca5a5; border-color: rgba(248, 113, 113, 0.45);
+      background: rgba(52, 211, 153, 0.14); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.45);
     }
 
     .page-title-bar {
@@ -124,7 +125,9 @@
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       font-size: 0.76rem; font-weight: 700; color: #e2e8f0;
     }
-    .account-limit-banner.exhausted { background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.42); color: #fecaca; }
+    .account-limit-banner.exhausted {
+      background: rgba(52, 211, 153, 0.1); border-color: rgba(52, 211, 153, 0.38); color: #a7f3d0;
+    }
     .token-inline-info {
       display: inline-flex; align-items: center; gap: 6px;
     }
@@ -148,7 +151,7 @@
       display: flex; flex-direction: column; align-items: center; gap: 12px;
     }
     .video-empty-state h3 { font-size: 1rem; font-weight: 800; color: #ffffff; }
-    .video-empty-state p { font-size: 0.8rem; color: var(--muted); max-width: 350px; line-height: 1.45; }
+    .video-empty-state p { font-size: 0.8rem; color: var(--muted); max-width: 390px; line-height: 1.5; }
 
     .studio-stage-card {
       width: 100%; background: var(--glass-panel); border: 1.5px solid var(--border-subtle);
@@ -261,21 +264,40 @@
       background: rgba(255, 255, 255, 0.04); border: 1.5px solid rgba(148, 163, 184, 0.35); color: #e2e8f0;
     }
     .status-banner-box.enhanced { border-color: var(--cyan); color: #ffffff; background: rgba(0, 240, 255, 0.06); }
-    .step-ladder-hint { text-align: center; font-size: 0.7rem; font-weight: 700; color: var(--cyan); }
+    .step-ladder-hint { text-align: center; font-size: 0.72rem; font-weight: 700; color: var(--cyan); }
 
     .res-selector-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .res-card-btn {
-      position: relative; background: rgba(255, 255, 255, 0.035); border: 1.5px solid var(--border-subtle);
-      color: var(--muted); padding: 11px 5px 10px; border-radius: 12px;
+      position: relative; background: rgba(255, 255, 255, 0.045); border: 1.5px solid var(--border-subtle);
+      color: #cbd5e1; padding: 18px 5px 10px; border-radius: 12px;
       display: flex; flex-direction: column; align-items: center; gap: 3px;
+      cursor: pointer; transition: all 0.18s ease;
     }
-    .res-card-btn.active { border-color: var(--cyan); color: #ffffff; background: rgba(0, 240, 255, 0.12); }
-    .res-card-btn.completed { border-color: rgba(52, 211, 153, 0.45); color: #6ee7b7; }
-    .res-card-btn.locked { opacity: 0.44; border-style: dashed; }
-    .res-state-badge { position: absolute; top: 5px; right: 5px; font-size: 0.54rem; font-weight: 800; }
-    .res-title { font-size: 0.86rem; font-weight: 800; }
-    .res-tag { font-size: 0.6rem; font-weight: 700; }
-    .res-fps-sub { font-size: 0.62rem; font-weight: 800; }
+    .res-card-btn:hover {
+      border-color: rgba(0, 240, 255, 0.5);
+      background: rgba(0, 240, 255, 0.06);
+    }
+    .res-card-btn.active {
+      border-color: var(--cyan); color: #ffffff;
+      background: rgba(0, 240, 255, 0.15);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.18);
+    }
+    .res-card-btn.insufficient {
+      border-color: rgba(248, 113, 113, 0.35);
+      opacity: 0.78;
+    }
+    .res-state-badge {
+      position: absolute; top: 5px; right: 5px;
+      font-size: 0.54rem; font-weight: 900;
+      padding: 1px 5px; border-radius: 4px;
+      background: rgba(59, 130, 246, 0.24); color: var(--blue-light);
+    }
+    .res-state-badge.free {
+      background: rgba(52, 211, 153, 0.22); color: var(--green);
+    }
+    .res-title { font-size: 0.88rem; font-weight: 900; }
+    .res-tag { font-size: 0.6rem; font-weight: 700; color: var(--muted); }
+    .res-fps-sub { font-size: 0.62rem; font-weight: 800; color: var(--cyan); }
 
     .hd-action-btn {
       width: 100%; padding: 14px 18px; border-radius: 14px; border: none;
@@ -356,7 +378,7 @@
 
     <div class="video-empty-state" id="videoEmptyState">
       <h3 id="emptyTitle">Belum Ada Video Dipilih</h3>
-      <p id="emptyDesc">Ketuk <strong>Pilih Video dari Galeri HP</strong> untuk menajamkan tepi blur, menjaga audio asli tetap jernih, dan meningkatkan resolusi hingga <strong>4K UHD</strong> (1 Token Biru per proses).</p>
+      <p id="emptyDesc">Pilih resolusi bebas: <strong>720p HD (GRATIS)</strong> • <strong>1080p FHD (1 Token)</strong> • <strong>2K QHD (3 Token)</strong> • <strong>4K UHD (4 Token)</strong>.</p>
     </div>
 
     <div class="studio-stage-card" id="studioStageCard">
@@ -425,29 +447,29 @@
             <input type="checkbox" id="watermarkToggle" />
           </label>
 
-          <div class="step-ladder-hint" id="stepLadderHint">Tahap bertingkat: 720p → 1080p → 2K → 4K</div>
+          <div class="step-ladder-hint" id="stepLadderHint">Pilih resolusi target: 720p Gratis • 1080p (1 Token) • 2K (3 Token) • 4K (4 Token)</div>
 
           <div class="res-selector-grid">
             <button class="res-card-btn" data-res="720p" type="button">
-              <span class="res-state-badge" data-badge="720p"></span>
-              <span class="res-title">720p</span><span class="res-tag">HD</span><span class="res-fps-sub">30 FPS</span>
+              <span class="res-state-badge free" data-badge="720p">GRATIS</span>
+              <span class="res-title">720p</span><span class="res-tag">HD</span><span class="res-fps-sub">0 Token</span>
             </button>
-            <button class="res-card-btn" data-res="1080p" type="button">
-              <span class="res-state-badge" data-badge="1080p"></span>
+            <button class="res-card-btn active" data-res="1080p" type="button">
+              <span class="res-state-badge" data-badge="1080p">1 TOKEN</span>
               <span class="res-title">1080p</span><span class="res-tag">FHD</span><span class="res-fps-sub">60 FPS</span>
             </button>
             <button class="res-card-btn" data-res="2k" type="button">
-              <span class="res-state-badge" data-badge="2k"></span>
+              <span class="res-state-badge" data-badge="2k">3 TOKEN</span>
               <span class="res-title">2K</span><span class="res-tag">QHD</span><span class="res-fps-sub">Deep Pass</span>
             </button>
             <button class="res-card-btn" data-res="4k" type="button">
-              <span class="res-state-badge" data-badge="4k"></span>
+              <span class="res-state-badge" data-badge="4k">4 TOKEN</span>
               <span class="res-title">4K</span><span class="res-tag">UHD</span><span class="res-fps-sub">Ultra De-Blur</span>
             </button>
           </div>
 
           <button class="hd-action-btn" id="runHdVideoBtn" type="button">
-            <span id="runHdVideoBtnLabel">Tingkatkan (720p HD • 1 Token)</span>
+            <span id="runHdVideoBtnLabel">Jernihkan & Tingkatkan (1080p FHD • 1 Token)</span>
           </button>
         </div>
 
@@ -474,6 +496,7 @@
     let activeUsername = localStorage.getItem('uhd_account_user') || '';
     let videoTokens = 0;
     let compareViewMode = 'hd';
+    let selectedResKey = '1080p';
 
     let globalConfig = {
       apiKey: 'ht-sUTeg9S_d-OFnrWOBpthlv4TsrpIXAON9p2Sx_olfno',
@@ -490,19 +513,22 @@
     const RING_CIRCUMFERENCE = 2 * Math.PI * 48;
     const MAX_CLIP_SECONDS = 60;
 
-    // Presets dengan kekuatan Super-Resolution De-Blur tinggi + tahap pemrosesan mendalam
+    // Tarif Token & Konfigurasi Resolusi:
+    // 720p = 0 Token (Gratis) | 1080p = 1 Token | 2K = 3 Token | 4K = 4 Token
     const RES_PRESETS = {
       '720p': {
         key: '720p', rank: 720, label: '720p', tag: 'HD', fps: 30,
+        tokenCost: 0,
         targetLong: 1280, targetShort: 720,
         sharpAmount: 1.55, denoiseStrength: 0.45, microDetail: 0.75, clarityBoost: 0.14,
         bitrate: 8500000, deepMode: false,
         prepStages: [
-          { pct: 16, pill: 'TAHAP 1 / 2 • ANALISA KETAJAMAN', msg: 'Mendeteksi area buram & tepi objek video...', ms: 700 }
+          { pct: 16, pill: 'TAHAP 1 / 2 • ANALISA KETAJAMAN (GRATIS)', msg: 'Mendeteksi area buram & tepi objek video...', ms: 700 }
         ]
       },
       '1080p': {
         key: '1080p', rank: 1080, label: '1080p', tag: 'FHD', fps: 60,
+        tokenCost: 1,
         targetLong: 1920, targetShort: 1080,
         sharpAmount: 1.95, denoiseStrength: 0.6, microDetail: 1.05, clarityBoost: 0.18,
         bitrate: 13000000, deepMode: false,
@@ -512,6 +538,7 @@
       },
       '2k': {
         key: '2k', rank: 1440, label: '2K', tag: 'QHD', fps: 60,
+        tokenCost: 3,
         targetLong: 2560, targetShort: 1440,
         sharpAmount: 2.35, denoiseStrength: 0.78, microDetail: 1.35, clarityBoost: 0.22,
         bitrate: 18000000, deepMode: true,
@@ -523,6 +550,7 @@
       },
       '4k': {
         key: '4k', rank: 2160, label: '4K', tag: 'UHD', fps: 60,
+        tokenCost: 4,
         targetLong: 3840, targetShort: 2160,
         sharpAmount: 2.75, denoiseStrength: 0.92, microDetail: 1.65, clarityBoost: 0.26,
         bitrate: 24000000, deepMode: true,
@@ -609,7 +637,6 @@
     let currentVideo = null;
     let isSwitchingSource = false;
 
-    // Web Audio Graph tunggal untuk menangkap audio video tanpa mengeluarkan suara ke speaker HP saat render
     let sharedAudioCtx = null;
     let sharedMediaSource = null;
     let sharedAudioDest = null;
@@ -622,7 +649,6 @@
           sharedAudioCtx = new AudioCtx();
           sharedMediaSource = sharedAudioCtx.createMediaElementSource(videoEl);
           sharedAudioDest = sharedAudioCtx.createMediaStreamDestination();
-          // Hubungkan HANYA ke MediaStreamDestination (bukan ke sharedAudioCtx.destination) agar tidak berbunyi saat diproses
           sharedMediaSource.connect(sharedAudioDest);
         }
         if (sharedAudioCtx.state === 'suspended') {
@@ -635,14 +661,12 @@
       }
     }
 
-    // Binary WebM EBML Duration Injector (menulis durasi asli langsung ke header WebM agar tidak 00:00 di Galeri HP)
     async function injectWebmDuration(webmBlob, durationMs) {
       try {
         const buf = await webmBlob.arrayBuffer();
         const bytes = new Uint8Array(buf);
-        const len = Math.min(bytes.length, 4096); // Header Info selalu di 4KB pertama
+        const len = Math.min(bytes.length, 4096);
 
-        // Cari elemen EBML Info ID: 0x15 0x49 0xA9 0x66
         let infoPos = -1;
         for (let i = 0; i < len - 12; i++) {
           if (bytes[i] === 0x15 && bytes[i + 1] === 0x49 && bytes[i + 2] === 0xA9 && bytes[i + 3] === 0x66) {
@@ -652,7 +676,6 @@
         }
         if (infoPos === -1) return webmBlob;
 
-        // Baca ukuran elemen Info (VINT)
         let pos = infoPos + 4;
         const firstVint = bytes[pos];
         let vintLen = 1;
@@ -668,14 +691,12 @@
         pos += vintLen;
         const infoEnd = Math.min(bytes.length, pos + infoSize);
 
-        // Cari TimecodeScale (0x2A 0xD7 0xB1) dan Duration (0x44 0x89) di dalam Info
-        let timecodeScale = 1000000; // default 1ms
+        let timecodeScale = 1000000;
         let durationValuePos = -1;
         let durationByteLen = 0;
 
         let cursor = pos;
         while (cursor < infoEnd - 4) {
-          // TimecodeScale ID: 2A D7 B1
           if (bytes[cursor] === 0x2A && bytes[cursor + 1] === 0xD7 && bytes[cursor + 2] === 0xB1) {
             const sz = bytes[cursor + 3] & 0x7F;
             let val = 0;
@@ -684,7 +705,6 @@
             cursor += 4 + sz;
             continue;
           }
-          // Duration ID: 44 89
           if (bytes[cursor] === 0x44 && bytes[cursor + 1] === 0x89) {
             const sz = bytes[cursor + 2] & 0x7F;
             durationValuePos = cursor + 3;
@@ -696,7 +716,6 @@
 
         const scaledDuration = (durationMs * 1000000) / timecodeScale;
 
-        // Jika tag Duration sudah ada, timpa nilainya langsung
         if (durationValuePos !== -1 && (durationByteLen === 4 || durationByteLen === 8)) {
           const dv = new DataView(buf);
           if (durationByteLen === 4) dv.setFloat32(durationValuePos, scaledDuration, false);
@@ -704,15 +723,13 @@
           return new Blob([buf], { type: webmBlob.type });
         }
 
-        // Jika tag Duration belum ada di dalam Info, sisipkan tag Duration (44 89 88 + 8-byte float64)
         if (vintLen === 8 && infoSize + 11 < 0x00FFFFFFFFFFFFFF) {
           const durElement = new Uint8Array(11);
           durElement[0] = 0x44;
           durElement[1] = 0x89;
-          durElement[2] = 0x88; // size = 8
+          durElement[2] = 0x88;
           new DataView(durElement.buffer).setFloat64(3, scaledDuration, false);
 
-          // Perbarui ukuran Info (8-byte VINT)
           const newInfoSize = infoSize + 11;
           const sizeBytes = new Uint8Array(8);
           let tmp = newInfoSize;
@@ -720,7 +737,7 @@
             sizeBytes[b] = tmp & 0xFF;
             tmp = Math.floor(tmp / 256);
           }
-          sizeBytes[0] |= 0x01; // VINT marker untuk 8 byte
+          sizeBytes[0] |= 0x01;
 
           const out = new Uint8Array(bytes.length + 11);
           out.set(bytes.subarray(0, infoPos + 4), 0);
@@ -733,7 +750,6 @@
       return webmBlob;
     }
 
-    // Super-Resolution WebGL Shader Pipeline (Pre-DeBlur + Edge-Directed Sharpen + Clarity Detail Boost)
     const glSharpener = (() => {
       const gl1 = glPass1Canvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
       const gl2 = glShaderCanvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
@@ -748,7 +764,6 @@
         }
       `;
 
-      // Pass 1: Pre-Upscale De-Blur & Compression Artifact Removal pada resolusi asli
       const fsDenoiseSource = `
         precision highp float;
         varying vec2 vUv;
@@ -779,13 +794,11 @@
             wSum += w;
           }
           vec3 clean = sum / wSum;
-          // Pre-sharpen ringan sebelum diperbesar agar garis batas kontras
           vec3 preSharp = clamp(c + (c - clean) * 0.65, 0.0, 1.0);
           gl_FragColor = vec4(mix(clean, preSharp, 0.55), 1.0);
         }
       `;
 
-      // Pass 2: Multi-Scale De-Blur, Edge Reconstruction & Micro-Detail Clarity
       const fsSharpenSource = `
         precision highp float;
         varying vec2 vUv;
@@ -817,15 +830,12 @@
           vec3 wW = texture2D(uTex, vUv + vec2(-step3.x, 0.0)).rgb;
           vec3 wE = texture2D(uTex, vUv + vec2( step3.x, 0.0)).rgb;
 
-          // 1. Detail frekuensi sangat halus (tekstur kulit, rambut, kain)
           vec3 fineBlur = (n + s + w + e) * 0.25;
           vec3 fineFreq = c - fineBlur;
 
-          // 2. Ketajaman tepi objek (de-blur garis wajah, mata, tulisan)
           vec3 edgeBlur = (n + s + w + e) * 0.16 + (nw + ne + sw + se) * 0.09;
           vec3 edgeFreq = c - edgeBlur;
 
-          // 3. Clarity lokal (menghilangkan kesan berkabut/kusam tanpa mengubah kecerahan rata-rata)
           vec3 wideBlur = (wN + wS + wW + wE) * 0.15 + edgeBlur * 0.40;
           vec3 clarityFreq = c - wideBlur;
 
@@ -889,7 +899,6 @@
         render(videoEl, srcW, srcH, outW, outH, sharpAmount, denoiseStrength, microDetail, clarityBoost) {
           let sourceForPass2 = videoEl;
 
-          // Selalu jalankan Pass 1 pada semua resolusi agar buram awal dibersihkan sebelum upscale
           if (pipe1 && srcW > 0 && srcH > 0) {
             if (glPass1Canvas.width !== srcW || glPass1Canvas.height !== srcH) {
               glPass1Canvas.width = srcW;
@@ -1112,39 +1121,40 @@
 
     function syncVideoTokenUI() {
       headerTokenCount.textContent = `${videoTokens} TOKEN`;
+      uploadVideoBtn.disabled = false;
+      uploadVideoBtnLabel.textContent = 'Pilih Video dari Galeri HP';
 
       if (videoTokens <= 0) {
         headerTokenPill.classList.add('exhausted');
         accountLimitBanner.classList.add('exhausted');
-        accountLimitMsg.textContent = `Token HD Video habis (0). Klaim token harian gratis di halaman utama!`;
-        uploadVideoBtn.disabled = true;
-        uploadVideoBtnLabel.textContent = 'Token Habis — Klaim Token di Home';
-        emptyTitle.textContent = 'Token HD Video Habis (0 Token)';
-        emptyDesc.innerHTML = `Kembali ke <strong>Halaman Utama</strong> untuk mengklaim <strong>+3 Token HD Video</strong> harian gratis atau tukar kode promo.`;
+        accountLimitMsg.textContent = `Saldo 0 Token — 720p HD tetap GRATIS! (Klaim token di Home untuk 1080p/2K/4K)`;
       } else {
         headerTokenPill.classList.remove('exhausted');
         accountLimitBanner.classList.remove('exhausted');
-        accountLimitMsg.textContent = `Saldo Token HD Video Anda: ${videoTokens} Token (1 Token / video)`;
-        uploadVideoBtn.disabled = false;
-        uploadVideoBtnLabel.textContent = 'Pilih Video dari Galeri HP';
-        emptyTitle.textContent = 'Belum Ada Video Dipilih';
-        emptyDesc.innerHTML = `Ketuk <strong>Pilih Video dari Galeri HP</strong> untuk menajamkan tepi blur, menjaga audio asli tetap jernih, dan meningkatkan resolusi hingga <strong>4K UHD</strong> (1 Token Biru per proses).`;
+        accountLimitMsg.textContent = `Saldo: ${videoTokens} Token • 720p Gratis | 1080p (1) | 2K (3) | 4K (4)`;
       }
+
+      emptyTitle.textContent = 'Belum Ada Video Dipilih';
+      emptyDesc.innerHTML = `Semua resolusi terbuka bebas: <strong>720p HD (GRATIS)</strong> • <strong>1080p FHD (1 Token)</strong> • <strong>2K QHD (3 Token)</strong> • <strong>4K UHD (4 Token)</strong>.`;
     }
 
-    async function consumeAccountVideoToken() {
-      const res = await fetch('/api/limit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'consume', username: activeUsername, type: 'video' })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        videoTokens = 0;
-        syncVideoTokenUI();
-        throw new Error(data.error || 'Token habis');
+    // Potong token sesuai biaya resolusi (cost = 1, 3, atau 4; jika 0 tidak perlu panggil server)
+    async function consumeAccountVideoTokens(cost) {
+      if (cost <= 0) return;
+      for (let i = 0; i < cost; i++) {
+        const res = await fetch('/api/limit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'consume', username: activeUsername, type: 'video' })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          videoTokens = typeof data.videoTokens === 'number' ? data.videoTokens : 0;
+          syncVideoTokenUI();
+          throw new Error(data.error || 'Token tidak mencukupi');
+        }
+        videoTokens = typeof data.videoTokens === 'number' ? data.videoTokens : Math.max(0, videoTokens - 1);
       }
-      videoTokens = typeof data.videoTokens === 'number' ? data.videoTokens : Math.max(0, videoTokens - 1);
       syncVideoTokenUI();
     }
 
@@ -1279,55 +1289,35 @@
       return { shortName: '360p', fullName: '360p', rank: 360, dims };
     }
 
-    function getNextAllowedStepKey(currentRank) {
-      if (currentRank < 720) return '720p';
-      if (currentRank < 1080) return '1080p';
-      if (currentRank < 1440) return '2k';
-      if (currentRank < 2160) return '4k';
-      return null;
-    }
-
-    function getCurrentVideoRank() {
-      if (!currentVideo) return 480;
-      if (currentVideo.isHD && currentVideo.outInfo) return currentVideo.outInfo.rank;
-      if (currentVideo.origInfo) return currentVideo.origInfo.rank;
-      return 480;
-    }
-
-    function syncStepLadderUI() {
-      const currentRank = getCurrentVideoRank();
-      const nextAllowedKey = getNextAllowedStepKey(currentRank);
-
+    // Semua kartu resolusi terbuka bebas untuk dipilih kapan saja
+    function syncResolutionCardsUI() {
       resCardBtns.forEach(btn => {
         const key = btn.dataset.res;
         const preset = RES_PRESETS[key];
-        const badgeEl = btn.querySelector('.res-state-badge');
-        btn.classList.remove('active', 'locked', 'completed');
         if (!preset) return;
-        if (currentRank >= preset.rank) {
-          btn.classList.add('completed');
-          if (badgeEl) badgeEl.textContent = '✓';
-        } else if (key === nextAllowedKey) {
-          btn.classList.add('active');
-          if (badgeEl) badgeEl.textContent = 'TAHAP INI';
-        } else {
-          btn.classList.add('locked');
-          if (badgeEl) badgeEl.textContent = 'KUNCI';
-        }
+
+        btn.classList.toggle('active', key === selectedResKey);
+        btn.classList.toggle('insufficient', preset.tokenCost > videoTokens);
       });
 
-      if (!nextAllowedKey) {
-        stepLadderHint.textContent = 'Resolusi maksimal 4K UHD sudah tercapai.';
-      } else {
-        const currentLabel = currentVideo && (currentVideo.outInfo || currentVideo.origInfo)
-          ? (currentVideo.outInfo || currentVideo.origInfo).shortName : 'Asli';
-        const nextPreset = RES_PRESETS[nextAllowedKey];
-        stepLadderHint.textContent = `Tahap saat ini: ${currentLabel} → ${nextPreset.label} ${nextPreset.tag}`;
-      }
+      const activePreset = RES_PRESETS[selectedResKey] || RES_PRESETS['1080p'];
+      const costText = activePreset.tokenCost === 0 ? 'GRATIS (0 Token)' : `${activePreset.tokenCost} Token`;
+      stepLadderHint.textContent = `Target dipilih: ${activePreset.label} ${activePreset.tag} • Biaya: ${costText}`;
+      updateActionButtonLabel();
     }
 
+    resCardBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (isProcessing) return;
+        const key = btn.dataset.res;
+        if (!RES_PRESETS[key]) return;
+        selectedResKey = key;
+        syncResolutionCardsUI();
+      });
+    });
+
     function openVideoGalleryPicker() {
-      if (isProcessing || videoTokens <= 0) return;
+      if (isProcessing) return;
       videoFileInput.click();
     }
 
@@ -1335,7 +1325,6 @@
     changeVideoBtn.addEventListener('click', openVideoGalleryPicker);
 
     videoFileInput.addEventListener('change', (e) => {
-      if (videoTokens <= 0) return;
       const file = e.target.files?.[0];
       if (!file) return;
 
@@ -1348,6 +1337,8 @@
       const extMatch = file.name.match(/\.([a-zA-Z0-9]+)$/);
       const origExt = extMatch ? extMatch[1].toLowerCase() : 'mp4';
 
+      // Default otomatis ke 720p Gratis jika token 0, atau 1080p jika punya token
+      selectedResKey = videoTokens > 0 ? '1080p' : '720p';
       compareViewMode = 'hd';
       currentVideo = {
         name: file.name, originalUrl, enhancedUrl: null, isHD: false,
@@ -1391,52 +1382,38 @@
         currentVideo.origWidth = vw;
         currentVideo.origHeight = vh;
         currentVideo.origInfo = classifyVideoResolution(vw, vh);
-        syncStepLadderUI();
         videoMetaBadge.textContent = `ASLI • ${currentVideo.origInfo.fullName} (${vw}×${vh})`;
         videoMetaBadge.classList.remove('hd');
 
-        const nextKey = getNextAllowedStepKey(currentVideo.origInfo.rank);
-        if (!nextKey) {
-          currentVideo.statusText = `Video asli sudah ${currentVideo.origInfo.fullName} (${vw}×${vh}) — resolusi maksimal.`;
-        } else {
-          const nextPreset = RES_PRESETS[nextKey];
-          currentVideo.statusText = `Terdeteksi Asli: ${currentVideo.origInfo.fullName} (${vw}×${vh}). Tahap berikut: ${nextPreset.label} ${nextPreset.tag}.`;
-        }
+        currentVideo.statusText = `Terdeteksi Asli: ${currentVideo.origInfo.fullName} (${vw}×${vh}). Silakan pilih resolusi target di bawah.`;
         stageStatusText.textContent = currentVideo.statusText;
-        updateActionButtonLabel();
+        syncResolutionCardsUI();
       } else if (currentVideo.isHD && vw > 0 && vh > 0) {
         const actualOut = classifyVideoResolution(vw, vh);
         currentVideo.outInfo = actualOut;
-        syncStepLadderUI();
         if (compareViewMode === 'hd') {
           videoMetaBadge.textContent = `${actualOut.fullName} (${vw}×${vh})`;
           videoMetaBadge.classList.add('hd');
         }
         stageStatusText.textContent = currentVideo.statusText;
-        updateActionButtonLabel();
+        syncResolutionCardsUI();
       }
     });
 
     function updateActionButtonLabel() {
-      if (videoTokens <= 0) {
-        runHdVideoBtn.disabled = true;
-        runHdVideoBtnLabel.textContent = 'Token HD Video Habis (0 Token)';
-        return;
-      }
-
-      const nextKey = getNextAllowedStepKey(getCurrentVideoRank());
+      const preset = RES_PRESETS[selectedResKey] || RES_PRESETS['1080p'];
       const currentInfo = currentVideo ? (currentVideo.outInfo || currentVideo.origInfo) : null;
       const fromShort = currentInfo ? currentInfo.shortName : '';
 
-      if (!nextKey) {
+      if (preset.tokenCost > videoTokens) {
         runHdVideoBtn.disabled = true;
-        runHdVideoBtnLabel.textContent = `Sudah Resolusi Maksimal (${fromShort || '4K UHD'})`;
+        runHdVideoBtnLabel.textContent = `Token Kurang untuk ${preset.label} (Butuh ${preset.tokenCost} Token • Saldo ${videoTokens})`;
         return;
       }
 
       runHdVideoBtn.disabled = false;
-      const preset = RES_PRESETS[nextKey];
-      runHdVideoBtnLabel.textContent = `Jernihkan & Tingkatkan (${fromShort ? fromShort + ' → ' : ''}${preset.label} ${preset.tag} • 1 Token)`;
+      const costBadge = preset.tokenCost === 0 ? 'GRATIS' : `${preset.tokenCost} Token`;
+      runHdVideoBtnLabel.textContent = `Jernihkan & Tingkatkan (${fromShort ? fromShort + ' → ' : ''}${preset.label} ${preset.tag} • ${costBadge})`;
     }
 
     function renderVideoPage() {
@@ -1493,8 +1470,7 @@
           videoMetaBadge.textContent = `ASLI • ${currentVideo.origInfo.fullName} (${currentVideo.origInfo.dims})`;
           videoMetaBadge.classList.remove('hd');
         }
-        syncStepLadderUI();
-        updateActionButtonLabel();
+        syncResolutionCardsUI();
       }
 
       syncPlayStopButtonUI();
@@ -1528,7 +1504,6 @@
       });
     }
 
-    // Prioritaskan WebM VP8/VP9 dengan Opus audio karena header durasinya dapat di-patch secara presisi (tidak 00:00)
     function getSafeMimeTypes() {
       return [
         'video/webm;codecs=vp8,opus',
@@ -1600,7 +1575,6 @@
         hiddenSourceVideo.pause();
         hiddenSourceVideo.removeAttribute('src');
         hiddenSourceVideo.load();
-        // JANGAN di-mute agar audio mengalir ke Web Audio API (suara sudah dibisukan dari speaker via AudioContext)
         hiddenSourceVideo.muted = false;
         hiddenSourceVideo.volume = 1.0;
         hiddenSourceVideo.playsInline = true;
@@ -1646,7 +1620,6 @@
             const combinedStream = new MediaStream();
             canvasStream.getVideoTracks().forEach(t => combinedStream.addTrack(t));
 
-            // Tangkap audio asli lewat Web Audio API sehingga 100% terekam bersama video tanpa terdengar di speaker saat render
             if (withAudio) {
               const webAudioTrack = getAudioCaptureTrack(hiddenSourceVideo);
               if (webAudioTrack) {
@@ -1715,7 +1688,6 @@
 
               let blob = new Blob(chunks, { type: finalMime });
 
-              // Tulis metadata durasi biner ke header WebM agar tidak tampil 00:00 setelah didownload
               if (outExt === 'webm') {
                 blob = await injectWebmDuration(blob, recordedDurationMs);
               }
@@ -1769,7 +1741,6 @@
 
             const beginPlaybackAndRecord = () => {
               hiddenSourceVideo.onseeked = null;
-              // PlaybackRate 1.0 menjaga sinkronisasi audio asli & durasi rekaman agar 100% akurat
               hiddenSourceVideo.playbackRate = 1.0;
               recordStartedAt = performance.now();
               recorder.start(400);
@@ -1794,16 +1765,14 @@
 
     runHdVideoBtn.addEventListener('click', async () => {
       if (!currentVideo || isProcessing) return;
-      if (videoTokens <= 0) {
-        currentVideo.statusText = 'Token HD Video habis (0). Klaim token harian di halaman utama.';
+
+      const preset = RES_PRESETS[selectedResKey] || RES_PRESETS['1080p'];
+      if (preset.tokenCost > videoTokens) {
+        currentVideo.statusText = `Saldo token tidak cukup untuk ${preset.label} (butuh ${preset.tokenCost} Token, saldo ${videoTokens}). Gunakan 720p HD yang Gratis!`;
         renderVideoPage();
         return;
       }
 
-      const nextAllowedKey = getNextAllowedStepKey(getCurrentVideoRank());
-      if (!nextAllowedKey) return;
-
-      const preset = RES_PRESETS[nextAllowedKey];
       const currentInfo = currentVideo.outInfo || currentVideo.origInfo;
       const fromShort = currentInfo ? currentInfo.shortName : 'Asli';
       const inputVideoUrl = currentVideo.enhancedUrl || currentVideo.originalUrl;
@@ -1812,7 +1781,7 @@
       isProcessing = true;
       loadingHeadlineText.textContent = preset.deepMode
         ? `DEEP DE-BLUR ${preset.label} ${preset.tag}...`
-        : 'VIDEO SEDANG DIPROSES...';
+        : `MEMPROSES ${preset.label} ${preset.tag}...`;
       loadingStagePill.textContent = preset.prepStages[0].pill;
       loadingSubtext.textContent = preset.prepStages[0].msg;
       stageVideoPlayer.pause();
@@ -1821,7 +1790,6 @@
       setVideoProgress(1);
       renderVideoPage();
 
-      // Inisialisasi Web Audio Context saat tombol diklik (user gesture) agar audio diizinkan browser
       getAudioCaptureTrack(hiddenSourceVideo);
 
       let prevPct = 1;
@@ -1868,7 +1836,9 @@
         loadingStagePill.textContent = 'FINALISASI • PENGUNCIAN HEADER DURASI & DETAIL';
         loadingSubtext.textContent = 'Menulis metadata durasi video & mengunci ketajaman akhir...';
         await animateProgressSmoothly(86, 94, preset.deepMode ? 2200 : 500);
-        await consumeAccountVideoToken();
+
+        // Potong token sesuai biaya resolusi (0 untuk 720p, 1 untuk 1080p, 3 untuk 2K, 4 untuk 4K)
+        await consumeAccountVideoTokens(preset.tokenCost);
 
         if (currentVideo.enhancedUrl) URL.revokeObjectURL(currentVideo.enhancedUrl);
         const actualOut = classifyVideoResolution(result.width, result.height);
@@ -1898,7 +1868,8 @@
         await animateProgressSmoothly(94, 100, preset.deepMode ? 1000 : 350);
 
         const cloudNote = savedCloud ? ' • Tersimpan di Riwayat Akun' : '';
-        currentVideo.statusText = `Tajam & Jernih + Audio: ${origLabel} → ${actualOut.fullName}${cloudNote}. Sisa Token Video: ${videoTokens}.`;
+        const costInfo = preset.tokenCost === 0 ? 'Gratis (0 Token)' : `-${preset.tokenCost} Token`;
+        currentVideo.statusText = `Tajam & Jernih + Audio: ${origLabel} → ${actualOut.fullName} (${costInfo})${cloudNote}. Sisa Token: ${videoTokens}.`;
       } catch (err) {
         const reason = err && err.message ? ` (${err.message})` : '';
         currentVideo.statusText = `Gagal memproses video di perangkat ini${reason}.`;
