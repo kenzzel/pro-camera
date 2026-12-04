@@ -5,7 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#040609" />
   <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icon512.png" />
+  <link rel="apple-touch-icon" href="icon512.png" />
   <title>Masuk Akun — Ultra-HD Studio by kenzz</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-obsidian: #040609;
@@ -83,6 +87,26 @@
     .card h2 { font-size: 1.02rem; font-weight: 800; color: #ffffff; }
     .card p.desc { font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
 
+    /* Tombol Social Login (Google & GitHub) */
+    .social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .social-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 12px; border-radius: 12px;
+      border: 1.5px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.05); color: #ffffff;
+      font-size: 0.8rem; font-weight: 800; cursor: pointer;
+    }
+    .social-btn:active { transform: scale(0.98); }
+    .social-btn.google { border-color: rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.08); }
+
+    .divider-row {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.7rem; font-weight: 700; color: var(--muted);
+    }
+    .divider-row::before, .divider-row::after {
+      content: ""; flex: 1; height: 1px; background: var(--border-subtle);
+    }
+
     .tab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .tab-btn {
       padding: 10px; border-radius: 11px; border: 1.5px solid var(--border-subtle);
@@ -106,6 +130,11 @@
     }
     .primary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .auth-error { font-size: 0.76rem; font-weight: 700; color: #f87171; text-align: center; min-height: 18px; }
+
+    .privacy-note {
+      font-size: 0.68rem; color: var(--muted); text-align: center; line-height: 1.4;
+    }
+    .privacy-note a { color: var(--cyan); text-decoration: underline; }
 
     .hidden { display: none !important; }
   </style>
@@ -133,8 +162,30 @@
 
   <main class="container">
     <section class="card" id="authGateCard">
-      <h2>Masuk atau Daftar Akun Studio</h2>
-      <p class="desc">Masuk untuk mengakses restorasi foto & video hingga 4K Ultra-HD serta klaim Token Harian gratis.</p>
+      <h2>Masuk ke Ultra-HD Studio</h2>
+      <p class="desc">Masuk instan menggunakan Google, Email, atau akun Studio untuk klaim Token Harian gratis.</p>
+
+      <!-- Login Instan via Google & GitHub -->
+      <div class="social-grid">
+        <button class="social-btn google" id="googleLoginBtn" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24">
+            <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+            <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.8z"/>
+            <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.1 7.4 24 12 24z"/>
+          </svg>
+          <span>Google</span>
+        </button>
+
+        <button class="social-btn" id="githubLoginBtn" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.3 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3z"/>
+          </svg>
+          <span>GitHub</span>
+        </button>
+      </div>
+
+      <div class="divider-row">atau gunakan Email / Username</div>
 
       <div class="tab-row">
         <button class="tab-btn active" id="tabLoginBtn" type="button">Masuk Akun</button>
@@ -142,22 +193,26 @@
       </div>
 
       <div class="input-group">
-        <label>Username (3–20 huruf/angka)</label>
-        <input type="text" id="usernameInput" placeholder="contoh: kenzz01" autocomplete="username" />
+        <label>Email atau Username</label>
+        <input type="text" id="usernameInput" placeholder="nama@email.com atau kenzz01" autocomplete="username" />
       </div>
 
       <div class="input-group">
-        <label>Password Akun</label>
-        <input type="password" id="passwordInput" placeholder="Minimal 4 karakter..." autocomplete="current-password" />
+        <label>Password</label>
+        <input type="password" id="passwordInput" placeholder="Minimal 6 karakter..." autocomplete="current-password" />
       </div>
 
       <div class="input-group hidden" id="pinGroup">
-        <label>PIN Akses Studio (Khusus Daftar Baru)</label>
+        <label>PIN Akses Studio (Opsional jika pakai Email)</label>
         <input type="password" id="pinInput" placeholder="Masukkan PIN akses..." />
       </div>
 
       <button class="primary-btn" id="authSubmitBtn" type="button">Masuk ke Studio</button>
       <div class="auth-error" id="authErrorMsg"></div>
+
+      <p class="privacy-note">
+        Dengan masuk atau mendaftar, Anda menyetujui <a href="privacy.html">Kebijakan Privasi</a> Ultra-HD Studio.
+      </p>
     </section>
   </main>
 
@@ -166,6 +221,12 @@
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
 
+    const SUPABASE_URL = 'https://lzsxuqjpuxowtywrwimt.supabase.co';
+    const SUPABASE_ANON_KEY = 'ISI_ANON_KEY_SUPABASE_KAMU';
+    const sbClient = (window.supabase && !SUPABASE_ANON_KEY.startsWith('ISI_'))
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
     let authMode = 'login';
 
     const maintenanceOverlay = document.getElementById('maintenanceOverlay');
@@ -173,6 +234,8 @@
     const announcementBar = document.getElementById('announcementBar');
     const announcementText = document.getElementById('announcementText');
 
+    const googleLoginBtn = document.getElementById('googleLoginBtn');
+    const githubLoginBtn = document.getElementById('githubLoginBtn');
     const tabLoginBtn = document.getElementById('tabLoginBtn');
     const tabRegisterBtn = document.getElementById('tabRegisterBtn');
     const usernameInput = document.getElementById('usernameInput');
@@ -195,22 +258,100 @@
     tabRegisterBtn.addEventListener('click', () => setAuthMode('register'));
     setAuthMode('login');
 
+    // Sinkronkan akun Email / Google / GitHub ke sistem token /api/limit
+    async function syncOAuthUserToStudio(user) {
+      const email = user.email || '';
+      const rawName = (user.user_metadata?.full_name || email.split('@')[0] || 'user')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '')
+        .slice(0, 16) || 'user';
+
+      const avatarUrl = user.user_metadata?.avatar_url || '';
+      if (avatarUrl) {
+        localStorage.setItem(`uhd_avatar_${rawName}`, avatarUrl);
+      }
+
+      await fetch('/api/limit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'oauth_sync',
+          username: rawName,
+          email: email
+        })
+      }).catch(() => {});
+
+      localStorage.setItem('uhd_account_user', rawName);
+      window.location.replace('index.html');
+    }
+
+    // Login dengan Google / GitHub
+    async function handleSocialLogin(provider) {
+      if (!sbClient) {
+        authErrorMsg.textContent = 'Isi SUPABASE_ANON_KEY terlebih dahulu di kode login.html.';
+        return;
+      }
+      authErrorMsg.textContent = '';
+      const { error } = await sbClient.auth.signInWithOAuth({
+        provider: provider,
+        options: {
+          redirectTo: window.location.origin + '/login.html'
+        }
+      });
+      if (error) authErrorMsg.textContent = error.message;
+    }
+
+    googleLoginBtn.addEventListener('click', () => handleSocialLogin('google'));
+    githubLoginBtn.addEventListener('click', () => handleSocialLogin('github'));
+
+    // Login dengan Email (via Supabase) atau Username (via /api/limit)
     async function handleAuthSubmit() {
-      const username = usernameInput.value.trim().toLowerCase();
+      const identifier = usernameInput.value.trim().toLowerCase();
       const password = passwordInput.value;
       const pin = pinInput.value.trim();
+
+      if (!identifier || !password) {
+        authErrorMsg.textContent = 'Isi email/username dan password terlebih dahulu.';
+        return;
+      }
 
       authErrorMsg.textContent = '';
       authSubmitBtn.disabled = true;
       authSubmitBtn.textContent = 'Memproses...';
 
       try {
+        if (identifier.includes('@')) {
+          if (!sbClient) throw new Error('Isi SUPABASE_ANON_KEY terlebih dahulu untuk login Email.');
+
+          if (authMode === 'register') {
+            const { data, error } = await sbClient.auth.signUp({
+              email: identifier,
+              password: password
+            });
+            if (error) throw error;
+            if (data.user) {
+              await syncOAuthUserToStudio(data.user);
+              return;
+            }
+          } else {
+            const { data, error } = await sbClient.auth.signInWithPassword({
+              email: identifier,
+              password: password
+            });
+            if (error) throw error;
+            if (data.user) {
+              await syncOAuthUserToStudio(data.user);
+              return;
+            }
+          }
+        }
+
         const res = await fetch('/api/limit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             action: authMode,
-            username,
+            username: identifier,
             password,
             pin
           })
@@ -218,10 +359,8 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Gagal autentikasi');
 
-        const activeUsername = data.username || username;
+        const activeUsername = data.username || identifier;
         localStorage.setItem('uhd_account_user', activeUsername);
-
-        // Arahkan langsung ke index.html setelah sesi tersimpan
         window.location.replace('index.html');
       } catch (err) {
         authErrorMsg.textContent = err.message;
@@ -239,6 +378,14 @@
     });
 
     window.addEventListener('DOMContentLoaded', async () => {
+      if (sbClient) {
+        const { data: { session } } = await sbClient.auth.getSession();
+        if (session && session.user) {
+          await syncOAuthUserToStudio(session.user);
+          return;
+        }
+      }
+
       try {
         const cfgRes = await fetch('/api/config');
         if (cfgRes.ok) {
@@ -255,7 +402,6 @@
         }
       } catch (e) {}
 
-      // Jika sudah pernah login & akun masih valid, langsung alihkan ke index.html
       const savedUser = localStorage.getItem('uhd_account_user') || '';
       if (savedUser) {
         try {
