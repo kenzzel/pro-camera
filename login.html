@@ -222,7 +222,7 @@
     }
 
     const SUPABASE_URL = 'https://lzsxuqjpuxowtywrwimt.supabase.co';
-    const SUPABASE_ANON_KEY = 'ISI_ANON_KEY_SUPABASE_KAMU';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6c3h1cWpwdXhvd3R5d3J3aW10Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5NjI3MTUyNCwiZXhwIjoyMTExODQ3NTI0fQ.Ld1bKNYkUpBFRrEkUDDEgnN6bQPwLMBLDdOHXo30lHs';
     const sbClient = (window.supabase && !SUPABASE_ANON_KEY.startsWith('ISI_'))
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
