@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#040609" />
   <link rel="manifest" href="manifest.json" />
   <title>HD Video Studio — by kenzz</title>
+  <script src="storage-helper.js"></script>
   <style>
     :root {
       --bg-obsidian: #040609;
@@ -58,7 +59,6 @@
     .maintenance-box h2 { font-size: 1.05rem; font-weight: 800; color: #fca5a5; }
     .maintenance-box p { font-size: 0.82rem; color: #cbd5e1; line-height: 1.5; }
 
-    /* OLED Black Saver Mode saat render panjang */
     .oled-saver-overlay {
       position: fixed; inset: 0; z-index: 9500;
       background: #000000; color: #94a3b8;
@@ -164,7 +164,6 @@
     .video-empty-state h3 { font-size: 1rem; font-weight: 800; color: #ffffff; }
     .video-empty-state p { font-size: 0.8rem; color: var(--muted); max-width: 420px; line-height: 1.55; }
 
-    /* Batch Queue Strip */
     .queue-bar-wrap {
       width: 100%; background: var(--glass-panel); border: 1.5px solid var(--border-subtle);
       border-radius: 16px; padding: 10px 12px; margin-bottom: 12px;
@@ -306,7 +305,6 @@
     .trim-card input[type="range"] { width: 100%; accent-color: #00f0ff; }
     .trim-hint { font-size: 0.69rem; color: #e2e8f0; }
 
-    /* Toggles Row (Stabilizer + Watermark) */
     .toggles-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .wm-toggle-label {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
@@ -315,7 +313,6 @@
     }
     .wm-toggle-label input { accent-color: #00f0ff; width: 16px; height: 16px; flex-shrink: 0; }
 
-    /* Style Preset Selector */
     .section-mini-label { font-size: 0.71rem; font-weight: 800; color: var(--muted); letter-spacing: 0.03em; }
     .style-preset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
     .style-card-btn {
@@ -401,7 +398,6 @@
     </div>
   </div>
 
-  <!-- OLED Black Screen Saver Overlay -->
   <div class="oled-saver-overlay" id="oledSaverOverlay">
     <div class="oled-saver-clock" id="oledSaverPercent">0%</div>
     <div class="oled-saver-info" id="oledSaverDetail">Merender frame presisi di latar depan... Layar diredupkan untuk menghemat baterai & suhu HP.</div>
@@ -447,7 +443,6 @@
       <span class="account-tag" id="accountUserTag">@tamu</span>
     </div>
 
-    <!-- Multiple file selection untuk Batch Queue -->
     <input type="file" id="videoFileInput" accept="video/*" multiple style="display: none;" />
     <div class="video-top-bar" id="videoTopBar">
       <button class="gallery-upload-btn" id="uploadVideoBtn" type="button" disabled>
@@ -460,7 +455,6 @@
       <p id="emptyDesc">Pilih 1 atau beberapa video sekaligus (<strong>Batch Queue</strong>). Dilengkapi <strong>4-Pass GPU Super-Resolution</strong>, <strong>Gimbal Stabilizer</strong>, dan <strong>Color Grading</strong>.</p>
     </div>
 
-    <!-- Batch Queue Bar -->
     <div class="queue-bar-wrap hidden" id="queueBarWrap">
       <div class="queue-bar-header">
         <span id="queueSummaryLabel">Antrean Video (1)</span>
@@ -532,7 +526,6 @@
             <span class="trim-hint">Geser titik awal 60 detik terbaik yang ingin di-HD-kan.</span>
           </div>
 
-          <!-- Toggles: Gimbal Stabilizer & Watermark -->
           <div class="toggles-grid">
             <label class="wm-toggle-label">
               <span>Anti-Shake Stabilizer</span>
@@ -544,7 +537,6 @@
             </label>
           </div>
 
-          <!-- Preset Gaya & Color Grading -->
           <span class="section-mini-label">GAYA VISUAL & COLOR GRADING</span>
           <div class="style-preset-grid">
             <button class="style-card-btn active" data-style="natural" type="button">
@@ -784,7 +776,6 @@
       return (activeQueueIndex >= 0 && activeQueueIndex < videoQueue.length) ? videoQueue[activeQueueIndex] : null;
     }
 
-    // OLED Black Screen Saver controls
     enableOledBtn.addEventListener('click', () => {
       oledSaverOverlay.classList.add('show');
     });
@@ -792,7 +783,6 @@
       oledSaverOverlay.classList.remove('show');
     });
 
-    // Notifikasi Suara (Web Audio Synth Chime) & Getaran HP saat render selesai
     function notifyRenderCompleted() {
       try {
         if (navigator.vibrate) navigator.vibrate([180, 90, 260]);
@@ -801,7 +791,7 @@
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
-        const notes = [587.33, 880.0, 1174.66]; // D5 -> A5 -> D6 chime
+        const notes = [587.33, 880.0, 1174.66];
         notes.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -836,7 +826,6 @@
       } catch (e) {}
     }
 
-    // Motion-Compensated Gimbal Stabilizer (memperkirakan pergeseran X/Y antar-frame lalu meredam guncangan)
     const gimbalStabilizer = (() => {
       const SW = 64, SH = 36;
       stabSampleCanvas.width = SW;
@@ -889,7 +878,6 @@
           }
           prevGray = currGray;
 
-          // Redam pergeseran frekuensi tinggi (guncangan tangan) dengan spring damping
           smoothDx = (smoothDx * 0.76) + (bestDx * 0.45);
           smoothDy = (smoothDy * 0.76) + (bestDy * 0.45);
 
@@ -902,7 +890,6 @@
       };
     })();
 
-    // Binary WebM EBML Duration Injector
     async function injectWebmDuration(webmBlob, durationMs) {
       try {
         const buf = await webmBlob.arrayBuffer();
@@ -992,7 +979,6 @@
       return webmBlob;
     }
 
-    // 4-Pass Master GPU Super-Resolution + Style Grading Engine
     const masterGpuEngine = (() => {
       const glT = glTemporalCanvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
       const gl1 = glDenoiseCanvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
@@ -1148,7 +1134,6 @@
 
           float edgeStrength = length(edgeFreq);
 
-          // Portrait / Anime smooth mask: melembutkan area bertekstur rendah sambil menjaga garis mata/tepi
           float smoothMask = clamp(1.0 - edgeStrength * 6.5, 0.0, 1.0);
           vec3 baseCol = mix(c, edgeBlur, uSkinSmooth * smoothMask * 0.65);
 
@@ -1160,7 +1145,6 @@
             + fineFreq * adaptiveMicro
             + clarityFreq * uClarity;
 
-          // Anime 2D dark line-art reinforcement
           if (uAnimeBoost > 0.01) {
             float luma = dot(c, vec3(0.299, 0.587, 0.114));
             float darkLine = clamp((0.38 - luma) * edgeStrength * 8.0, 0.0, 0.35) * uAnimeBoost;
@@ -1170,7 +1154,6 @@
           vec3 softClamped = clamp(rawHd, localMin - 0.08, localMax + 0.08);
           vec3 col = mix(rawHd, softClamped, 0.55);
 
-          // Terapkan Color Grading pada pass terakhir
           if (uApplyGrade > 0.5) {
             col = (col - 0.5) * uContrast + 0.5;
             float gray = dot(col, vec3(0.299, 0.587, 0.114));
@@ -1998,16 +1981,46 @@
       }
 
       syncPlayStopButtonUI();
-
-      const activeDownloadUrl = cur.enhancedUrl || cur.originalUrl;
-      const stamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
-      stageDownloadBtn.href = activeDownloadUrl;
-      stageDownloadBtn.download = cur.isHD
-        ? `UltraHD-Master-${cur.resLabel.replace(/\s+/g, '')}-${stamp}.${cur.outExt}`
-        : `Video-Asli-${stamp}.${cur.origExt}`;
     }
 
-    // Native Share API (Bagikan langsung ke WhatsApp / TikTok / IG / Sistem HP)
+    // Integrasi Tombol Unduh Video ke Galeri Perangkat via storage-helper.js
+    stageDownloadBtn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const cur = getCurrentVideo();
+      if (!cur) return;
+      
+      const targetUrl = cur.enhancedUrl || cur.originalUrl;
+      if (!targetUrl) return;
+
+      stageDownloadBtn.textContent = 'Menyimpan ke Galeri...';
+      stageDownloadBtn.style.pointerEvents = 'none';
+
+      try {
+        const stamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
+        const fileName = cur.isHD
+          ? `UltraHD-Master-${cur.resLabel.replace(/\s+/g, '')}-${stamp}.${cur.outExt}`
+          : `Video-Asli-${stamp}.${cur.origExt}`;
+        const mimeType = cur.outExt === 'mp4' ? 'video/mp4' : 'video/webm';
+
+        const blob = cur.enhancedBlob || await (await fetch(targetUrl)).blob();
+
+        await window.UltraHDStorage.saveMediaToGallery(
+          blob,
+          fileName,
+          mimeType
+        );
+        stageDownloadBtn.textContent = 'Berhasil Disimpan!';
+      } catch (err) {
+        alert('Gagal menyimpan ke galeri: ' + err.message);
+        stageDownloadBtn.textContent = 'Unduh';
+      } finally {
+        setTimeout(() => {
+          stageDownloadBtn.textContent = 'Unduh';
+          stageDownloadBtn.style.pointerEvents = 'auto';
+        }, 2500);
+      }
+    });
+
     stageShareBtn.addEventListener('click', async () => {
       const cur = getCurrentVideo();
       if (!cur) return;
