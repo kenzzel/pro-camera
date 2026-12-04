@@ -74,7 +74,6 @@
     }
     .brand-by { font-size: 0.72rem; font-weight: 700; color: var(--cyan); }
 
-    /* Pill Token Biru dengan SVG */
     .token-pill-blue {
       display: inline-flex; align-items: center; gap: 6px;
       background: rgba(59, 130, 246, 0.16); color: var(--blue-light);
@@ -447,7 +446,7 @@
         </div>
 
         <div class="secondary-actions">
-          <a class="sec-btn" id="stageDownloadBtn" href="#" download="UltraHD-Video.webm">Unduh Video</a>
+          <a class="sec-btn" id="stageDownloadBtn" href="#" download="UltraHD-Video.mp4">Unduh Video</a>
           <button class="sec-btn" id="changeVideoBtn" type="button">Ganti Video</button>
           <button class="sec-btn danger" id="stageDeleteBtn" type="button">Hapus</button>
         </div>
@@ -459,6 +458,8 @@
   <canvas id="glShaderCanvas"></canvas>
   <canvas id="videoCanvas"></canvas>
 
+  <!-- Perbaikan Metadata Durasi & Indeks Frame WebM (agar tidak 00:00 & tidak lag) -->
+  <script src="https://cdn.jsdelivr.net/npm/webm-duration-fix@1.0.4/dist/webm-duration-fix.min.js"></script>
   <script src="supabase-history.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
@@ -483,11 +484,12 @@
 
     const RING_CIRCUMFERENCE = 2 * Math.PI * 48;
     const MAX_CLIP_SECONDS = 60;
+    // Bitrate optimal agar tajam sekaligus ringan diputar tanpa lag di HP
     const RES_PRESETS = {
-      '720p': { key: '720p', rank: 720, label: '720p', tag: 'HD', fps: 30, targetLong: 1280, targetShort: 720, sharpAmount: 0.95, bitrate: 8000000 },
-      '1080p': { key: '1080p', rank: 1080, label: '1080p', tag: 'FHD', fps: 60, targetLong: 1920, targetShort: 1080, sharpAmount: 1.25, bitrate: 13000000 },
-      '2k': { key: '2k', rank: 1440, label: '2K', tag: 'QHD', fps: 60, targetLong: 2560, targetShort: 1440, sharpAmount: 1.45, bitrate: 18000000 },
-      '4k': { key: '4k', rank: 2160, label: '4K', tag: 'UHD', fps: 120, targetLong: 3840, targetShort: 2160, sharpAmount: 1.65, bitrate: 24000000 }
+      '720p': { key: '720p', rank: 720, label: '720p', tag: 'HD', fps: 30, targetLong: 1280, targetShort: 720, sharpAmount: 0.95, bitrate: 6500000 },
+      '1080p': { key: '1080p', rank: 1080, label: '1080p', tag: 'FHD', fps: 60, targetLong: 1920, targetShort: 1080, sharpAmount: 1.25, bitrate: 10000000 },
+      '2k': { key: '2k', rank: 1440, label: '2K', tag: 'QHD', fps: 60, targetLong: 2560, targetShort: 1440, sharpAmount: 1.45, bitrate: 14000000 },
+      '4k': { key: '4k', rank: 2160, label: '4K', tag: 'UHD', fps: 60, targetLong: 3840, targetShort: 2160, sharpAmount: 1.65, bitrate: 18000000 }
     };
 
     const maintenanceOverlay = document.getElementById('maintenanceOverlay');
@@ -1263,13 +1265,17 @@
       });
     }
 
+    // Prioritaskan MP4 H.264 (avc1) agar kompatibel penuh dengan Gallery HP & tidak lag
     function getSafeMimeTypes() {
       return [
+        'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+        'video/mp4;codecs=avc1.42E01E',
+        'video/mp4;codecs=avc1',
+        'video/mp4',
         'video/webm;codecs=vp8,opus',
         'video/webm;codecs=vp8',
         'video/webm;codecs=vp9',
-        'video/webm',
-        'video/mp4'
+        'video/webm'
       ].filter(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
     }
 
@@ -1332,6 +1338,7 @@
         const cleanup = () => {
           if (safetyTimer) clearTimeout(safetyTimer);
           hiddenSourceVideo.onloadedmetadata = null;
+          hiddenSourceVideo.onseeked = null;
           hiddenSourceVideo.onended = null;
           hiddenSourceVideo.onerror = null;
         };
@@ -1360,7 +1367,9 @@
             videoCanvas.height = outH;
             renderSharpenedFrame(hiddenSourceVideo, srcW, srcH, outW, outH, sharpAmount);
 
-            const canvasStream = videoCanvas.captureStream(Math.min(60, fps));
+            // Kunci frame rate rekaman di 30fps agar tidak lag/drop frame saat diputar di HP
+            const recordFps = Math.min(30, fps);
+            const canvasStream = videoCanvas.captureStream(recordFps);
             const combinedStream = new MediaStream();
             canvasStream.getVideoTracks().forEach(t => combinedStream.addTrack(t));
 
@@ -1402,9 +1411,14 @@
             }
 
             const chunks = [];
-            recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+            let recordStartedAt = 0;
+
+            recorder.ondataavailable = (ev) => {
+              if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+            };
             recorder.onerror = (ev) => failOnce(ev.error || new Error('MediaRecorder error'));
-            recorder.onstop = () => {
+
+            recorder.onstop = async () => {
               if (settled) return;
               if (chunks.length === 0) {
                 failOnce(new Error('Hasil rekaman kosong'));
@@ -1412,11 +1426,25 @@
               }
               settled = true;
               cleanup();
+
               const finalMime = recorder.mimeType || chosenMime || 'video/webm';
               const outExt = finalMime.includes('mp4') ? 'mp4' : 'webm';
-              const blob = new Blob(chunks, { type: finalMime });
+              const recordedDurationMs = Math.max(
+                Math.round(duration * 1000),
+                recordStartedAt > 0 ? Math.round(performance.now() - recordStartedAt) : Math.round(duration * 1000)
+              );
+
+              let blob = new Blob(chunks, { type: finalMime });
+
+              // Suntikkan metadata total durasi & Cues ke WebM agar durasi tidak 00:00 & seek lancar
+              if (outExt === 'webm' && typeof window.ysFixWebmDuration === 'function') {
+                try {
+                  blob = await window.ysFixWebmDuration(blob, recordedDurationMs, { logger: false });
+                } catch (fixErr) {}
+              }
+
               const url = URL.createObjectURL(blob);
-              resolve({ url, blob, outExt, width: outW, height: outH, fps });
+              resolve({ url, blob, outExt, width: outW, height: outH, fps: recordFps });
             };
 
             safetyTimer = setTimeout(() => {
@@ -1431,7 +1459,7 @@
               paintCurrentFrame();
               setTimeout(() => {
                 try { if (recorder.state !== 'inactive') recorder.stop(); } catch (e) {}
-              }, 220);
+              }, 240);
             }
 
             function paintCurrentFrame() {
@@ -1457,15 +1485,23 @@
 
             hiddenSourceVideo.onended = finishClipRecording;
 
-            recorder.start(250);
+            // Tunggu video tepat berada di posisi effectiveStart sebelum memulai rekaman
+            const beginPlaybackAndRecord = () => {
+              hiddenSourceVideo.onseeked = null;
+              recordStartedAt = performance.now();
+              recorder.start(500);
+              paintCurrentFrame();
+              hiddenSourceVideo.play().then(() => {
+                if (hiddenSourceVideo.requestVideoFrameCallback) {
+                  hiddenSourceVideo.requestVideoFrameCallback(onVideoFrame);
+                } else {
+                  requestAnimationFrame(onVideoFrame);
+                }
+              }).catch(failOnce);
+            };
+
+            hiddenSourceVideo.onseeked = beginPlaybackAndRecord;
             hiddenSourceVideo.currentTime = effectiveStart;
-            hiddenSourceVideo.play().then(() => {
-              if (hiddenSourceVideo.requestVideoFrameCallback) {
-                hiddenSourceVideo.requestVideoFrameCallback(onVideoFrame);
-              } else {
-                requestAnimationFrame(onVideoFrame);
-              }
-            }).catch(failOnce);
           } catch (setupErr) {
             failOnce(setupErr);
           }
