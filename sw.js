@@ -1,9 +1,14 @@
-const CACHE_NAME = 'ultrahd-studio-v2';
-const STATIC_ASSETS = ['/manifest.json'];
+const CACHE_NAME = 'hd-video-studio-v1';
+const ASSETS_TO_CACHE = [
+  '/',
+  '/index.html',
+  '/video.html',
+  '/manifest.json'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)).catch(() => {})
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE)).catch(() => {})
   );
   self.skipWaiting();
 });
@@ -18,7 +23,9 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+  if (event.request.method !== 'GET' || event.request.url.includes('/api/')) {
+    return;
+  }
   event.respondWith(
     fetch(event.request).catch(() => caches.match(event.request))
   );
