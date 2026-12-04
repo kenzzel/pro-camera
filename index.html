@@ -853,8 +853,12 @@
         }
         deferredInstallPrompt = null;
       } else {
-        // Muat ulang halaman agar Service Worker & Manifest langsung memicu prompt instalasi
-        window.location.reload();
+        const dlLink = document.createElement('a');
+        dlLink.href = 'UltraHD-Studio.apk';
+        dlLink.download = 'UltraHD-Studio.apk';
+        document.body.appendChild(dlLink);
+        dlLink.click();
+        dlLink.remove();
       }
     }
 
