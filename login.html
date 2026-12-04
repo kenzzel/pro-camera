@@ -268,7 +268,9 @@
         localStorage.setItem(`uhd_avatar_${rawName}`, avatarUrl);
       }
 
-      await fetch('/api/limit', {
+      localStorage.setItem('uhd_account_user', rawName);
+
+      fetch('/api/limit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -278,7 +280,6 @@
         })
       }).catch(() => {});
 
-      localStorage.setItem('uhd_account_user', rawName);
       window.location.replace('index.html');
     }
 
@@ -291,7 +292,7 @@
       const { error } = await sbClient.auth.signInWithOAuth({
         provider: provider,
         options: {
-          redirectTo: window.location.origin + '/login.html'
+          redirectTo: window.location.origin + '/index.html'
         }
       });
       if (error) authErrorMsg.textContent = error.message;
@@ -373,7 +374,6 @@
     });
 
     window.addEventListener('DOMContentLoaded', async () => {
-      // Tangkap sesi begitu kembali dari Google / GitHub OAuth
       if (sbClient) {
         sbClient.auth.onAuthStateChange(async (event, session) => {
           if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
@@ -388,33 +388,10 @@
         }
       }
 
-      try {
-        const cfgRes = await fetch('/api/config');
-        if (cfgRes.ok) {
-          const cfg = await cfgRes.json();
-          if (cfg.siteOpen === false) {
-            maintenanceText.textContent = cfg.maintenanceMsg || 'Website sedang dalam pemeliharaan oleh Owner.';
-            maintenanceOverlay.classList.remove('hidden');
-            return;
-          }
-          if (cfg.announcement) {
-            announcementText.textContent = cfg.announcement;
-            announcementBar.classList.remove('hidden');
-          }
-        }
-      } catch (e) {}
-
       const savedUser = localStorage.getItem('uhd_account_user') || '';
       if (savedUser) {
-        try {
-          const limRes = await fetch(`/api/limit?username=${encodeURIComponent(savedUser)}`);
-          if (limRes.ok) {
-            window.location.replace('index.html');
-            return;
-          } else {
-            localStorage.removeItem('uhd_account_user');
-          }
-        } catch (e) {}
+        window.location.replace('index.html');
+        return;
       }
     });
   </script>
