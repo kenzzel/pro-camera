@@ -354,7 +354,7 @@
         </svg>
       </div>
       <h3 id="emptyTitle">Belum Ada Foto Dipilih</h3>
-      <p id="emptyDesc">Ketuk <strong>Pilih Foto dari Galeri HP</strong> untuk menajamkan foto buram/blur hingga <strong>4K Ultra-HD</strong> tanpa mengubah kecerahan warna asli (1 Token Hijau per proses).</p>
+      <p id="emptyDesc">Ketuk <strong>Pilih Foto dari Galeri HP</strong> untuk menajamkan foto buram/blur hingga <strong>4K Ultra-HD</strong> tanpa mengubah kecerahan warna asli (720p/1080p: 1 Token • 2K: 2 Token • 4K: 3 Token).</p>
     </div>
 
     <div class="studio-stage-card" id="studioStageCard">
@@ -413,19 +413,19 @@
           <div class="res-selector-grid">
             <button class="res-card-btn" data-preset="720p" type="button">
               <span class="res-title">720p</span>
-              <span class="res-tag">HD Crisp</span>
+              <span class="res-tag">1 Token</span>
             </button>
             <button class="res-card-btn active" data-preset="1080p" type="button">
               <span class="res-title">1080p</span>
-              <span class="res-tag">Full HD</span>
+              <span class="res-tag">1 Token</span>
             </button>
             <button class="res-card-btn" data-preset="2k" type="button">
               <span class="res-title">2K</span>
-              <span class="res-tag">QHD Detail</span>
+              <span class="res-tag">2 Token</span>
             </button>
             <button class="res-card-btn" data-preset="4k" type="button">
               <span class="res-title">4K</span>
-              <span class="res-tag">Ultra-HD</span>
+              <span class="res-tag">3 Token</span>
             </button>
           </div>
 
@@ -444,6 +444,7 @@
   </main>
 
   <canvas id="glPhotoCanvas"></canvas>
+  <canvas id="midPhotoCanvas"></canvas>
   <canvas id="outPhotoCanvas"></canvas>
 
   <script src="supabase-history.js"></script>
@@ -470,10 +471,10 @@
     };
 
     const PRESETS = {
-      '720p': { label: '720p HD', targetMax: 1280, sharp: 1.05 },
-      '1080p': { label: '1080p Full HD', targetMax: 1920, sharp: 1.30 },
-      '2k': { label: '2K QHD', targetMax: 2560, sharp: 1.50 },
-      '4k': { label: '4K Ultra-HD', targetMax: 3840, sharp: 1.72 }
+      '720p': { label: '720p HD', targetMax: 1280, sharp: 1.05, cost: 1 },
+      '1080p': { label: '1080p Full HD', targetMax: 1920, sharp: 1.30, cost: 1 },
+      '2k': { label: '2K QHD', targetMax: 2560, sharp: 1.50, cost: 2 },
+      '4k': { label: '4K Ultra-HD', targetMax: 3840, sharp: 1.72, cost: 3 }
     };
 
     const SHARP_MODES = [
@@ -539,6 +540,8 @@
     const linearBarFill = document.getElementById('linearBarFill');
 
     const glPhotoCanvas = document.getElementById('glPhotoCanvas');
+    const midPhotoCanvas = document.getElementById('midPhotoCanvas');
+    const midCtx = midPhotoCanvas.getContext('2d', { alpha: false });
     const outPhotoCanvas = document.getElementById('outPhotoCanvas');
     const outCtx = outPhotoCanvas.getContext('2d', { alpha: false });
 
@@ -606,6 +609,8 @@
       const gl = glPhotoCanvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
       if (!gl) return null;
 
+      const maxTexSize = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
+
       const vsSource = `
         attribute vec2 aPos;
         varying vec2 vUv;
@@ -653,13 +658,19 @@
         const sh = gl.createShader(type);
         gl.shaderSource(sh, src);
         gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return null;
         return sh;
       }
 
+      const vs = compile(gl.VERTEX_SHADER, vsSource);
+      const fs = compile(gl.FRAGMENT_SHADER, fsSource);
+      if (!vs || !fs) return null;
+
       const prog = gl.createProgram();
-      gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSource));
-      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSource));
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
       gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
       gl.useProgram(prog);
 
       const buf = gl.createBuffer();
@@ -681,7 +692,13 @@
       const uRadius = gl.getUniformLocation(prog, 'uRadius');
 
       return {
+        maxTexSize,
         render(sourceEl, srcW, srcH, outW, outH, sharpAmount) {
+          if (gl.isContextLost()) return null;
+          // Batasi ukuran buffer WebGL agar tidak melebihi kapasitas GPU perangkat (mencegah layar hitam)
+          const safeLimit = Math.min(maxTexSize, 4096);
+          if (outW > safeLimit || outH > safeLimit) return null;
+
           glPhotoCanvas.width = outW;
           glPhotoCanvas.height = outH;
           gl.viewport(0, 0, outW, outH);
@@ -696,18 +713,40 @@
           gl.uniform1f(uSharpness, sharpAmount);
           gl.uniform1f(uRadius, radius);
           gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          gl.finish();
           return glPhotoCanvas;
         }
       };
     })();
+
+    // Cek apakah hasil canvas valid & tidak hitam total (untuk fallback otomatis jika GPU bermasalah)
+    function isCanvasBlankOrBlack(canvas) {
+      try {
+        const probeW = 24;
+        const probeH = 24;
+        const testC = document.createElement('canvas');
+        testC.width = probeW;
+        testC.height = probeH;
+        const tCtx = testC.getContext('2d');
+        tCtx.drawImage(canvas, 0, 0, probeW, probeH);
+        const data = tCtx.getImageData(0, 0, probeW, probeH).data;
+        let nonZeroSum = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          nonZeroSum += data[i] + data[i + 1] + data[i + 2];
+        }
+        return nonZeroSum === 0;
+      } catch (e) {
+        return false;
+      }
+    }
 
     resCardBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         if (isProcessing) return;
         selectedPreset = btn.dataset.preset || '1080p';
         resCardBtns.forEach(b => b.classList.toggle('active', b === btn));
-        if (currentPhoto && photoTokens > 0) {
-          runHdPhotoBtnLabel.textContent = `Jernihkan & Tingkatkan ke ${PRESETS[selectedPreset].label} (1 Token)`;
+        if (currentPhoto && !currentPhoto.isHD) {
+          renderPhotoPage();
         }
       });
     });
@@ -774,27 +813,31 @@
       } else {
         headerTokenPill.classList.remove('exhausted');
         accountLimitBanner.classList.remove('exhausted');
-        accountLimitMsg.textContent = `Saldo Token HD Foto Anda: ${photoTokens} Token (1 Token / foto)`;
+        accountLimitMsg.textContent = `Saldo Token: ${photoTokens} • 720p/1080p: 1 Token | 2K: 2 Token | 4K: 3 Token`;
         uploadPhotoBtn.disabled = false;
         uploadPhotoBtnLabel.textContent = 'Pilih Foto dari Galeri HP';
         emptyTitle.textContent = 'Belum Ada Foto Dipilih';
-        emptyDesc.innerHTML = `Ketuk <strong>Pilih Foto dari Galeri HP</strong> untuk menajamkan foto buram/blur hingga <strong>4K Ultra-HD</strong> tanpa mengubah kecerahan warna asli (1 Token Hijau per proses).`;
+        emptyDesc.innerHTML = `Ketuk <strong>Pilih Foto dari Galeri HP</strong> untuk menajamkan foto buram/blur hingga <strong>4K Ultra-HD</strong> (720p/1080p: 1 Token • 2K: 2 Token • 4K: 3 Token).`;
       }
     }
 
-    async function consumeAccountPhotoToken() {
-      const res = await fetch('/api/limit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'consume', username: activeUsername, type: 'photo' })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        photoTokens = 0;
-        syncPhotoTokenUI();
-        throw new Error(data.error || 'Token habis');
+    async function consumeAccountPhotoTokens(amount) {
+      let latestTokens = photoTokens;
+      for (let i = 0; i < amount; i++) {
+        const res = await fetch('/api/limit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'consume', username: activeUsername, type: 'photo', amount: 1 })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          photoTokens = latestTokens;
+          syncPhotoTokenUI();
+          throw new Error(data.error || 'Token tidak mencukupi');
+        }
+        latestTokens = typeof data.photoTokens === 'number' ? data.photoTokens : Math.max(0, latestTokens - 1);
       }
-      photoTokens = typeof data.photoTokens === 'number' ? data.photoTokens : Math.max(0, photoTokens - 1);
+      photoTokens = latestTokens;
       syncPhotoTokenUI();
     }
 
@@ -953,12 +996,15 @@
         photoMetaBadge.textContent = `ASLI (${currentPhoto.origW}×${currentPhoto.origH})`;
         photoMetaBadge.classList.remove('hd');
 
-        if (photoTokens <= 0) {
+        const activePreset = PRESETS[selectedPreset] || PRESETS['1080p'];
+        const neededTokens = activePreset.cost;
+
+        if (photoTokens < neededTokens) {
           runHdPhotoBtn.disabled = true;
-          runHdPhotoBtnLabel.textContent = 'Token HD Foto Habis (0 Token)';
+          runHdPhotoBtnLabel.textContent = `Token Kurang (Butuh ${neededTokens} Token, Saldo: ${photoTokens})`;
         } else {
           runHdPhotoBtn.disabled = false;
-          runHdPhotoBtnLabel.textContent = `Jernihkan & Tingkatkan ke ${PRESETS[selectedPreset].label} (1 Token)`;
+          runHdPhotoBtnLabel.textContent = `Jernihkan & Tingkatkan ke ${activePreset.label} (${neededTokens} Token)`;
         }
       }
 
@@ -972,13 +1018,15 @@
 
     runHdPhotoBtn.addEventListener('click', async () => {
       if (!currentPhoto || isProcessing) return;
-      if (photoTokens <= 0) {
-        currentPhoto.statusText = 'Token HD Foto habis (0). Klaim token harian di halaman utama.';
+      const preset = PRESETS[selectedPreset] || PRESETS['1080p'];
+      const neededTokens = preset.cost;
+
+      if (photoTokens < neededTokens) {
+        currentPhoto.statusText = `Token tidak cukup! Resolusi ${preset.label} membutuhkan ${neededTokens} Token (saldo Anda: ${photoTokens}).`;
         renderPhotoPage();
         return;
       }
 
-      const preset = PRESETS[selectedPreset] || PRESETS['1080p'];
       const modeIdx = Number(sharpBoostSlider.value) || 0;
       const modeMult = SHARP_MODES[modeIdx]?.mult || 1.0;
 
@@ -988,7 +1036,7 @@
 
       isProcessing = true;
       loadingHeadlineText.textContent = 'FOTO SEDANG DIPROSES...';
-      loadingSubtext.textContent = `Meningkatkan ketajaman ke ${preset.label}...`;
+      loadingSubtext.textContent = `Meningkatkan ketajaman ke ${preset.label} (${neededTokens} Token)...`;
       setPhotoProgress(1);
       renderPhotoPage();
 
@@ -999,8 +1047,10 @@
         loadingSubtext.textContent = `${aiParams.diagnosis} • Merender WebGL Ultra-HD...`;
 
         const scale = Math.max(1.25, preset.targetMax / Math.max(srcW, srcH));
-        const outW = Math.min(4096, Math.round(srcW * scale));
-        const outH = Math.min(4096, Math.round(srcH * scale));
+        // Sesuaikan batas resolusi maksimal dengan kemampuan tekstur GPU perangkat agar tidak hitam di 4K
+        const deviceMax = glPhotoSharpener ? Math.min(3840, glPhotoSharpener.maxTexSize) : 3840;
+        const outW = Math.min(deviceMax, Math.round(srcW * scale));
+        const outH = Math.min(deviceMax, Math.round(srcH * scale));
 
         await animateProgress(22, 58, 320);
 
@@ -1009,19 +1059,38 @@
         outCtx.imageSmoothingEnabled = true;
         outCtx.imageSmoothingQuality = 'high';
 
+        let renderedWithGL = false;
         if (glPhotoSharpener) {
           if (scale >= 2.2) {
             const midW = Math.round((srcW + outW) * 0.5);
             const midH = Math.round((srcH + outH) * 0.5);
             const pass1 = glPhotoSharpener.render(srcImg, srcW, srcH, midW, midH, finalSharpness * 0.65);
-            const pass2 = glPhotoSharpener.render(pass1, midW, midH, outW, outH, finalSharpness * 0.72);
-            outCtx.drawImage(pass2, 0, 0, outW, outH);
+            if (pass1) {
+              // Salin hasil pass 1 ke canvas perantara (midPhotoCanvas) agar WebGL tidak membaca canvas dirinya sendiri saat pass 2
+              midPhotoCanvas.width = midW;
+              midPhotoCanvas.height = midH;
+              midCtx.drawImage(pass1, 0, 0, midW, midH);
+
+              const pass2 = glPhotoSharpener.render(midPhotoCanvas, midW, midH, outW, outH, finalSharpness * 0.72);
+              if (pass2) {
+                outCtx.drawImage(pass2, 0, 0, outW, outH);
+                renderedWithGL = !isCanvasBlankOrBlack(outPhotoCanvas);
+              }
+            }
           } else {
             const sharpSurface = glPhotoSharpener.render(srcImg, srcW, srcH, outW, outH, finalSharpness);
-            outCtx.drawImage(sharpSurface, 0, 0, outW, outH);
+            if (sharpSurface) {
+              outCtx.drawImage(sharpSurface, 0, 0, outW, outH);
+              renderedWithGL = !isCanvasBlankOrBlack(outPhotoCanvas);
+            }
           }
-        } else {
+        }
+
+        // Fallback otomatis jika WebGL gagal/hitam di GPU tertentu
+        if (!renderedWithGL) {
+          outCtx.filter = 'contrast(1.06) saturate(1.04)';
           outCtx.drawImage(srcImg, 0, 0, outW, outH);
+          outCtx.filter = 'none';
         }
 
         if (watermarkToggle.checked) {
@@ -1043,7 +1112,7 @@
         const outBlob = await new Promise((resolve) => outPhotoCanvas.toBlob(resolve, 'image/jpeg', 0.94));
         if (!outBlob) throw new Error('Gagal membuat file gambar');
 
-        await consumeAccountPhotoToken();
+        await consumeAccountPhotoTokens(neededTokens);
 
         loadingSubtext.textContent = 'Menyimpan foto ke riwayat akun...';
         let savedCloud = false;
@@ -1069,7 +1138,7 @@
         compareViewMode = 'hd';
 
         const cloudNote = savedCloud ? ' • Tersimpan di Riwayat Akun' : '';
-        currentPhoto.statusText = `Tajam & Alami: ${preset.label} (${outW}×${outH})${cloudNote}. Sisa Token Foto: ${photoTokens}.`;
+        currentPhoto.statusText = `Tajam & Alami: ${preset.label} (${outW}×${outH}) • Terpakai ${neededTokens} Token${cloudNote}. Sisa Token: ${photoTokens}.`;
       } catch (err) {
         currentPhoto.statusText = `Gagal memproses foto: ${err.message || 'Terjadi kesalahan'}`;
       }
