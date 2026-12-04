@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#040609" />
   <link rel="manifest" href="manifest.json" />
   <title>HD Photo Studio — by kenzz</title>
+  <script src="storage-helper.js"></script>
   <style>
     :root {
       --bg-obsidian: #040609;
@@ -75,7 +76,6 @@
     }
     .brand-by { font-size: 0.72rem; font-weight: 700; color: var(--cyan); }
 
-    /* Pill Token Hijau dengan SVG */
     .token-pill-green {
       display: inline-flex; align-items: center; gap: 6px;
       background: rgba(16, 185, 129, 0.14); color: var(--green-light);
@@ -170,7 +170,6 @@
       width: 100%; max-height: 62vh; object-fit: contain; display: block;
     }
 
-    /* Split Before/After Overlay */
     .split-orig-layer {
       position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
       pointer-events: none;
@@ -361,7 +360,6 @@
       <div class="photo-stage-preview">
         <img id="stagePhotoImg" alt="Preview Foto" />
 
-        <!-- Lapisan Split Before/After -->
         <div class="split-orig-layer hidden" id="splitOrigLayer">
           <img id="splitOrigImg" alt="Foto Asli" />
         </div>
@@ -695,7 +693,6 @@
         maxTexSize,
         render(sourceEl, srcW, srcH, outW, outH, sharpAmount) {
           if (gl.isContextLost()) return null;
-          // Batasi ukuran buffer WebGL agar tidak melebihi kapasitas GPU perangkat (mencegah layar hitam)
           const safeLimit = Math.min(maxTexSize, 4096);
           if (outW > safeLimit || outH > safeLimit) return null;
 
@@ -719,7 +716,6 @@
       };
     })();
 
-    // Cek apakah hasil canvas valid & tidak hitam total (untuk fallback otomatis jika GPU bermasalah)
     function isCanvasBlankOrBlack(canvas) {
       try {
         const probeW = 24;
@@ -1007,14 +1003,44 @@
           runHdPhotoBtnLabel.textContent = `Jernihkan & Tingkatkan ke ${activePreset.label} (${neededTokens} Token)`;
         }
       }
-
-      const activeDownloadUrl = currentPhoto.enhancedUrl || currentPhoto.originalUrl;
-      const stamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
-      stageDownloadBtn.href = activeDownloadUrl;
-      stageDownloadBtn.download = currentPhoto.isHD
-        ? `UltraHD-${currentPhoto.resLabel.replace(/\s+/g, '')}-${stamp}.jpg`
-        : `Foto-Asli-${stamp}.jpg`;
     }
+
+    // Integrasi Tombol Unduh ke Galeri Perangkat via storage-helper.js
+    stageDownloadBtn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      if (!currentPhoto) return;
+
+      const targetUrl = currentPhoto.enhancedUrl || currentPhoto.originalUrl;
+      if (!targetUrl) return;
+
+      stageDownloadBtn.textContent = 'Menyimpan ke Galeri...';
+      stageDownloadBtn.style.pointerEvents = 'none';
+
+      try {
+        const stamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
+        const fileName = currentPhoto.isHD
+          ? `UltraHD-${currentPhoto.resLabel.replace(/\s+/g, '')}-${stamp}.jpg`
+          : `Foto-Asli-${stamp}.jpg`;
+
+        const resp = await fetch(targetUrl);
+        const blob = await resp.blob();
+
+        await window.UltraHDStorage.saveMediaToGallery(
+          blob,
+          fileName,
+          'image/jpeg'
+        );
+        stageDownloadBtn.textContent = 'Berhasil Disimpan!';
+      } catch (err) {
+        alert('Gagal menyimpan ke galeri: ' + err.message);
+        stageDownloadBtn.textContent = 'Unduh Foto';
+      } finally {
+        setTimeout(() => {
+          stageDownloadBtn.textContent = 'Unduh Foto';
+          stageDownloadBtn.style.pointerEvents = 'auto';
+        }, 2500);
+      }
+    });
 
     runHdPhotoBtn.addEventListener('click', async () => {
       if (!currentPhoto || isProcessing) return;
@@ -1047,7 +1073,6 @@
         loadingSubtext.textContent = `${aiParams.diagnosis} • Merender WebGL Ultra-HD...`;
 
         const scale = Math.max(1.25, preset.targetMax / Math.max(srcW, srcH));
-        // Sesuaikan batas resolusi maksimal dengan kemampuan tekstur GPU perangkat agar tidak hitam di 4K
         const deviceMax = glPhotoSharpener ? Math.min(3840, glPhotoSharpener.maxTexSize) : 3840;
         const outW = Math.min(deviceMax, Math.round(srcW * scale));
         const outH = Math.min(deviceMax, Math.round(srcH * scale));
@@ -1066,7 +1091,6 @@
             const midH = Math.round((srcH + outH) * 0.5);
             const pass1 = glPhotoSharpener.render(srcImg, srcW, srcH, midW, midH, finalSharpness * 0.65);
             if (pass1) {
-              // Salin hasil pass 1 ke canvas perantara (midPhotoCanvas) agar WebGL tidak membaca canvas dirinya sendiri saat pass 2
               midPhotoCanvas.width = midW;
               midPhotoCanvas.height = midH;
               midCtx.drawImage(pass1, 0, 0, midW, midH);
@@ -1086,7 +1110,6 @@
           }
         }
 
-        // Fallback otomatis jika WebGL gagal/hitam di GPU tertentu
         if (!renderedWithGL) {
           outCtx.filter = 'contrast(1.06) saturate(1.04)';
           outCtx.drawImage(srcImg, 0, 0, outW, outH);
