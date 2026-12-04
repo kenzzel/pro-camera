@@ -9,6 +9,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="icon512.png" />
   <link rel="apple-touch-icon" href="icon512.png" />
   <title>Ultra-HD Studio — by kenzz</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-obsidian: #040609;
@@ -781,6 +782,12 @@
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
 
+    const SUPABASE_URL = 'https://lzsxuqjpuxowtywrwimt.supabase.co';
+    const SUPABASE_ANON_KEY = 'ISI_ANON_KEY_SUPABASE_KAMU';
+    const sbClient = (window.supabase && !SUPABASE_ANON_KEY.startsWith('ISI_'))
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
     let activeUsername = localStorage.getItem('uhd_account_user') || '';
     let deferredInstallPrompt = null;
     let globalConfig = {
@@ -975,6 +982,44 @@
 
     window.addEventListener('DOMContentLoaded', async () => {
       updateInstallButtonVisibility();
+
+      // Tangkap sesi Google / Email / GitHub jika diarahkan kembali dari Supabase Auth
+      if (sbClient && !activeUsername) {
+        try {
+          const { data: { session } } = await sbClient.auth.getSession();
+          if (session && session.user) {
+            const email = session.user.email || '';
+            const rawName = (session.user.user_metadata?.full_name || email.split('@')[0] || 'user')
+              .toLowerCase()
+              .replace(/[^a-z0-9]/g, '')
+              .slice(0, 16) || 'user';
+
+            const avatarUrl = session.user.user_metadata?.avatar_url || '';
+            if (avatarUrl) {
+              localStorage.setItem(`uhd_avatar_${rawName}`, avatarUrl);
+            }
+
+            const syncRes = await fetch('/api/limit', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                action: 'oauth_sync',
+                username: rawName,
+                email
+              })
+            });
+
+            if (syncRes.ok) {
+              localStorage.setItem('uhd_account_user', rawName);
+              activeUsername = rawName;
+              // Bersihkan hash #access_token dari URL agar tampilan rapi
+              if (window.location.hash) {
+                window.history.replaceState(null, '', window.location.pathname);
+              }
+            }
+          }
+        } catch (e) {}
+      }
 
       try {
         const cfgRes = await fetch('/api/config');
