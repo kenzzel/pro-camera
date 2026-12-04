@@ -1,17 +1,24 @@
 {
-  "name": "Ultra-HD Studio by kenzz",
-  "short_name": "Ultra-HD Studio",
-  "description": "Studio Potret, HD Foto 4K, dan HD Video oleh kenzz",
+  "name": "HD Video Studio by kenzz",
+  "short_name": "HD Video 4K",
+  "description": "AI Super-Resolution Video Enhancer 4K UHD, Gimbal Stabilizer & Color Grading",
   "start_url": "/index.html",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#040609",
   "theme_color": "#040609",
-  "orientation": "portrait",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23040609'/%3E%3Ccircle cx='256' cy='256' r='160' fill='none' stroke='%2300f0ff' stroke-width='28'/%3E%3Ccircle cx='256' cy='256' r='64' fill='%236366f1'/%3E%3C/svg%3E",
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
