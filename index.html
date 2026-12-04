@@ -9,12 +9,6 @@
   <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
   <link rel="apple-touch-icon" href="icon-512.png" />
   <title>Ultra-HD Studio — by kenzz</title>
-  <script>
-    // Proteksi cepat sebelum render: jika belum login, langsung arahkan ke login.html
-    if (!localStorage.getItem('uhd_account_user')) {
-      window.location.replace('login.html');
-    }
-  </script>
   <style>
     :root {
       --bg-obsidian: #040609;
@@ -45,6 +39,28 @@
       color: var(--platinum); min-height: 100vh;
       display: flex; flex-direction: column; align-items: center;
       padding: 14px 14px 92px;
+    }
+
+    /* Guest Gate (tampil jika belum login, tetap menjaga HTTP 200 untuk Chrome PWA) */
+    .guest-gate-card {
+      width: 100%; max-width: 440px; margin: 36px auto;
+      background: var(--glass-panel); border: 1.5px solid rgba(0, 240, 255, 0.35);
+      border-radius: 24px; padding: 28px 22px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    .guest-gate-icon {
+      width: 64px; height: 64px; border-radius: 18px;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.18), rgba(99, 102, 241, 0.25));
+      border: 1.5px solid rgba(0, 240, 255, 0.45);
+      display: flex; align-items: center; justify-content: center; color: var(--cyan);
+    }
+    .guest-gate-card h2 { font-size: 1.15rem; font-weight: 900; color: #ffffff; }
+    .guest-gate-card p { font-size: 0.8rem; color: #cbd5e1; line-height: 1.5; }
+    .guest-login-btn {
+      width: 100%; padding: 13px 18px; border-radius: 14px;
+      background: linear-gradient(135deg, #00f0ff 0%, #3b82f6 100%);
+      color: #020617; font-size: 0.88rem; font-weight: 900;
+      text-decoration: none; display: inline-block;
     }
 
     .announcement-bar {
@@ -114,7 +130,7 @@
       max-width: 96px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
-    /* Modal Panduan Install Manual (iOS / Browser Tanpa Prompt Otomatis) */
+    /* Modal Panduan Install Manual */
     .install-modal-overlay {
       position: fixed; inset: 0; z-index: 9500;
       background: rgba(4, 6, 9, 0.86); backdrop-filter: blur(12px);
@@ -441,7 +457,7 @@
     </div>
   </div>
 
-  <!-- Modal Panduan Install App jika browser tidak mendukung prompt otomatis (misal Safari iOS) -->
+  <!-- Modal Panduan Install App jika browser tidak mendukung prompt otomatis -->
   <div class="install-modal-overlay hidden" id="installGuideModal">
     <div class="install-modal-box">
       <h3>Install Aplikasi Ultra-HD</h3>
@@ -458,7 +474,6 @@
     </div>
 
     <div class="header-right-group">
-      <!-- Tombol Install App (otomatis sembunyi jika app sudah terpasang) -->
       <button class="install-app-btn hidden" id="installAppBtn" type="button">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -468,7 +483,6 @@
         <span>Install App</span>
       </button>
 
-      <!-- Bulatan Profil di Pojok Kanan Atas -->
       <a class="header-profile-pill hidden" id="headerProfilePill" href="profile.html" title="Buka Profil">
         <span class="header-avatar-circle" id="headerAvatarCircle">U</span>
         <span class="header-profile-name" id="headerProfileName">@user</span>
@@ -481,6 +495,19 @@
   </div>
 
   <main class="container">
+    <!-- TAMPILAN TAMU / VALIDASI PWA (Tanpa Redirect Paksa) -->
+    <div id="guestGateCard" class="guest-gate-card hidden">
+      <div class="guest-gate-icon">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <polygon points="23 7 16 12 23 17 23 7"></polygon>
+          <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+        </svg>
+      </div>
+      <h2>Ultra-HD Studio 4K</h2>
+      <p>Masuk ke akun Anda untuk mengelola token harian dan menjernihkan foto maupun video hingga resolusi 4K UHD.</p>
+      <a class="guest-login-btn" href="login.html">Masuk ke Akun Studio →</a>
+    </div>
+
     <!-- DASHBOARD BERANDA SETELAH LOGIN -->
     <div id="userDashboard" class="hidden" style="display: flex; flex-direction: column; gap: 15px;">
 
@@ -492,7 +519,6 @@
         </div>
 
         <div class="token-cards-grid">
-          <!-- Token HD Foto (Hijau) -->
           <div class="token-box photo">
             <div class="token-svg-badge">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="#022c22" stroke-width="1.3">
@@ -506,7 +532,6 @@
             </div>
           </div>
 
-          <!-- Token HD Video (Biru) -->
           <div class="token-box video">
             <div class="token-svg-badge">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="#082f49" stroke-width="1.3">
@@ -521,7 +546,6 @@
           </div>
         </div>
 
-        <!-- Kotak Klaim Token Harian -->
         <div class="daily-claim-box">
           <div class="daily-claim-text">
             <strong>Klaim Token Harian Gratis</strong>
@@ -757,6 +781,7 @@
     const headerAvatarCircle = document.getElementById('headerAvatarCircle');
     const headerProfileName = document.getElementById('headerProfileName');
 
+    const guestGateCard = document.getElementById('guestGateCard');
     const userDashboard = document.getElementById('userDashboard');
     const bottomNavBar = document.getElementById('bottomNavBar');
 
@@ -769,7 +794,6 @@
     const menuHdPhoto = document.getElementById('menuHdPhoto');
     const menuHdVideo = document.getElementById('menuHdVideo');
 
-    // Deteksi apakah aplikasi sudah terinstal / berjalan dalam mode PWA standalone
     function isAppInstalled() {
       return window.matchMedia('(display-mode: standalone)').matches ||
              window.navigator.standalone === true ||
@@ -808,7 +832,6 @@
         return;
       }
 
-      // Fallback panduan jika dibuka dari Safari iOS atau browser tanpa prompt otomatis
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
       if (isIOS) {
         installGuideSteps.innerHTML = `
@@ -905,9 +928,16 @@
       }
     });
 
+    function showGuestGate() {
+      headerProfilePill.classList.add('hidden');
+      userDashboard.classList.add('hidden');
+      bottomNavBar.classList.add('hidden');
+      guestGateCard.classList.remove('hidden');
+    }
+
     async function showLoggedInDashboard() {
       if (!activeUsername) {
-        window.location.replace('login.html');
+        showGuestGate();
         return;
       }
 
@@ -915,13 +945,15 @@
         const limRes = await fetch(`/api/limit?username=${encodeURIComponent(activeUsername)}`);
         if (!limRes.ok) {
           localStorage.removeItem('uhd_account_user');
-          window.location.replace('login.html');
+          activeUsername = '';
+          showGuestGate();
           return;
         }
         const limData = await limRes.json();
         updateTokenDashboardUI(limData);
       } catch (e) {}
 
+      guestGateCard.classList.add('hidden');
       updateHeaderProfileBadge();
       userDashboard.classList.remove('hidden');
       bottomNavBar.classList.remove('hidden');
@@ -930,11 +962,6 @@
     window.addEventListener('DOMContentLoaded', async () => {
       updateInstallButtonVisibility();
 
-      if (!activeUsername) {
-        window.location.replace('login.html');
-        return;
-      }
-
       try {
         const cfgRes = await fetch('/api/config');
         if (cfgRes.ok) {
@@ -942,6 +969,11 @@
           applyGlobalSettings();
         }
       } catch (e) {}
+
+      if (!activeUsername) {
+        showGuestGate();
+        return;
+      }
 
       await showLoggedInDashboard();
     });
