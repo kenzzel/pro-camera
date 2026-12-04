@@ -87,7 +87,6 @@
     .card h2 { font-size: 1.02rem; font-weight: 800; color: #ffffff; }
     .card p.desc { font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
 
-    /* Tombol Social Login (Google & GitHub) */
     .social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
     .social-btn {
       display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -165,7 +164,6 @@
       <h2>Masuk ke Ultra-HD Studio</h2>
       <p class="desc">Masuk instan menggunakan Google, Email, atau akun Studio untuk klaim Token Harian gratis.</p>
 
-      <!-- Login Instan via Google & GitHub -->
       <div class="social-grid">
         <button class="social-btn google" id="googleLoginBtn" type="button">
           <svg width="17" height="17" viewBox="0 0 24 24">
@@ -222,7 +220,7 @@
     }
 
     const SUPABASE_URL = 'https://lzsxuqjpuxowtywrwimt.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6c3h1cWpwdXhvd3R5d3J3aW10Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5NjI3MTUyNCwiZXhwIjoyMTExODQ3NTI0fQ.Ld1bKNYkUpBFRrEkUDDEgnN6bQPwLMBLDdOHXo30lHs';
+    const SUPABASE_ANON_KEY = 'ISI_ANON_KEY_SUPABASE_KAMU';
     const sbClient = (window.supabase && !SUPABASE_ANON_KEY.startsWith('ISI_'))
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
@@ -258,8 +256,7 @@
     tabRegisterBtn.addEventListener('click', () => setAuthMode('register'));
     setAuthMode('login');
 
-    // Sinkronkan akun Email / Google / GitHub ke sistem token /api/limit
-    async function syncOAuthUserToStudio(user) {
+    async function syncAndRedirect(user) {
       const email = user.email || '';
       const rawName = (user.user_metadata?.full_name || email.split('@')[0] || 'user')
         .toLowerCase()
@@ -285,7 +282,6 @@
       window.location.replace('index.html');
     }
 
-    // Login dengan Google / GitHub
     async function handleSocialLogin(provider) {
       if (!sbClient) {
         authErrorMsg.textContent = 'Isi SUPABASE_ANON_KEY terlebih dahulu di kode login.html.';
@@ -304,7 +300,6 @@
     googleLoginBtn.addEventListener('click', () => handleSocialLogin('google'));
     githubLoginBtn.addEventListener('click', () => handleSocialLogin('github'));
 
-    // Login dengan Email (via Supabase) atau Username (via /api/limit)
     async function handleAuthSubmit() {
       const identifier = usernameInput.value.trim().toLowerCase();
       const password = passwordInput.value;
@@ -330,7 +325,7 @@
             });
             if (error) throw error;
             if (data.user) {
-              await syncOAuthUserToStudio(data.user);
+              await syncAndRedirect(data.user);
               return;
             }
           } else {
@@ -340,7 +335,7 @@
             });
             if (error) throw error;
             if (data.user) {
-              await syncOAuthUserToStudio(data.user);
+              await syncAndRedirect(data.user);
               return;
             }
           }
@@ -378,10 +373,17 @@
     });
 
     window.addEventListener('DOMContentLoaded', async () => {
+      // Tangkap sesi begitu kembali dari Google / GitHub OAuth
       if (sbClient) {
+        sbClient.auth.onAuthStateChange(async (event, session) => {
+          if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
+            await syncAndRedirect(session.user);
+          }
+        });
+
         const { data: { session } } = await sbClient.auth.getSession();
         if (session && session.user) {
-          await syncOAuthUserToStudio(session.user);
+          await syncAndRedirect(session.user);
           return;
         }
       }
