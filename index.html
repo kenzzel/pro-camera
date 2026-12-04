@@ -42,7 +42,6 @@
       padding: 14px 14px 92px;
     }
 
-    /* Guest Gate (tampil jika belum login) */
     .guest-gate-card {
       width: 100%; max-width: 440px; margin: 36px auto;
       background: var(--glass-panel); border: 1.5px solid rgba(0, 240, 255, 0.35);
@@ -86,7 +85,6 @@
     .maintenance-box h2 { font-size: 1.05rem; font-weight: 800; color: #fca5a5; }
     .maintenance-box p { font-size: 0.82rem; color: #cbd5e1; line-height: 1.5; }
 
-    /* Header & Tombol Install App */
     header {
       width: 100%; max-width: 680px; display: flex; justify-content: space-between; align-items: center;
       gap: 10px; padding: 10px 14px; margin-bottom: 14px;
@@ -133,7 +131,6 @@
       max-width: 96px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
-    /* Banner Card Install App di Dashboard */
     .install-banner-card {
       background: linear-gradient(135deg, rgba(0, 240, 255, 0.14), rgba(59, 130, 246, 0.18));
       border: 1.5px solid rgba(0, 240, 255, 0.38);
@@ -144,11 +141,7 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .install-banner-left {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-    }
+    .install-banner-left { display: flex; align-items: center; gap: 11px; }
     .install-banner-icon {
       width: 40px; height: 40px; border-radius: 12px;
       background: rgba(0, 240, 255, 0.16);
@@ -157,12 +150,8 @@
       display: flex; align-items: center; justify-content: center;
       flex-shrink: 0;
     }
-    .install-banner-text strong {
-      display: block; font-size: 0.82rem; font-weight: 900; color: #ffffff;
-    }
-    .install-banner-text span {
-      display: block; font-size: 0.69rem; color: #cbd5e1; margin-top: 2px;
-    }
+    .install-banner-text strong { display: block; font-size: 0.82rem; font-weight: 900; color: #ffffff; }
+    .install-banner-text span { display: block; font-size: 0.69rem; color: #cbd5e1; margin-top: 2px; }
     .install-banner-cta {
       background: linear-gradient(135deg, #00f0ff, #38bdf8);
       color: #020617; border: none;
@@ -173,7 +162,6 @@
 
     .container { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 15px; }
 
-    /* Kartu Saldo Token & Klaim Harian Manual */
     .token-wallet-card {
       background: var(--glass-panel);
       border: 1.5px solid rgba(0, 240, 255, 0.3);
@@ -183,36 +171,14 @@
       flex-direction: column;
       gap: 12px;
     }
-    .token-wallet-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .token-wallet-head h3 {
-      font-size: 0.9rem;
-      font-weight: 900;
-      color: #ffffff;
-    }
+    .token-wallet-head { display: flex; justify-content: space-between; align-items: center; }
+    .token-wallet-head h3 { font-size: 0.9rem; font-weight: 900; color: #ffffff; }
     .token-wallet-head span {
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: var(--cyan);
-      background: rgba(0, 240, 255, 0.1);
-      padding: 3px 9px;
-      border-radius: 999px;
+      font-size: 0.68rem; font-weight: 700; color: var(--cyan);
+      background: rgba(0, 240, 255, 0.1); padding: 3px 9px; border-radius: 999px;
     }
-    .token-cards-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .token-box {
-      border-radius: 16px;
-      padding: 13px 12px;
-      display: flex;
-      align-items: center;
-      gap: 11px;
-    }
+    .token-cards-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .token-box { border-radius: 16px; padding: 13px 12px; display: flex; align-items: center; gap: 11px; }
     .token-box.photo {
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(6, 78, 59, 0.25));
       border: 1.5px solid rgba(16, 185, 129, 0.45);
@@ -221,180 +187,75 @@
       background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(30, 58, 138, 0.25));
       border: 1.5px solid rgba(56, 189, 248, 0.45);
     }
-    .token-svg-badge {
-      width: 40px; height: 40px; border-radius: 12px;
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
-    }
-    .token-box.photo .token-svg-badge {
-      background: rgba(16, 185, 129, 0.2);
-      border: 1px solid rgba(52, 211, 153, 0.5);
-      color: var(--green-light);
-    }
-    .token-box.video .token-svg-badge {
-      background: rgba(59, 130, 246, 0.2);
-      border: 1px solid rgba(56, 189, 248, 0.5);
-      color: var(--blue-light);
-    }
-    .token-box-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .token-box-lbl {
-      font-size: 0.68rem;
-      font-weight: 800;
-      color: #cbd5e1;
-    }
-    .token-box.photo .token-box-val {
-      font-size: 1.25rem;
-      font-weight: 900;
-      color: var(--green-light);
-    }
-    .token-box.video .token-box-val {
-      font-size: 1.25rem;
-      font-weight: 900;
-      color: var(--blue-light);
-    }
+    .token-svg-badge { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .token-box.photo .token-svg-badge { background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(52, 211, 153, 0.5); color: var(--green-light); }
+    .token-box.video .token-svg-badge { background: rgba(59, 130, 246, 0.2); border: 1px solid rgba(56, 189, 248, 0.5); color: var(--blue-light); }
+    .token-box-info { display: flex; flex-direction: column; gap: 2px; }
+    .token-box-lbl { font-size: 0.68rem; font-weight: 800; color: #cbd5e1; }
+    .token-box.photo .token-box-val { font-size: 1.25rem; font-weight: 900; color: var(--green-light); }
+    .token-box.video .token-box-val { font-size: 1.25rem; font-weight: 900; color: var(--blue-light); }
 
-    /* Bar Klaim Harian */
     .daily-claim-box {
-      background: rgba(6, 9, 15, 0.88);
-      border: 1px solid var(--border-subtle);
-      border-radius: 15px;
-      padding: 12px 13px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      background: rgba(6, 9, 15, 0.88); border: 1px solid var(--border-subtle);
+      border-radius: 15px; padding: 12px 13px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .daily-claim-text strong {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: #ffffff;
-    }
-    .daily-claim-reward-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 4px;
-      flex-wrap: wrap;
-    }
-    .reward-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.68rem;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 999px;
-    }
-    .reward-chip.photo {
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(52, 211, 153, 0.4);
-      color: var(--green-light);
-    }
-    .reward-chip.video {
-      background: rgba(59, 130, 246, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: var(--blue-light);
-    }
+    .daily-claim-text strong { display: block; font-size: 0.8rem; font-weight: 800; color: #ffffff; }
+    .daily-claim-reward-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+    .reward-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 0.68rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
+    .reward-chip.photo { background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.4); color: var(--green-light); }
+    .reward-chip.video { background: rgba(59, 130, 246, 0.16); border: 1px solid rgba(56, 189, 248, 0.4); color: var(--blue-light); }
     .claim-daily-btn {
       background: linear-gradient(135deg, #10b981 0%, #00f0ff 100%);
-      color: #020617;
-      border: none;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 0.78rem;
-      font-weight: 900;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
+      color: #020617; border: none; padding: 10px 14px; border-radius: 12px;
+      font-size: 0.78rem; font-weight: 900; cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
-    .claim-daily-btn:disabled {
-      background: rgba(148, 163, 184, 0.18);
-      color: var(--muted);
-      border: 1px solid var(--border-subtle);
-      cursor: not-allowed;
-    }
-    .claim-feedback-msg {
-      font-size: 0.72rem;
-      font-weight: 800;
-      color: var(--green-light);
-      text-align: center;
-    }
+    .claim-daily-btn:disabled { background: rgba(148, 163, 184, 0.18); color: var(--muted); border: 1px solid var(--border-subtle); cursor: not-allowed; }
+    .claim-feedback-msg { font-size: 0.72rem; font-weight: 800; color: var(--green-light); text-align: center; }
 
-    /* Hero Banner Utama */
     .studio-hero-banner {
       background: linear-gradient(135deg, rgba(0, 240, 255, 0.18) 0%, rgba(59, 130, 246, 0.22) 50%, rgba(99, 102, 241, 0.28) 100%);
-      border: 1.5px solid rgba(0, 240, 255, 0.38);
-      border-radius: 22px;
-      padding: 20px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
+      border: 1.5px solid rgba(0, 240, 255, 0.38); border-radius: 22px; padding: 20px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
       box-shadow: 0 12px 30px rgba(0, 240, 255, 0.08);
     }
     .hero-left { display: flex; flex-direction: column; gap: 6px; }
     .hero-tag {
-      display: inline-flex; align-items: center; gap: 5px;
-      width: fit-content;
+      display: inline-flex; align-items: center; gap: 5px; width: fit-content;
       background: rgba(4, 7, 14, 0.65); border: 1px solid rgba(0, 240, 255, 0.35);
-      color: var(--cyan); font-size: 0.66rem; font-weight: 800;
-      padding: 4px 10px; border-radius: 999px;
+      color: var(--cyan); font-size: 0.66rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
     }
-    .hero-title {
-      font-size: 1.28rem; font-weight: 900; color: #ffffff; letter-spacing: -0.01em;
-    }
-    .hero-desc {
-      font-size: 0.74rem; color: #cbd5e1; line-height: 1.4; max-width: 310px;
-    }
+    .hero-title { font-size: 1.28rem; font-weight: 900; color: #ffffff; letter-spacing: -0.01em; }
+    .hero-desc { font-size: 0.74rem; color: #cbd5e1; line-height: 1.4; max-width: 310px; }
     .hero-cta-btn {
-      background: linear-gradient(135deg, #00f0ff, #38bdf8);
-      color: #020617; text-decoration: none;
-      padding: 11px 16px; border-radius: 999px;
-      font-size: 0.8rem; font-weight: 900; white-space: nowrap;
+      background: linear-gradient(135deg, #00f0ff, #38bdf8); color: #020617; text-decoration: none;
+      padding: 11px 16px; border-radius: 999px; font-size: 0.8rem; font-weight: 900; white-space: nowrap;
       box-shadow: 0 4px 16px rgba(0, 240, 255, 0.3);
     }
 
-    /* Seksi Status Mesin Studio */
-    .section-head-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 0 2px;
-    }
+    .section-head-row { display: flex; justify-content: space-between; align-items: center; padding: 0 2px; }
     .section-head-row h3 { font-size: 0.9rem; font-weight: 800; color: #ffffff; }
     .section-head-row span { font-size: 0.68rem; color: var(--muted); font-weight: 600; }
 
-    .engine-status-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 9px;
-    }
+    .engine-status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
     .engine-item-card {
       background: var(--glass-panel); border: 1px solid var(--border-subtle);
-      border-radius: 15px; padding: 12px 13px;
-      display: flex; align-items: center; gap: 10px;
+      border-radius: 15px; padding: 12px 13px; display: flex; align-items: center; gap: 10px;
     }
     .engine-icon {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.28);
-      color: var(--cyan); display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
+      width: 34px; height: 34px; border-radius: 10px; background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.28); color: var(--cyan);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .engine-info strong { display: block; font-size: 0.78rem; font-weight: 800; color: #ffffff; }
     .engine-online-dot {
-      display: inline-flex; align-items: center; gap: 5px;
-      font-size: 0.68rem; font-weight: 700; color: var(--green-light); margin-top: 2px;
+      display: inline-flex; align-items: center; gap: 5px; font-size: 0.68rem; font-weight: 700; color: var(--green-light); margin-top: 2px;
     }
-    .engine-online-dot::before {
-      content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green-light);
-    }
+    .engine-online-dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green-light); }
 
-    /* Menu Fitur Studio */
     .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .menu-tile {
-      background: var(--glass-panel);
-      border: 1.5px solid rgba(0, 240, 255, 0.28); border-radius: 18px;
+      background: var(--glass-panel); border: 1.5px solid rgba(0, 240, 255, 0.28); border-radius: 18px;
       padding: 16px 10px; text-align: center; text-decoration: none; color: #ffffff;
       display: flex; flex-direction: column; align-items: center; gap: 8px;
     }
@@ -402,66 +263,50 @@
     .menu-tile-icon {
       width: 38px; height: 38px; border-radius: 12px;
       background: linear-gradient(135deg, rgba(0, 240, 255, 0.16), rgba(99, 102, 241, 0.22));
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      display: flex; align-items: center; justify-content: center; color: var(--cyan);
+      border: 1px solid rgba(0, 240, 255, 0.35); display: flex; align-items: center; justify-content: center; color: var(--cyan);
     }
     .menu-tile strong { font-size: 0.84rem; font-weight: 800; color: #ffffff; }
     .menu-tile span { font-size: 0.66rem; color: var(--cyan); font-weight: 700; }
 
-    /* Kartu Highlight ke Halaman Promo */
     .feature-spotlight-card {
       background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(0, 240, 255, 0.12));
-      border: 1.5px solid rgba(129, 140, 248, 0.38);
-      border-radius: 20px; padding: 16px 18px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      text-decoration: none; color: #ffffff;
+      border: 1.5px solid rgba(129, 140, 248, 0.38); border-radius: 20px; padding: 16px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; text-decoration: none; color: #ffffff;
     }
     .spotlight-left { display: flex; align-items: center; gap: 12px; }
     .spotlight-badge-icon {
-      width: 44px; height: 44px; border-radius: 14px;
-      background: linear-gradient(135deg, #00f0ff, #6366f1);
-      color: #020617; display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
+      width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #00f0ff, #6366f1);
+      color: #020617; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .spotlight-text h4 { font-size: 0.9rem; font-weight: 900; color: #ffffff; }
     .spotlight-text p { font-size: 0.72rem; color: #cbd5e1; margin-top: 2px; line-height: 1.35; }
     .spotlight-arrow {
-      width: 32px; height: 32px; border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border-subtle);
-      display: flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: center;
       color: var(--cyan); font-weight: 900; flex-shrink: 0;
     }
 
-    /* Bottom Navigation Bar */
     .bottom-nav-bar {
       position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
       width: calc(100% - 24px); max-width: 680px; z-index: 900;
       background: rgba(11, 15, 24, 0.94); backdrop-filter: blur(16px);
-      border: 1.5px solid rgba(0, 240, 255, 0.26);
-      border-radius: 22px; padding: 8px 10px;
+      border: 1.5px solid rgba(0, 240, 255, 0.26); border-radius: 22px; padding: 8px 10px;
       display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
     }
     .bnav-item {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 3px; text-decoration: none; color: var(--muted);
-      font-size: 0.64rem; font-weight: 800; padding: 4px 2px;
+      gap: 3px; text-decoration: none; color: var(--muted); font-size: 0.64rem; font-weight: 800; padding: 4px 2px;
     }
     .bnav-item.active { color: var(--cyan); }
-    .bnav-center-btn {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-decoration: none; margin-top: -22px;
-    }
+    .bnav-center-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; margin-top: -22px; }
     .bnav-center-orb {
       width: 48px; height: 48px; border-radius: 50%;
       background: linear-gradient(135deg, #00f0ff 0%, #3b82f6 55%, #6366f1 100%);
       color: #020617; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
-      border: 2px solid #040609;
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.45); border: 2px solid #040609;
     }
-    .bnav-center-lbl {
-      font-size: 0.64rem; font-weight: 900; color: var(--cyan); margin-top: 3px;
-    }
+    .bnav-center-lbl { font-size: 0.64rem; font-weight: 900; color: var(--cyan); margin-top: 3px; }
 
     .hidden { display: none !important; }
   </style>
@@ -482,7 +327,6 @@
     </div>
 
     <div class="header-right-group">
-      <!-- Tombol Install App Langsung -->
       <button class="install-app-btn" id="installAppBtn" type="button">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -504,7 +348,6 @@
   </div>
 
   <main class="container">
-    <!-- TAMPILAN TAMU / VALIDASI PWA -->
     <div id="guestGateCard" class="guest-gate-card hidden">
       <div class="guest-gate-icon">
         <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -517,10 +360,7 @@
       <a class="guest-login-btn" href="login.html">Masuk ke Akun Studio →</a>
     </div>
 
-    <!-- DASHBOARD BERANDA SETELAH LOGIN -->
     <div id="userDashboard" class="hidden" style="display: flex; flex-direction: column; gap: 15px;">
-
-      <!-- Banner Kartu Install App di Beranda -->
       <section class="install-banner-card" id="installBannerCard">
         <div class="install-banner-left">
           <div class="install-banner-icon">
@@ -537,7 +377,6 @@
         <button class="install-banner-cta" id="installBannerBtn" type="button">Install App</button>
       </section>
 
-      <!-- Dompet Token & Klaim Harian Manual -->
       <section class="token-wallet-card">
         <div class="token-wallet-head">
           <h3>Dompet Token Studio</h3>
@@ -596,7 +435,6 @@
         <div class="claim-feedback-msg hidden" id="claimFeedbackMsg"></div>
       </section>
 
-      <!-- Hero Banner Studio -->
       <section class="studio-hero-banner">
         <div class="hero-left">
           <span class="hero-tag">AI RESTORATION 4K</span>
@@ -606,7 +444,6 @@
         <a class="hero-cta-btn" href="hd.html">Mulai HD →</a>
       </section>
 
-      <!-- Status Mesin AI -->
       <div>
         <div class="section-head-row" style="margin-bottom: 9px;">
           <h3>Status Mesin Studio</h3>
@@ -669,7 +506,6 @@
         </div>
       </div>
 
-      <!-- Menu Layanan Studio -->
       <div>
         <div class="section-head-row" style="margin-bottom: 9px;">
           <h3>Layanan Restorasi AI</h3>
@@ -710,7 +546,6 @@
         </div>
       </div>
 
-      <!-- Kartu Highlight ke Halaman Kode Promo -->
       <a class="feature-spotlight-card" href="promo.html">
         <div class="spotlight-left">
           <div class="spotlight-badge-icon">
@@ -733,7 +568,6 @@
     </div>
   </main>
 
-  <!-- Navigasi Bawah -->
   <nav class="bottom-nav-bar hidden" id="bottomNavBar">
     <a class="bnav-item active" href="index.html">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -983,44 +817,6 @@
     window.addEventListener('DOMContentLoaded', async () => {
       updateInstallButtonVisibility();
 
-      // Tangkap sesi Google / Email / GitHub jika diarahkan kembali dari Supabase Auth
-      if (sbClient && !activeUsername) {
-        try {
-          const { data: { session } } = await sbClient.auth.getSession();
-          if (session && session.user) {
-            const email = session.user.email || '';
-            const rawName = (session.user.user_metadata?.full_name || email.split('@')[0] || 'user')
-              .toLowerCase()
-              .replace(/[^a-z0-9]/g, '')
-              .slice(0, 16) || 'user';
-
-            const avatarUrl = session.user.user_metadata?.avatar_url || '';
-            if (avatarUrl) {
-              localStorage.setItem(`uhd_avatar_${rawName}`, avatarUrl);
-            }
-
-            const syncRes = await fetch('/api/limit', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                action: 'oauth_sync',
-                username: rawName,
-                email
-              })
-            });
-
-            if (syncRes.ok) {
-              localStorage.setItem('uhd_account_user', rawName);
-              activeUsername = rawName;
-              // Bersihkan hash #access_token dari URL agar tampilan rapi
-              if (window.location.hash) {
-                window.history.replaceState(null, '', window.location.pathname);
-              }
-            }
-          }
-        } catch (e) {}
-      }
-
       try {
         const cfgRes = await fetch('/api/config');
         if (cfgRes.ok) {
@@ -1028,6 +824,48 @@
           applyGlobalSettings();
         }
       } catch (e) {}
+
+      async function processSupabaseUser(user) {
+        const email = user.email || '';
+        const rawName = (user.user_metadata?.full_name || email.split('@')[0] || 'user')
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, '')
+          .slice(0, 16) || 'user';
+
+        const avatarUrl = user.user_metadata?.avatar_url || '';
+        if (avatarUrl) {
+          localStorage.setItem(`uhd_avatar_${rawName}`, avatarUrl);
+        }
+
+        const syncRes = await fetch('/api/limit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'oauth_sync', username: rawName, email })
+        });
+
+        if (syncRes.ok) {
+          localStorage.setItem('uhd_account_user', rawName);
+          activeUsername = rawName;
+          if (window.location.hash || window.location.search.includes('code=')) {
+            window.history.replaceState(null, '', window.location.pathname);
+          }
+          await showLoggedInDashboard();
+        }
+      }
+
+      if (sbClient && !activeUsername) {
+        sbClient.auth.onAuthStateChange(async (event, session) => {
+          if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user && !activeUsername) {
+            await processSupabaseUser(session.user);
+          }
+        });
+
+        const { data: { session } } = await sbClient.auth.getSession();
+        if (session?.user && !activeUsername) {
+          await processSupabaseUser(session.user);
+          return;
+        }
+      }
 
       if (!activeUsername) {
         showGuestGate();
