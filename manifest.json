@@ -1,7 +1,8 @@
 {
-  "name": "HD Video Studio by kenzz",
-  "short_name": "HD Video 4K",
-  "description": "AI Super-Resolution Video Enhancer 4K UHD, Gimbal Stabilizer & Color Grading",
+  "id": "/",
+  "name": "Ultra-HD Studio by kenzz",
+  "short_name": "Ultra-HD Studio",
+  "description": "AI Super-Resolution Photo & Video Enhancer 4K UHD",
   "start_url": "/index.html",
   "scope": "/",
   "display": "standalone",
@@ -13,13 +14,25 @@
       "src": "/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
