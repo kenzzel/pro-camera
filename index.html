@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#040609" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
-  <link rel="apple-touch-icon" href="icon-512.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icon512.png" />
+  <link rel="apple-touch-icon" href="icon512.png" />
   <title>Ultra-HD Studio — by kenzz</title>
   <style>
     :root {
@@ -168,29 +168,6 @@
       padding: 9px 14px; border-radius: 11px;
       font-size: 0.76rem; font-weight: 900;
       cursor: pointer; white-space: nowrap; flex-shrink: 0;
-    }
-
-    /* Modal Panduan Install Manual */
-    .install-modal-overlay {
-      position: fixed; inset: 0; z-index: 9500;
-      background: rgba(4, 6, 9, 0.86); backdrop-filter: blur(12px);
-      display: flex; align-items: center; justify-content: center; padding: 20px;
-    }
-    .install-modal-box {
-      width: 100%; max-width: 400px; background: var(--glass-panel);
-      border: 1.5px solid rgba(0, 240, 255, 0.4); border-radius: 22px;
-      padding: 22px 18px; display: flex; flex-direction: column; gap: 12px;
-    }
-    .install-modal-box h3 { font-size: 0.98rem; font-weight: 900; color: #ffffff; }
-    .install-modal-box p { font-size: 0.78rem; color: #cbd5e1; line-height: 1.5; }
-    .install-step-list {
-      background: rgba(6, 9, 15, 0.85); border: 1px solid var(--border-subtle);
-      border-radius: 14px; padding: 12px 14px; font-size: 0.76rem; color: #e2e8f0;
-      display: flex; flex-direction: column; gap: 7px;
-    }
-    .install-close-btn {
-      background: linear-gradient(135deg, #00f0ff, #3b82f6); color: #020617;
-      border: none; padding: 11px; border-radius: 12px; font-size: 0.82rem; font-weight: 900; cursor: pointer;
     }
 
     .container { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 15px; }
@@ -497,16 +474,6 @@
     </div>
   </div>
 
-  <!-- Modal Panduan Install App -->
-  <div class="install-modal-overlay hidden" id="installGuideModal">
-    <div class="install-modal-box">
-      <h3>Install Aplikasi Ultra-HD</h3>
-      <p>Pasang Ultra-HD Studio ke layar utama perangkat Anda agar lebih cepat dan berjalan layar penuh:</p>
-      <div class="install-step-list" id="installGuideSteps"></div>
-      <button class="install-close-btn" id="closeInstallModalBtn" type="button">Mengerti</button>
-    </div>
-  </div>
-
   <header>
     <div>
       <div class="brand-title">ULTRA-HD STUDIO</div>
@@ -514,7 +481,7 @@
     </div>
 
     <div class="header-right-group">
-      <!-- Tombol Install App di Header -->
+      <!-- Tombol Install App Langsung -->
       <button class="install-app-btn" id="installAppBtn" type="button">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -833,9 +800,6 @@
     const installAppBtn = document.getElementById('installAppBtn');
     const installBannerCard = document.getElementById('installBannerCard');
     const installBannerBtn = document.getElementById('installBannerBtn');
-    const installGuideModal = document.getElementById('installGuideModal');
-    const installGuideSteps = document.getElementById('installGuideSteps');
-    const closeInstallModalBtn = document.getElementById('closeInstallModalBtn');
 
     const headerProfilePill = document.getElementById('headerProfilePill');
     const headerAvatarCircle = document.getElementById('headerAvatarCircle');
@@ -854,7 +818,6 @@
     const menuHdPhoto = document.getElementById('menuHdPhoto');
     const menuHdVideo = document.getElementById('menuHdVideo');
 
-    // Hanya sembunyikan tombol Install jika sedang dibuka dalam mode aplikasi standalone
     function isRunningStandalone() {
       return window.matchMedia('(display-mode: standalone)').matches ||
              window.navigator.standalone === true;
@@ -889,34 +852,16 @@
           if (installBannerCard) installBannerCard.classList.add('hidden');
         }
         deferredInstallPrompt = null;
-        return;
-      }
-
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-      if (isIOS) {
-        installGuideSteps.innerHTML = `
-          <div>1. Ketuk ikon <strong>Bagikan (Share)</strong> di bilah bawah Safari.</div>
-          <div>2. Gulir ke bawah lalu pilih <strong>Tambah ke Layar Utama (Add to Home Screen)</strong>.</div>
-          <div>3. Ketuk <strong>Tambah (Add)</strong> di pojok kanan atas.</div>
-        `;
       } else {
-        installGuideSteps.innerHTML = `
-          <div>1. Ketuk ikon <strong>Menu (⋮)</strong> di pojok kanan atas browser.</div>
-          <div>2. Pilih <strong>Tambahkan ke layar utama</strong> atau <strong>Install aplikasi</strong>.</div>
-          <div>3. Konfirmasi <strong>Install</strong> untuk memasang Ultra-HD Studio.</div>
-        `;
+        // Muat ulang halaman agar Service Worker & Manifest langsung memicu prompt instalasi
+        window.location.reload();
       }
-      installGuideModal.classList.remove('hidden');
     }
 
     installAppBtn.addEventListener('click', handleInstallTrigger);
     if (installBannerBtn) {
       installBannerBtn.addEventListener('click', handleInstallTrigger);
     }
-
-    closeInstallModalBtn.addEventListener('click', () => {
-      installGuideModal.classList.add('hidden');
-    });
 
     function applyGlobalSettings() {
       if (globalConfig.siteOpen === false) {
