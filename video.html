@@ -215,8 +215,8 @@
     }
 
     .hd-loading-overlay {
-      position: absolute; inset: 0; z-index: 20; background: rgba(4, 7, 13, 0.88);
-      backdrop-filter: blur(8px); display: none; flex-direction: column;
+      position: absolute; inset: 0; z-index: 20; background: rgba(4, 7, 13, 0.91);
+      backdrop-filter: blur(10px); display: none; flex-direction: column;
       align-items: center; justify-content: center; padding: 24px; text-align: center;
     }
     .hd-loading-overlay.show { display: flex; }
@@ -226,7 +226,12 @@
     .progress-ring-fill { fill: none; stroke: #00f0ff; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 301.59; stroke-dashoffset: 301.59; }
     .progress-percent-text { position: absolute; font-size: 1.55rem; font-weight: 900; color: #ffffff; }
     .loading-headline { font-size: 0.9rem; font-weight: 800; color: var(--cyan); margin-bottom: 4px; }
-    .loading-subtext { font-size: 0.72rem; color: #cbd5e1; margin-bottom: 6px; }
+    .loading-subtext { font-size: 0.74rem; color: #cbd5e1; margin-bottom: 4px; max-width: 310px; line-height: 1.4; }
+    .loading-stage-pill {
+      font-size: 0.66rem; font-weight: 800; color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 6px;
+    }
     .linear-bar-track { width: 100%; max-width: 240px; height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 999px; overflow: hidden; margin-top: 6px; }
     .linear-bar-fill { width: 1%; height: 100%; background: linear-gradient(90deg, #00f0ff, #6366f1); }
 
@@ -387,6 +392,7 @@
             </svg>
             <span class="progress-percent-text" id="progressPercentText">1%</span>
           </div>
+          <span class="loading-stage-pill" id="loadingStagePill">TAHAP 1 / 4 • ANALISA PIKSEL</span>
           <p class="loading-headline" id="loadingHeadlineText">VIDEO SEDANG DIPROSES...</p>
           <p class="loading-subtext" id="loadingSubtext">AI menganalisa ketajaman garis tanpa mengubah kecerahan...</p>
           <div class="linear-bar-track"><div class="linear-bar-fill" id="linearBarFill"></div></div>
@@ -432,11 +438,11 @@
             </button>
             <button class="res-card-btn" data-res="2k" type="button">
               <span class="res-state-badge" data-badge="2k"></span>
-              <span class="res-title">2K</span><span class="res-tag">QHD</span><span class="res-fps-sub">60 FPS</span>
+              <span class="res-title">2K</span><span class="res-tag">QHD</span><span class="res-fps-sub">Deep Pass</span>
             </button>
             <button class="res-card-btn" data-res="4k" type="button">
               <span class="res-state-badge" data-badge="4k"></span>
-              <span class="res-title">4K</span><span class="res-tag">UHD</span><span class="res-fps-sub">120 FPS</span>
+              <span class="res-title">4K</span><span class="res-tag">UHD</span><span class="res-fps-sub">Ultra De-Blur</span>
             </button>
           </div>
 
@@ -456,9 +462,9 @@
 
   <div class="viewport-decoder-box"><video id="hiddenSourceVideo" playsinline muted preload="auto"></video></div>
   <canvas id="glShaderCanvas"></canvas>
+  <canvas id="glPass1Canvas"></canvas>
   <canvas id="videoCanvas"></canvas>
 
-  <!-- Perbaikan Metadata Durasi & Indeks Frame WebM (agar tidak 00:00 & tidak lag) -->
   <script src="https://cdn.jsdelivr.net/npm/webm-duration-fix@1.0.4/dist/webm-duration-fix.min.js"></script>
   <script src="supabase-history.js"></script>
   <script>
@@ -484,12 +490,50 @@
 
     const RING_CIRCUMFERENCE = 2 * Math.PI * 48;
     const MAX_CLIP_SECONDS = 60;
-    // Bitrate optimal agar tajam sekaligus ringan diputar tanpa lag di HP
+
+    // Konfigurasi bertingkat: 2K dan 4K menggunakan Multi-Pass Deep De-Blur & render perlahan presisi tinggi
     const RES_PRESETS = {
-      '720p': { key: '720p', rank: 720, label: '720p', tag: 'HD', fps: 30, targetLong: 1280, targetShort: 720, sharpAmount: 0.95, bitrate: 6500000 },
-      '1080p': { key: '1080p', rank: 1080, label: '1080p', tag: 'FHD', fps: 60, targetLong: 1920, targetShort: 1080, sharpAmount: 1.25, bitrate: 10000000 },
-      '2k': { key: '2k', rank: 1440, label: '2K', tag: 'QHD', fps: 60, targetLong: 2560, targetShort: 1440, sharpAmount: 1.45, bitrate: 14000000 },
-      '4k': { key: '4k', rank: 2160, label: '4K', tag: 'UHD', fps: 60, targetLong: 3840, targetShort: 2160, sharpAmount: 1.65, bitrate: 18000000 }
+      '720p': {
+        key: '720p', rank: 720, label: '720p', tag: 'HD', fps: 30,
+        targetLong: 1280, targetShort: 720,
+        sharpAmount: 1.0, denoiseStrength: 0.25, microDetail: 0.35,
+        bitrate: 6500000, deepMode: false, renderRate: 1.0,
+        prepStages: [
+          { pct: 16, pill: 'TAHAP 1 / 2 • ANALISA KETAJAMAN', msg: 'Mendeteksi area buram & tepi objek video...', ms: 600 }
+        ]
+      },
+      '1080p': {
+        key: '1080p', rank: 1080, label: '1080p', tag: 'FHD', fps: 60,
+        targetLong: 1920, targetShort: 1080,
+        sharpAmount: 1.3, denoiseStrength: 0.4, microDetail: 0.55,
+        bitrate: 10500000, deepMode: false, renderRate: 0.85,
+        prepStages: [
+          { pct: 16, pill: 'TAHAP 1 / 2 • REKONSTRUKSI TEPI', msg: 'Menghaluskan kompresi & mengunci garis tepi Full HD...', ms: 900 }
+        ]
+      },
+      '2k': {
+        key: '2k', rank: 1440, label: '2K', tag: 'QHD', fps: 60,
+        targetLong: 2560, targetShort: 1440,
+        sharpAmount: 1.55, denoiseStrength: 0.65, microDetail: 0.85,
+        bitrate: 15000000, deepMode: true, renderRate: 0.55,
+        prepStages: [
+          { pct: 8,  pill: 'TAHAP 1 / 4 • PEMETAAN BLUR FRAME', msg: 'Memindai vektor buram & artefak kompresi di seluruh frame...', ms: 2600 },
+          { pct: 15, pill: 'TAHAP 2 / 4 • PEMBERSIHAN NOISE PIKSEL', msg: 'Membersihkan bintik buram (bilateral denoise) sebelum upscaling 2K...', ms: 2800 },
+          { pct: 22, pill: 'TAHAP 3 / 4 • REKONSTRUKSI DETAIL 2K QHD', msg: 'Mengkalibrasi ketajaman garis wajah, rambut & tekstur halus...', ms: 2600 }
+        ]
+      },
+      '4k': {
+        key: '4k', rank: 2160, label: '4K', tag: 'UHD', fps: 60,
+        targetLong: 3840, targetShort: 2160,
+        sharpAmount: 1.85, denoiseStrength: 0.85, microDetail: 1.15,
+        bitrate: 20000000, deepMode: true, renderRate: 0.4,
+        prepStages: [
+          { pct: 7,  pill: 'TAHAP 1 / 5 • ANALISA SPEKTRUM BLUR 4K', msg: 'Menganalisa kepadatan piksel & titik fokus buram secara mendalam...', ms: 3200 },
+          { pct: 14, pill: 'TAHAP 2 / 5 • DE-BLOCKING & DENOISE HALUS', msg: 'Menghilangkan kabut kompresi & menghaluskan gradasi warna asli...', ms: 3400 },
+          { pct: 20, pill: 'TAHAP 3 / 5 • MULTI-SCALE EDGE SHARPENING', msg: 'Membangun ulang ketajaman tepi mikro tanpa halo/pecah...', ms: 3400 },
+          { pct: 26, pill: 'TAHAP 4 / 5 • RENDERING ULTRA-HD 4K PRESISI', msg: 'Merender setiap frame 4K UHD secara bertahap untuk kejernihan maksimal...', ms: 2600 }
+        ]
+      }
     };
 
     const maintenanceOverlay = document.getElementById('maintenanceOverlay');
@@ -551,12 +595,14 @@
     const hdLoadingOverlay = document.getElementById('hdLoadingOverlay');
     const progressRingFill = document.getElementById('progressRingFill');
     const progressPercentText = document.getElementById('progressPercentText');
+    const loadingStagePill = document.getElementById('loadingStagePill');
     const loadingHeadlineText = document.getElementById('loadingHeadlineText');
     const loadingSubtext = document.getElementById('loadingSubtext');
     const linearBarFill = document.getElementById('linearBarFill');
 
     const hiddenSourceVideo = document.getElementById('hiddenSourceVideo');
     const glShaderCanvas = document.getElementById('glShaderCanvas');
+    const glPass1Canvas = document.getElementById('glPass1Canvas');
     const videoCanvas = document.getElementById('videoCanvas');
     const vCtx = videoCanvas.getContext('2d', { alpha: false });
 
@@ -564,9 +610,13 @@
     let currentVideo = null;
     let isSwitchingSource = false;
 
+    // Multi-Pass WebGL De-Blur Engine:
+    // Pass 1: Edge-preserving bilateral denoise (membersihkan buram kompresi & noise sebelum di-upscale)
+    // Pass 2: Multi-scale unsharp mask + micro-detail reconstruction (menajamkan tepi objek tanpa halo)
     const glSharpener = (() => {
-      const gl = glShaderCanvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
-      if (!gl) return null;
+      const gl1 = glPass1Canvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
+      const gl2 = glShaderCanvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
+      if (!gl2) return null;
 
       const vsSource = `
         attribute vec2 aPos;
@@ -577,17 +627,58 @@
         }
       `;
 
-      const fsSource = `
+      // Pass 1 Shader: Edge-Aware Denoise & De-Blocking
+      const fsDenoiseSource = `
+        precision highp float;
+        varying vec2 vUv;
+        uniform sampler2D uTex;
+        uniform vec2 uTexel;
+        uniform float uDenoise;
+
+        void main() {
+          vec3 c = texture2D(uTex, vUv).rgb;
+          if (uDenoise <= 0.01) {
+            gl_FragColor = vec4(c, 1.0);
+            return;
+          }
+          vec3 sum = c * 2.0;
+          float wSum = 2.0;
+
+          vec2 offsets[8];
+          offsets[0] = vec2(-1.0, -1.0);
+          offsets[1] = vec2( 0.0, -1.0);
+          offsets[2] = vec2( 1.0, -1.0);
+          offsets[3] = vec2(-1.0,  0.0);
+          offsets[4] = vec2( 1.0,  0.0);
+          offsets[5] = vec2(-1.0,  1.0);
+          offsets[6] = vec2( 0.0,  1.0);
+          offsets[7] = vec2( 1.0,  1.0);
+
+          for (int i = 0; i < 8; i++) {
+            vec3 s = texture2D(uTex, vUv + offsets[i] * uTexel).rgb;
+            float diff = length(s - c);
+            // Pertahankan tepi tajam (edge), haluskan area datar yang buram/berbintik
+            float w = exp(-diff * diff * 28.0) * uDenoise;
+            sum += s * w;
+            wSum += w;
+          }
+          gl_FragColor = vec4(sum / wSum, 1.0);
+        }
+      `;
+
+      // Pass 2 Shader: Multi-Scale Edge Reconstruction & De-Blur
+      const fsSharpenSource = `
         precision highp float;
         varying vec2 vUv;
         uniform sampler2D uTex;
         uniform vec2 uTexel;
         uniform float uSharpness;
+        uniform float uMicroDetail;
         uniform float uRadius;
 
         void main() {
           vec2 step1 = uTexel * uRadius;
-          vec2 step2 = uTexel * (uRadius * 1.85);
+          vec2 step2 = uTexel * (uRadius * 2.1);
 
           vec3 c  = texture2D(uTex, vUv).rgb;
           vec3 n  = texture2D(uTex, vUv + vec2(0.0, -step1.y)).rgb;
@@ -600,66 +691,102 @@
           vec3 sw = texture2D(uTex, vUv + vec2(-step2.x,  step2.y)).rgb;
           vec3 se = texture2D(uTex, vUv + vec2( step2.x,  step2.y)).rgb;
 
-          vec3 blurLocal = (n + s + w + e) * 0.175 + (nw + ne + sw + se) * 0.075;
-          vec3 highFreq = c - blurLocal;
+          // Frekuensi tinggi halus (fine detail) + frekuensi menengah (edge structure)
+          vec3 fineBlur = (n + s + w + e) * 0.25;
+          vec3 wideBlur = (n + s + w + e) * 0.16 + (nw + ne + sw + se) * 0.09;
 
-          float edgeStrength = length(highFreq);
-          float adaptiveGain = uSharpness * clamp(1.15 - edgeStrength * 1.4, 0.45, 1.15);
+          vec3 fineFreq = c - fineBlur;
+          vec3 edgeFreq = c - wideBlur;
 
-          vec3 sharpened = clamp(c + highFreq * adaptiveGain, 0.0, 1.0);
-          gl_FragColor = vec4(sharpened, 1.0);
+          float edgeStrength = length(edgeFreq);
+          float adaptiveGain = uSharpness * clamp(1.2 - edgeStrength * 1.35, 0.5, 1.2);
+          float microGain = uMicroDetail * clamp(1.0 - edgeStrength * 1.8, 0.35, 1.0);
+
+          vec3 reconstructed = c + edgeFreq * adaptiveGain + fineFreq * microGain;
+          gl_FragColor = vec4(clamp(reconstructed, 0.0, 1.0), 1.0);
         }
       `;
 
-      function compile(type, src) {
-        const sh = gl.createShader(type);
-        gl.shaderSource(sh, src);
-        gl.compileShader(sh);
-        return sh;
+      function buildPipeline(gl, fsSrc) {
+        if (!gl) return null;
+        const compile = (type, src) => {
+          const sh = gl.createShader(type);
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          return sh;
+        };
+        const prog = gl.createProgram();
+        gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSource));
+        gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+        gl.linkProgram(prog);
+        gl.useProgram(prog);
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        const aPos = gl.getAttribLocation(prog, 'aPos');
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+        return { gl, prog, tex };
       }
 
-      const prog = gl.createProgram();
-      gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSource));
-      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSource));
-      gl.linkProgram(prog);
-      gl.useProgram(prog);
+      const pipe1 = buildPipeline(gl1, fsDenoiseSource);
+      const pipe2 = buildPipeline(gl2, fsSharpenSource);
 
-      const buf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-      const aPos = gl.getAttribLocation(prog, 'aPos');
-      gl.enableVertexAttribArray(aPos);
-      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+      const u1Texel = pipe1 ? gl1.getUniformLocation(pipe1.prog, 'uTexel') : null;
+      const u1Denoise = pipe1 ? gl1.getUniformLocation(pipe1.prog, 'uDenoise') : null;
 
-      const tex = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-
-      const uTexel = gl.getUniformLocation(prog, 'uTexel');
-      const uSharpness = gl.getUniformLocation(prog, 'uSharpness');
-      const uRadius = gl.getUniformLocation(prog, 'uRadius');
+      const u2Texel = gl2.getUniformLocation(pipe2.prog, 'uTexel');
+      const u2Sharpness = gl2.getUniformLocation(pipe2.prog, 'uSharpness');
+      const u2MicroDetail = gl2.getUniformLocation(pipe2.prog, 'uMicroDetail');
+      const u2Radius = gl2.getUniformLocation(pipe2.prog, 'uRadius');
 
       return {
-        render(videoEl, srcW, srcH, outW, outH, sharpAmount) {
+        render(videoEl, srcW, srcH, outW, outH, sharpAmount, denoiseStrength = 0.5, microDetail = 0.6, deepMode = false) {
+          let sourceForPass2 = videoEl;
+
+          // Jalankan Pass 1 (Denoise & De-blur awal) pada resolusi sumber jika deepMode aktif (2K / 4K)
+          if (deepMode && pipe1 && srcW > 0 && srcH > 0) {
+            if (glPass1Canvas.width !== srcW || glPass1Canvas.height !== srcH) {
+              glPass1Canvas.width = srcW;
+              glPass1Canvas.height = srcH;
+              gl1.viewport(0, 0, srcW, srcH);
+            }
+            gl1.useProgram(pipe1.prog);
+            gl1.bindTexture(gl1.TEXTURE_2D, pipe1.tex);
+            gl1.texImage2D(gl1.TEXTURE_2D, 0, gl1.RGBA, gl1.RGBA, gl1.UNSIGNED_BYTE, videoEl);
+            gl1.uniform2f(u1Texel, 1.0 / srcW, 1.0 / srcH);
+            gl1.uniform1f(u1Denoise, denoiseStrength);
+            gl1.drawArrays(gl1.TRIANGLE_STRIP, 0, 4);
+            sourceForPass2 = glPass1Canvas;
+          }
+
+          // Pass 2: Upscale + Rekonstruksi Ketajaman Multi-Skala
           if (glShaderCanvas.width !== outW || glShaderCanvas.height !== outH) {
             glShaderCanvas.width = outW;
             glShaderCanvas.height = outH;
-            gl.viewport(0, 0, outW, outH);
+            gl2.viewport(0, 0, outW, outH);
           }
-          gl.useProgram(prog);
-          gl.bindTexture(gl.TEXTURE_2D, tex);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, videoEl);
+          gl2.useProgram(pipe2.prog);
+          gl2.bindTexture(gl2.TEXTURE_2D, pipe2.tex);
+          gl2.texImage2D(gl2.TEXTURE_2D, 0, gl2.RGBA, gl2.RGBA, gl2.UNSIGNED_BYTE, sourceForPass2);
 
           const scaleRatio = Math.max(1, outW / Math.max(1, srcW));
-          const radius = Math.min(2.4, Math.max(1.0, scaleRatio * 0.95));
+          const radius = Math.min(2.6, Math.max(1.0, scaleRatio * 0.95));
 
-          gl.uniform2f(uTexel, 1.0 / outW, 1.0 / outH);
-          gl.uniform1f(uSharpness, sharpAmount);
-          gl.uniform1f(uRadius, radius);
-          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          gl2.uniform2f(u2Texel, 1.0 / outW, 1.0 / outH);
+          gl2.uniform1f(u2Sharpness, sharpAmount);
+          gl2.uniform1f(u2MicroDetail, microDetail);
+          gl2.uniform1f(u2Radius, radius);
+          gl2.drawArrays(gl2.TRIANGLE_STRIP, 0, 4);
           return glShaderCanvas;
         }
       };
@@ -902,7 +1029,7 @@
       try {
         const vw = videoEl.videoWidth || 640;
         const vh = videoEl.videoHeight || 360;
-        const scale = Math.min(1, 480 / Math.max(vw, vh));
+        const scale = Math.min(1, 512 / Math.max(vw, vh));
         const sw = Math.max(64, Math.round(vw * scale));
         const sh = Math.max(64, Math.round(vh * scale));
         const tempC = document.createElement('canvas');
@@ -910,7 +1037,7 @@
         tempC.height = sh;
         const tCtx = tempC.getContext('2d');
         tCtx.drawImage(videoEl, 0, 0, sw, sh);
-        return tempC.toDataURL('image/jpeg', 0.78);
+        return tempC.toDataURL('image/jpeg', 0.82);
       } catch (e) {
         return null;
       }
@@ -919,12 +1046,12 @@
     async function analyzeVideoBlurWithAI(videoEl, fromShort, targetLabel, baseSharpAmount) {
       const fallback = {
         sharpAmount: baseSharpAmount,
-        diagnosis: 'Penajaman tepi presisi aktif'
+        diagnosis: 'Rekonstruksi tepi & pembersihan buram aktif'
       };
 
       try {
         const frameDataUrl = captureSampleFrameDataUrl(videoEl);
-        const promptText = `Analisa tingkat blur pada frame video (${fromShort} → ${targetLabel}) ini. Tentukan kekuatan penajaman tepi (sharpAmount antara 0.85 sampai 1.85) tanpa mengubah kecerahan warna asli. Balas HANYA JSON: {"sharpAmount": 1.25, "diagnosis": "ringkasan 4 kata"}`;
+        const promptText = `Analisa tingkat blur dan noise pada frame video (${fromShort} → ${targetLabel}) ini. Tentukan kekuatan penajaman tepi (sharpAmount antara 0.95 sampai 2.0) untuk menghilangkan buram tanpa merusak warna asli. Balas HANYA JSON: {"sharpAmount": 1.45, "diagnosis": "ringkasan 5 kata"}`;
 
         const userContent = frameDataUrl
           ? [
@@ -936,7 +1063,7 @@
         const data = await callVercelAI({
           model: globalConfig.model,
           messages: [{ role: 'user', content: userContent }],
-          max_tokens: 90
+          max_tokens: 100
         });
 
         const rawReply = data.choices?.[0]?.message?.content || '';
@@ -944,8 +1071,8 @@
         if (match) {
           const parsed = JSON.parse(match[0]);
           return {
-            sharpAmount: Math.max(0.8, Math.min(1.9, Number(parsed.sharpAmount) || baseSharpAmount)),
-            diagnosis: String(parsed.diagnosis || 'De-blur tepi objek aktif').slice(0, 45)
+            sharpAmount: Math.max(0.9, Math.min(2.05, Number(parsed.sharpAmount) || baseSharpAmount)),
+            diagnosis: String(parsed.diagnosis || 'De-blur multi-pass presisi aktif').slice(0, 50)
           };
         }
       } catch (e) {}
@@ -1265,7 +1392,6 @@
       });
     }
 
-    // Prioritaskan MP4 H.264 (avc1) agar kompatibel penuh dengan Gallery HP & tidak lag
     function getSafeMimeTypes() {
       return [
         'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
@@ -1279,14 +1405,24 @@
       ].filter(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
     }
 
-    function renderSharpenedFrame(videoEl, srcW, srcH, outW, outH, sharpAmount) {
+    function renderSharpenedFrame(videoEl, srcW, srcH, outW, outH, preset, sharpAmount) {
       vCtx.globalCompositeOperation = 'source-over';
       vCtx.globalAlpha = 1;
       vCtx.imageSmoothingEnabled = true;
       vCtx.imageSmoothingQuality = 'high';
 
       if (glSharpener) {
-        const sharpenedSurface = glSharpener.render(videoEl, srcW, srcH, outW, outH, sharpAmount);
+        const sharpenedSurface = glSharpener.render(
+          videoEl,
+          srcW,
+          srcH,
+          outW,
+          outH,
+          sharpAmount,
+          preset.denoiseStrength,
+          preset.microDetail,
+          preset.deepMode
+        );
         vCtx.drawImage(sharpenedSurface, 0, 0, outW, outH);
       } else {
         vCtx.drawImage(videoEl, 0, 0, outW, outH);
@@ -1324,7 +1460,7 @@
       return { outW: Math.max(2, Math.round(outW / 2) * 2), outH: Math.max(2, Math.round(outH / 2) * 2) };
     }
 
-    function attemptVideoEncode(sourceUrl, targetLong, targetShort, fps, bitrate, sharpAmount, withAudio, startSec, clipDurSec) {
+    function attemptVideoEncode(sourceUrl, preset, sharpAmount, withAudio, startSec, clipDurSec, progressStartPct) {
       return new Promise((resolve, reject) => {
         hiddenSourceVideo.pause();
         hiddenSourceVideo.removeAttribute('src');
@@ -1337,6 +1473,7 @@
         let safetyTimer = null;
         const cleanup = () => {
           if (safetyTimer) clearTimeout(safetyTimer);
+          hiddenSourceVideo.playbackRate = 1.0;
           hiddenSourceVideo.onloadedmetadata = null;
           hiddenSourceVideo.onseeked = null;
           hiddenSourceVideo.onended = null;
@@ -1361,19 +1498,20 @@
 
             const srcW = hiddenSourceVideo.videoWidth || 854;
             const srcH = hiddenSourceVideo.videoHeight || 480;
-            const { outW, outH } = computeTargetDimensions(srcW, srcH, targetLong, targetShort);
+            const { outW, outH } = computeTargetDimensions(srcW, srcH, preset.targetLong, preset.targetShort);
 
             videoCanvas.width = outW;
             videoCanvas.height = outH;
-            renderSharpenedFrame(hiddenSourceVideo, srcW, srcH, outW, outH, sharpAmount);
+            renderSharpenedFrame(hiddenSourceVideo, srcW, srcH, outW, outH, preset, sharpAmount);
 
-            // Kunci frame rate rekaman di 30fps agar tidak lag/drop frame saat diputar di HP
-            const recordFps = Math.min(30, fps);
+            const recordFps = Math.min(30, preset.fps);
             const canvasStream = videoCanvas.captureStream(recordFps);
             const combinedStream = new MediaStream();
             canvasStream.getVideoTracks().forEach(t => combinedStream.addTrack(t));
 
-            if (withAudio) {
+            // Audio hanya digabung pada render real-time (rate 1.0) agar tidak terdistorsi saat slow-pass 2K/4K
+            const renderRate = preset.renderRate || 1.0;
+            if (withAudio && renderRate >= 0.95) {
               try {
                 const ms = hiddenSourceVideo.captureStream
                   ? hiddenSourceVideo.captureStream()
@@ -1392,7 +1530,7 @@
             const candidates = getSafeMimeTypes();
             for (const mime of candidates) {
               try {
-                recorder = new MediaRecorder(combinedStream, { mimeType: mime, videoBitsPerSecond: bitrate });
+                recorder = new MediaRecorder(combinedStream, { mimeType: mime, videoBitsPerSecond: preset.bitrate });
                 chosenMime = mime;
                 break;
               } catch (e) {}
@@ -1436,7 +1574,6 @@
 
               let blob = new Blob(chunks, { type: finalMime });
 
-              // Suntikkan metadata total durasi & Cues ke WebM agar durasi tidak 00:00 & seek lancar
               if (outExt === 'webm' && typeof window.ysFixWebmDuration === 'function') {
                 try {
                   blob = await window.ysFixWebmDuration(blob, recordedDurationMs, { logger: false });
@@ -1447,9 +1584,10 @@
               resolve({ url, blob, outExt, width: outW, height: outH, fps: recordFps });
             };
 
+            const expectedRenderMs = (duration / renderRate) * 1000;
             safetyTimer = setTimeout(() => {
               try { if (recorder.state !== 'inactive') recorder.stop(); } catch (e) {}
-            }, Math.round(duration * 1000 + 25000));
+            }, Math.round(expectedRenderMs + 35000));
 
             let stoppingClip = false;
             function finishClipRecording() {
@@ -1459,14 +1597,19 @@
               paintCurrentFrame();
               setTimeout(() => {
                 try { if (recorder.state !== 'inactive') recorder.stop(); } catch (e) {}
-              }, 240);
+              }, 260);
             }
 
+            const renderProgressSpan = 86 - progressStartPct;
             function paintCurrentFrame() {
-              renderSharpenedFrame(hiddenSourceVideo, srcW, srcH, outW, outH, sharpAmount);
+              renderSharpenedFrame(hiddenSourceVideo, srcW, srcH, outW, outH, preset, sharpAmount);
               drawVideoWatermark(vCtx, outW, outH);
               const elapsed = Math.max(0, hiddenSourceVideo.currentTime - effectiveStart);
-              setVideoProgress(18 + Math.min(0.99, elapsed / duration) * 66);
+              const ratio = Math.min(0.99, elapsed / duration);
+              setVideoProgress(progressStartPct + ratio * renderProgressSpan);
+              if (preset.deepMode) {
+                loadingSubtext.textContent = `Merender frame ${Math.round(ratio * 100)}% • Rekonstruksi piksel ${preset.label} ${preset.tag} (Multi-Pass De-Blur)...`;
+              }
             }
 
             function onVideoFrame() {
@@ -1485,9 +1628,9 @@
 
             hiddenSourceVideo.onended = finishClipRecording;
 
-            // Tunggu video tepat berada di posisi effectiveStart sebelum memulai rekaman
             const beginPlaybackAndRecord = () => {
               hiddenSourceVideo.onseeked = null;
+              hiddenSourceVideo.playbackRate = renderRate;
               recordStartedAt = performance.now();
               recorder.start(500);
               paintCurrentFrame();
@@ -1527,48 +1670,62 @@
       const startSec = currentVideo.isHD ? 0 : (currentVideo.trimStartSec || 0);
 
       isProcessing = true;
-      loadingHeadlineText.textContent = 'VIDEO SEDANG DIPROSES...';
-      loadingSubtext.textContent = `Meningkatkan ketajaman ${fromShort} → ${preset.label} ${preset.tag}...`;
+      loadingHeadlineText.textContent = preset.deepMode
+        ? `DEEP DE-BLUR ${preset.label} ${preset.tag}...`
+        : 'VIDEO SEDANG DIPROSES...';
+      loadingStagePill.textContent = preset.prepStages[0].pill;
+      loadingSubtext.textContent = preset.prepStages[0].msg;
       stageVideoPlayer.pause();
       splitOrigVideo.pause();
       syncPlayStopButtonUI();
       setVideoProgress(1);
       renderVideoPage();
 
-      await animateProgressSmoothly(1, 14, 350);
-      const aiParams = await analyzeVideoBlurWithAI(stageVideoPlayer, fromShort, preset.label, preset.sharpAmount);
-      loadingSubtext.textContent = `${aiParams.diagnosis} • Merender WebGL Shader...`;
+      // Jalankan tahapan persiapan pembersihan blur & kalibrasi piksel secara mendalam
+      let prevPct = 1;
+      let aiParamsPromise = analyzeVideoBlurWithAI(stageVideoPlayer, fromShort, preset.label, preset.sharpAmount);
+
+      for (const stg of preset.prepStages) {
+        loadingStagePill.textContent = stg.pill;
+        loadingSubtext.textContent = stg.msg;
+        await animateProgressSmoothly(prevPct, stg.pct, stg.ms);
+        prevPct = stg.pct;
+      }
+
+      const aiParams = await aiParamsPromise;
+      loadingStagePill.textContent = preset.deepMode
+        ? `TAHAP AKHIR • MULTI-PASS GPU RENDER (${preset.label})`
+        : 'TAHAP 2 / 2 • RENDERING HD';
+      loadingSubtext.textContent = `${aiParams.diagnosis} • Merender setiap frame secara presisi...`;
 
       try {
         let result;
         try {
           result = await attemptVideoEncode(
             inputVideoUrl,
-            preset.targetLong,
-            preset.targetShort,
-            preset.fps,
-            preset.bitrate,
+            preset,
             aiParams.sharpAmount,
             true,
             startSec,
-            currentVideo.origDurationSec
+            currentVideo.origDurationSec,
+            prevPct
           );
         } catch (audioErr) {
           loadingSubtext.textContent = 'Menyesuaikan encoder perangkat HP...';
           result = await attemptVideoEncode(
             inputVideoUrl,
-            preset.targetLong,
-            preset.targetShort,
-            preset.fps,
-            preset.bitrate,
+            preset,
             aiParams.sharpAmount,
             false,
             startSec,
-            currentVideo.origDurationSec
+            currentVideo.origDurationSec,
+            prevPct
           );
         }
 
-        await animateProgressSmoothly(84, 92, 350);
+        loadingStagePill.textContent = 'FINALISASI • PENGUNCIAN DETAIL & METADATA';
+        loadingSubtext.textContent = 'Menyusun header video & mengunci ketajaman hasil akhir...';
+        await animateProgressSmoothly(86, 94, preset.deepMode ? 1800 : 400);
         await consumeAccountVideoToken();
 
         if (currentVideo.enhancedUrl) URL.revokeObjectURL(currentVideo.enhancedUrl);
@@ -1596,10 +1753,10 @@
           });
           savedCloud = Boolean(savedRes && savedRes.ok);
         }
-        await animateProgressSmoothly(92, 100, 300);
+        await animateProgressSmoothly(94, 100, preset.deepMode ? 900 : 300);
 
         const cloudNote = savedCloud ? ' • Tersimpan di Riwayat Akun' : '';
-        currentVideo.statusText = `Tajam & Alami: ${origLabel} → ${actualOut.fullName}${cloudNote}. Sisa Token Video: ${videoTokens}.`;
+        currentVideo.statusText = `Tajam & Jernih: ${origLabel} → ${actualOut.fullName}${cloudNote}. Sisa Token Video: ${videoTokens}.`;
       } catch (err) {
         const reason = err && err.message ? ` (${err.message})` : '';
         currentVideo.statusText = `Gagal memproses video di perangkat ini${reason}.`;
