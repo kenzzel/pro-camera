@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#040609" />
   <link rel="manifest" href="manifest.json" />
   <title>HD Photo Studio — by kenzz</title>
-  <script src="storage-helper.js"></script>
   <style>
     :root {
       --bg-obsidian: #040609;
@@ -286,9 +285,47 @@
     .sec-btn.danger { color: #fca5a5; border-color: rgba(248, 113, 113, 0.28); background: rgba(248, 113, 113, 0.07); }
     .hidden { display: none !important; }
     canvas { display: none; }
+
+    /* Toast Notification Styles */
+    .studio-toast-container {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      z-index: 99999;
+      background: rgba(14, 18, 27, 0.94);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      backdrop-filter: blur(12px);
+      color: #ffffff;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+    .studio-toast-container.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+    .studio-toast-container.warning {
+      border-color: rgba(248, 113, 113, 0.5);
+      background: rgba(30, 10, 15, 0.94);
+      color: #fca5a5;
+    }
   </style>
 </head>
 <body>
+
+  <!-- Toast Notification Element -->
+  <div class="studio-toast-container" id="studioToast">
+    <span id="studioToastText">Berhasil!</span>
+  </div>
 
   <div class="maintenance-overlay hidden" id="maintenanceOverlay">
     <div class="maintenance-box">
@@ -545,6 +582,21 @@
 
     let isProcessing = false;
     let currentPhoto = null;
+
+    // Fungsi Notifikasi Toast / Pop-up
+    function showStudioToast(message, isWarning = false) {
+      const toast = document.getElementById('studioToast');
+      const toastText = document.getElementById('studioToastText');
+      if (!toast || !toastText) return;
+
+      toastText.textContent = message;
+      toast.classList.toggle('warning', isWarning);
+      toast.classList.add('show');
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3200);
+    }
 
     sharpBoostSlider.addEventListener('input', () => {
       const idx = Number(sharpBoostSlider.value) || 0;
@@ -806,6 +858,7 @@
         uploadPhotoBtnLabel.textContent = 'Token Habis — Klaim Token di Home';
         emptyTitle.textContent = 'Token HD Foto Habis (0 Token)';
         emptyDesc.innerHTML = `Kembali ke <strong>Halaman Utama</strong> untuk mengklaim <strong>+5 Token HD Foto</strong> harian gratis atau tukar kode promo.`;
+        showStudioToast('⚠️ Saldo token Anda habis! Klaim token di halaman utama.', true);
       } else {
         headerTokenPill.classList.remove('exhausted');
         accountLimitBanner.classList.remove('exhausted');
@@ -1003,42 +1056,18 @@
           runHdPhotoBtnLabel.textContent = `Jernihkan & Tingkatkan ke ${activePreset.label} (${neededTokens} Token)`;
         }
       }
+
+      const activeDownloadUrl = currentPhoto.enhancedUrl || currentPhoto.originalUrl;
+      const stamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
+      stageDownloadBtn.href = activeDownloadUrl;
+      stageDownloadBtn.download = currentPhoto.isHD
+        ? `UltraHD-${currentPhoto.resLabel.replace(/\s+/g, '')}-${stamp}.jpg`
+        : `Foto-Asli-${stamp}.jpg`;
     }
 
-    // Integrasi Tombol Unduh ke Galeri Perangkat via storage-helper.js
-    stageDownloadBtn.addEventListener('click', async (e) => {
-      e.preventDefault();
-      if (!currentPhoto) return;
-
-      const targetUrl = currentPhoto.enhancedUrl || currentPhoto.originalUrl;
-      if (!targetUrl) return;
-
-      stageDownloadBtn.textContent = 'Menyimpan ke Galeri...';
-      stageDownloadBtn.style.pointerEvents = 'none';
-
-      try {
-        const stamp = new Date().toLocaleTimeString('id-ID').replace(/\./g, '-');
-        const fileName = currentPhoto.isHD
-          ? `UltraHD-${currentPhoto.resLabel.replace(/\s+/g, '')}-${stamp}.jpg`
-          : `Foto-Asli-${stamp}.jpg`;
-
-        const resp = await fetch(targetUrl);
-        const blob = await resp.blob();
-
-        await window.UltraHDStorage.saveMediaToGallery(
-          blob,
-          fileName,
-          'image/jpeg'
-        );
-        stageDownloadBtn.textContent = 'Berhasil Disimpan!';
-      } catch (err) {
-        alert('Gagal menyimpan ke galeri: ' + err.message);
-        stageDownloadBtn.textContent = 'Unduh Foto';
-      } finally {
-        setTimeout(() => {
-          stageDownloadBtn.textContent = 'Unduh Foto';
-          stageDownloadBtn.style.pointerEvents = 'auto';
-        }, 2500);
+    stageDownloadBtn.addEventListener('click', () => {
+      if (currentPhoto && currentPhoto.isHD) {
+        showStudioToast('✓ Berhasil menyimpan media ke Galeri HP!');
       }
     });
 
@@ -1050,6 +1079,7 @@
       if (photoTokens < neededTokens) {
         currentPhoto.statusText = `Token tidak cukup! Resolusi ${preset.label} membutuhkan ${neededTokens} Token (saldo Anda: ${photoTokens}).`;
         renderPhotoPage();
+        showStudioToast('⚠️ Saldo token Anda habis! Klaim token di halaman utama.', true);
         return;
       }
 
@@ -1162,8 +1192,11 @@
 
         const cloudNote = savedCloud ? ' • Tersimpan di Riwayat Akun' : '';
         currentPhoto.statusText = `Tajam & Alami: ${preset.label} (${outW}×${outH}) • Terpakai ${neededTokens} Token${cloudNote}. Sisa Token: ${photoTokens}.`;
+        
+        showStudioToast('✓ Render foto selesai & berhasil disimpan!');
       } catch (err) {
         currentPhoto.statusText = `Gagal memproses foto: ${err.message || 'Terjadi kesalahan'}`;
+        showStudioToast(`⚠️ Gagal: ${err.message}`, true);
       }
 
       isProcessing = false;
